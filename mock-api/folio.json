@@ -1,0 +1,15 @@
+{
+  "guest_name": "Maria Santos",
+  "stay_label": "30 Nov – 3 Dec 2026",
+  "updated_label": "Updated just now",
+  "lines": [
+    { "date": "30 Nov", "description": "Room – Deluxe King", "category": "Accommodation", "amount": 4500.00, "is_payment": false },
+    { "date": "1 Dec", "description": "Room – Deluxe King", "category": "Accommodation", "amount": 4500.00, "is_payment": false },
+    { "date": "1 Dec", "description": "Dinner", "category": "Restaurant", "amount": 1280.00, "is_payment": false },
+    { "date": "2 Dec", "description": "Laundry", "category": "Services", "amount": 350.00, "is_payment": false },
+    { "date": "30 Nov", "description": "Deposit", "category": "Payment", "amount": 5000.00, "is_payment": true }
+  ],
+  "charges": 10630.00,
+  "payments": 5000.00,
+  "balance": 5630.00
+}

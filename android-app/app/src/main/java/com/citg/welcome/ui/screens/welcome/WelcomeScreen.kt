@@ -1,0 +1,183 @@
+package com.citg.welcome.ui.screens.welcome
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.tv.material3.Text
+import com.citg.welcome.R
+import com.citg.welcome.data.model.Content
+import com.citg.welcome.ui.components.Clock
+import com.citg.welcome.ui.components.HotelBackdropBand
+import com.citg.welcome.ui.components.LogoCorner
+import com.citg.welcome.ui.components.MenuButton
+import com.citg.welcome.ui.components.greetingFor
+import com.citg.welcome.ui.theme.CitgColors
+import com.citg.welcome.ui.theme.CitgLayout
+import com.citg.welcome.ui.theme.CitgType
+import java.util.Calendar
+
+/**
+ * The occupied-room screen (plan section 4).
+ *
+ * No room number, no stay dates, no "Dial 0" line — see CLAUDE.md.
+ */
+@Composable
+fun WelcomeScreen(
+    content: Content,
+    guestName: String,
+    onBill: () -> Unit,
+    onYouTube: () -> Unit,
+    onNetflix: () -> Unit,
+    onInfo: () -> Unit,
+    onLanguage: () -> Unit,
+    youTubeAvailable: Boolean,
+    netflixAvailable: Boolean,
+    languageLabel: String,
+) {
+    val firstButton = remember { FocusRequester() }
+
+    // Focus must land somewhere the moment the screen appears (plan section 4).
+    LaunchedEffect(Unit) { runCatching { firstButton.requestFocus() } }
+
+    val greeting = stringResource(
+        greetingFor(remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) })
+    )
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(CitgColors.Charcoal)
+    ) {
+        HotelBackdropBand(content.photoUrl)
+
+        LogoCorner(logoUrl = content.logoUrl, modifier = Modifier.align(Alignment.TopStart))
+
+        Clock(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(end = CitgLayout.SafeHorizontal, top = CitgLayout.SafeVertical)
+        )
+
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                .padding(
+                    start = CitgLayout.SafeHorizontal,
+                    end = CitgLayout.SafeHorizontal,
+                    bottom = 40.dp,
+                )
+        ) {
+            Text(
+                text = greeting.uppercase(),
+                style = CitgType.Eyebrow,
+                color = CitgColors.TextSecondary,
+            )
+
+            Text(
+                text = welcomeHeadline(guestName),
+                style = CitgType.Headline,
+                color = CitgColors.Text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 10.dp),
+            )
+
+            // Red accent line under the headline.
+            Box(
+                modifier = Modifier
+                    .padding(top = 18.dp)
+                    .width(80.dp)
+                    .height(4.dp)
+                    .background(CitgColors.Red, RoundedCornerShape(2.dp))
+            )
+
+            Text(
+                text = content.welcomeMessage.ifBlank { stringResource(R.string.welcome_message) },
+                style = CitgType.Body,
+                color = CitgColors.TextSecondary,
+                modifier = Modifier.padding(top = 22.dp),
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 52.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                MenuButton(
+                    label = stringResource(R.string.btn_bill),
+                    sub = stringResource(R.string.btn_bill_sub),
+                    glyph = "₱",
+                    onClick = onBill,
+                    focusRequester = firstButton,
+                    modifier = Modifier.weight(1f),
+                )
+                if (youTubeAvailable) {
+                    MenuButton(
+                        label = stringResource(R.string.btn_youtube),
+                        sub = stringResource(R.string.btn_youtube_sub),
+                        glyph = "▶",
+                        glyphColor = CitgColors.SoftRed,
+                        onClick = onYouTube,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                if (netflixAvailable) {
+                    MenuButton(
+                        label = stringResource(R.string.btn_netflix),
+                        sub = stringResource(R.string.btn_netflix_sub),
+                        glyph = "N",
+                        glyphColor = CitgColors.Red,
+                        onClick = onNetflix,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                MenuButton(
+                    label = stringResource(R.string.btn_info),
+                    sub = stringResource(R.string.btn_info_sub),
+                    glyph = "i",
+                    onClick = onInfo,
+                    modifier = Modifier.weight(1f),
+                )
+                MenuButton(
+                    label = stringResource(R.string.btn_language),
+                    sub = languageLabel,
+                    glyph = "文",
+                    onClick = onLanguage,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+/** "Welcome, " upright, the guest's name italic — as approved. */
+private fun welcomeHeadline(guestName: String): AnnotatedString = buildAnnotatedString {
+    append("Welcome, ")
+    withStyle(SpanStyle(fontStyle = FontStyle.Italic)) {
+        append(guestName)
+    }
+}

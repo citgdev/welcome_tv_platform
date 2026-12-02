@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Release: HTTPS only, system CAs, no cleartext (plan section 8).
+  Debug builds override this with src/debug/res/xml/network_security_config.xml
+  so the app can reach the mock-api over plain HTTP on the LAN.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

@@ -1,0 +1,78 @@
+package com.citg.welcome
+
+import android.app.ActivityManager
+import android.os.Bundle
+import android.util.Log
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.lifecycle.ViewModelProvider
+import com.citg.welcome.service.StatePollingService
+import com.citg.welcome.ui.TvViewModel
+import com.citg.welcome.ui.WelcomeApp
+
+/**
+ * The only activity. It is the box's home screen, so it opens on power-up and
+ * the Home key always comes back here (plan section 7).
+ *
+ * Back is handled inside Compose (see WelcomeApp): on Welcome and Vacant it
+ * does nothing, because dropping out of the home screen would leave a guest
+ * looking at a bare Android launcher.
+ */
+class MainActivity : ComponentActivity() {
+
+    private lateinit var viewModel: TvViewModel
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        val app = application as WelcomeApplication
+
+        // A welcome screen that goes to sleep is a black TV in a guest's room.
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+
+        viewModel = ViewModelProvider(
+            this,
+            TvViewModel.factory(app.repository, app.deviceStore),
+        )[TvViewModel::class.java]
+
+        StatePollingService.start(this)
+
+        setContent {
+            WelcomeApp(
+                viewModel = viewModel,
+                streamingApps = app.streamingApps,
+            )
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        startLockTaskIfOwner()
+    }
+
+    /**
+     * Pins the app to the screen so a guest cannot wander into Settings.
+     *
+     * Only works once the box is device owner (Setup B). On a pilot box this is
+     * a no-op, and a failure here must never take the welcome screen down.
+     */
+    private fun startLockTaskIfOwner() {
+        val app = application as WelcomeApplication
+        if (!app.streamingApps.isDeviceOwner()) return
+        try {
+            if (!isInLockTaskMode()) startLockTask()
+        } catch (e: Exception) {
+            Log.w(TAG, "could not enter lock task mode", e)
+        }
+    }
+
+    private fun isInLockTaskMode(): Boolean {
+        val am = getSystemService(ACTIVITY_SERVICE) as? ActivityManager ?: return false
+        return am.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
+    }
+
+    private companion object {
+        const val TAG = "MainActivity"
+    }
+}

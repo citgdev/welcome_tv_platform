@@ -1,0 +1,21 @@
+{
+  "hotel_name": "Crown Regency",
+  "logo_url": null,
+  "photo_url": null,
+  "welcome_message": "We're delighted to have you with us.",
+  "languages": [
+    { "code": "en", "label": "English" },
+    { "code": "fil", "label": "Filipino" },
+    { "code": "zh", "label": "中文" },
+    { "code": "ko", "label": "한국어" },
+    { "code": "ja", "label": "日本語" }
+  ],
+  "info_tiles": [
+    { "key": "Dining", "value": "Restaurant & Bar", "detail": "Breakfast 6:00–10:00 AM · Dinner 6:00–10:00 PM" },
+    { "key": "Wi-Fi", "value": "CrownRegency-Guest", "detail": "Password on your key-card sleeve" },
+    { "key": "Check-out", "value": "12:00 noon", "detail": "Late check-out? Dial 0" },
+    { "key": "Amenities", "value": "Pool & Fitness", "detail": "Open 6:00 AM – 10:00 PM" },
+    { "key": "Room service", "value": "Dial 3", "detail": "Available 24 hours" },
+    { "key": "Front desk", "value": "Dial 0", "detail": "Concierge, taxis, tours" }
+  ]
+}

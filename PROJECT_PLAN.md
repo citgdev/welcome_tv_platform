@@ -1,0 +1,327 @@
+# CITG Guest Welcome TV Platform — Project Plan
+
+Single source of truth for building the guest welcome TV app. Written from the planning session
+(proposal deck review, hardware testing, app spec, approved UI design). Online copy of the spec:
+https://claude.ai/artifact/S9WENC2wWGzhpgAMxmSjqf
+
+---
+
+## 1. What we are building
+
+A small Android box behind each room TV (plugged into HDMI) runs a native app that:
+
+- shows a **personalised welcome** while the room is occupied,
+- shows the guest's **bill (folio)** behind a **4-digit PIN**,
+- opens the **YouTube** and **Netflix** apps already installed on the box,
+- shows **Hotel Info** (dining, Wi-Fi, check-out, amenities, room service, front desk),
+- returns to a **standard Vacant screen** at checkout, clearing all guest data and streaming sign-ins.
+
+The hotel TVs are **non-smart**; they only display the box's HDMI picture.
+
+**Not in version 1:** other streaming apps, paying the bill on the TV, room service ordering,
+live TV channels, any direct box → Hotelogix connection.
+
+---
+
+## 2. Architecture
+
+```
+Hotelogix PMS API ──► CITG server (dining system's existing server + DB, new tv_ tables)
+                         │  /api/tv/*  (HTTPS, JSON, device token)
+                         ▼
+               Android box (Kotlin app) ──HDMI──► room TV
+```
+
+- **Hotelogix API** is called by the **server only**. Hotelogix credentials never go on a box.
+  - Get check-ins, checkouts, room moves, guest names and folio.
+  - Use webhooks if Hotelogix offers them; otherwise poll.
+  - If the dining system already connects to Hotelogix, reuse that connection.
+- **Server and DB:** same cloud server and database as the CITG dining system.
+  - TV data lives in its own `tv_` tables (or schema).
+  - The TV API uses its own DB user limited to `tv_` tables.
+  - Boxes never touch the DB.
+  - State checks: one per room every 10 s (500 rooms ≈ 50 req/s), so answer from a cache.
+- **Boxes** sit on a dedicated TV VLAN per hotel, outbound HTTPS only, no inbound access.
+
+Why the app must not call Hotelogix directly: credentials would be on every box, any box could
+read any guest, the privacy fallback is harder, and an API change would mean updating every TV.
+
+---
+
+## 3. Hardware decisions so far
+
+| Box | Status | Notes |
+|---|---|---|
+| **HK1 X4** (Amlogic S905X4, Android 11, 4 GB/64 GB, gigabit LAN, HDMI 2.1 + CEC, AV out) | **Development and pilot box** | ~₱2,813. Not Google- or Netflix-certified: YouTube usually works, Netflix won't play properly. No firmware updates. |
+| **MXQ Pro "5G 4K"** (tested) | **Rejected** | Reports "Android 12.1" but is really **Android 7.1** (security patch April 2017, kernel 3.10.104, build RK18 = old Rockchip). Below the app's Android 9 minimum. Slow (YouTube took minutes to load). Possible malware risk: keep it off the office network. |
+| **Xiaomi TV Box S (3rd Gen)** | Option if Netflix is required | ~₱3,599, Google TV, Netflix and YouTube certified, HDMI 2.1. **No LAN port:** Wi-Fi or USB-to-LAN adapter (test first). |
+| **Nvidia Shield TV Pro** | Option if Netflix + built-in LAN required | ~₱17,700 imported (US$299 after Oct 2026 price rise), gigabit LAN, Android 11, often out of stock, 2019 hardware. |
+
+Final rollout box: choose after the one-room pilot. If Netflix is offered, it must be Netflix-certified.
+
+---
+
+## 4. Screens and behaviour
+
+### Screen flow
+```
+Vacant ──guest checks in──► Welcome ──My Bill──► Bill PIN ──correct PIN──► Bill
+   ▲                           │  ▲                  │                       │
+   └─checkout / no server 30s──┘  └──Back or 3 min idle┴───────────────────────┘
+Welcome ──YouTube / Netflix──► installed app ──Home──► Welcome
+```
+The **server** decides Vacant vs Welcome. The remote only moves between Welcome, PIN, Bill,
+Hotel Info, Language, YouTube and Netflix.
+
+### Screens
+| Screen | When | Shows | Buttons |
+|---|---|---|---|
+| Welcome | Occupied | Logo corner, clock + date, "Good evening" (time-of-day), "Welcome, *[guest name]*", red accent line, "We're delighted to have you with us.", hotel photo | My Bill, YouTube, Netflix, Hotel Info, Language |
+| Vacant | Vacant or status unknown | Logo corner, clock + date, "Welcome to *Crown Regency*", language chips, hotel photo | YouTube, Netflix, Hotel Info |
+| Bill PIN | Guest presses My Bill | "View your bill", 4 PIN boxes, number-keys hint | Back cancels |
+| Bill (folio) | Correct PIN | Guest name, stay dates, "updated" time, line items (date, description, category, amount), payments, summary (charges, payments), **balance due** in red box, "Settle at the front desk on check-out" | Back |
+| Hotel Info | From Welcome/Vacant | 6 tiles: Dining, Wi-Fi, Check-out, Amenities, Room service, Front desk (content per hotel from dashboard) | Back |
+
+**Do not show** the room number, stay dates or "Dial 0" lines on Welcome, PIN or Bill.
+
+### Remote keys
+| Key | Action |
+|---|---|
+| ◀ ▶ | Move between buttons |
+| ▲ ▼ | Move between rows; scroll the bill |
+| OK / Enter | Open focused item |
+| 0–9 | PIN digits |
+| Back / Esc | Back one screen (does nothing on Welcome/Vacant) |
+| Home | Back to Welcome/Vacant (app is the home screen) |
+
+Focus starts on the first button of each screen and must never be lost.
+
+### Bill PIN rules
+- 4 digits.
+- 5 wrong attempts in 10 minutes → server returns 429 → show "Please contact the front desk".
+- The bill is never cached on the box.
+- PIN and Bill screens return to Welcome after **3 minutes idle**.
+- **Open:** how the guest gets the PIN. Suggested: server generates it at check-in, and the front desk prints it on the key-card sleeve.
+
+---
+
+## 5. Visual design (approved)
+
+Reference files: `docs/design/cr-1-welcome.png` … `cr-5-hotel-info.png`, and the HTML source
+`docs/design/screens.html`. The `.png` files are sample data only.
+
+| Element | Value |
+|---|---|
+| Background | Charcoal `#0E0E10`; cards `#1C1C1F` at 80% opacity; borders white 13% |
+| Brand red | `#D2232A`: focused button, focused tile, balance-due box, accent line, current PIN box, room-free UI accents |
+| Soft red (small labels on dark) | `#FF6A6F` |
+| Text | `#FFFFFF`; secondary `#C9C9CC`; hints `#8D8D93` |
+| Logo corner | White at **90% opacity**, top-left, angled bottom edge (250×184 at 1280×720; 200×148 on sub-screens). Logo = transparent PNG. |
+| Hotel photo | Top band on Welcome/Vacant/Hotel Info, darkened and fading into charcoal; blurred full-screen behind PIN and Bill |
+| Headings | **Playfair Display** (guest name and "Crown Regency" in italic) |
+| Body | **Inter** |
+| Corners | Buttons 16 px, cards 18–24 px |
+| Focused button | Red fill, white text, raised 6 px, red glow |
+| Welcome text block | Sits low, just above the button row |
+
+Layout rules:
+- Design at 1920×1080; it must also work at 1280×720.
+- Keep 5% safe margin for TV overscan.
+- Smallest text is 24 px at 1080p.
+- Long names shrink to fit on one line.
+- Amounts are formatted like `₱ 4,500.00`.
+
+**Assets the hotel must supply:** official logo as a transparent PNG or SVG, and one photo per
+property at least 1920×1080. The current logo and photo were cut from a small 1081×325 banner
+and are placeholders only.
+
+---
+
+## 6. Server API (proposal — confirm with backend developer)
+
+All calls over HTTPS with `Authorization: Bearer <device token>`. The server works out hotel and
+room from the token; the app never sends a room number.
+
+| Call | Purpose | When |
+|---|---|---|
+| `POST /api/tv/register` | Swap a one-time setup code (from dashboard) for the device token | Once at install |
+| `GET /api/tv/state` | `occupied`/`vacant` + `version` + `clear_apps` | Every 10 s |
+| `GET /api/tv/content` | Hotel name, logo URL, photo URL, colours, messages per language, Hotel Info tiles | Start-up and when `version` changes |
+| `GET /api/tv/guest` | Guest name, stay dates | When occupied and `version` changes |
+| `POST /api/tv/folio` | Send PIN → line items, payments, balance | When guest enters PIN |
+| `POST /api/tv/heartbeat` | App version, IP, uptime, last error (no guest data) | Every 60 s |
+
+- `version` increases whenever anything for that room changes.
+- `clear_apps: true` (set at checkout) → app clears guest data and YouTube/Netflix data, then confirms.
+- Wrong PIN → `401`; too many attempts → `429`.
+
+Mock responses for development are in `mock-api/`.
+
+---
+
+## 7. Device behaviour
+
+- **Start-up:** the app is the home app and opens on every power-up. Show Vacant first, switch when the server answers. Target: visible within 90 s of power returning.
+- **Polling:** state every 10 s in a foreground service; heartbeat every 60 s.
+- **Privacy fallback:** after 3 failed state checks (~30 s), go to Vacant and drop the guest name from memory. Never keep an old guest's name on screen.
+- **Checkout:**
+  1. Remove name and bill data.
+  2. Clear the YouTube and Netflix apps' data (needs device owner).
+  3. Confirm to the server.
+- **Streaming apps:** open the installed app.
+  - YouTube: `com.google.android.youtube.tv`, else `com.google.android.youtube`.
+  - Netflix: `com.netflix.ninja`, else `com.netflix.mediaclient`.
+  - Hide a button if its app is missing.
+  - Home always returns to our app.
+- **Kiosk:** Android Enterprise device owner. Only our app, YouTube and Netflix reachable; Settings behind a staff PIN; no screensaver/sleep on Welcome and Vacant.
+- **Updates:** the app downloads new APKs from the server and installs them silently (device owner).
+- **Optional:** HDMI-CEC to turn the TV on and switch to the box input.
+
+## 8. Security and privacy
+- HTTPS only; reject invalid certificates.
+- One token per box; revocable in the dashboard.
+- Guest data on the box: name and stay dates, in memory only. The bill is never stored.
+- Turn off ADB on installed boxes.
+- Logs contain no guest data.
+- Follow the Philippine Data Privacy Act.
+
+---
+
+## 9. Tech stack
+
+| Part | Choice |
+|---|---|
+| Language | Kotlin |
+| IDE / build | Android Studio, Gradle Kotlin DSL, signed release APK |
+| UI | Jetpack Compose for TV (`androidx.tv:tv-material`) |
+| Structure | Single app module, MVVM (ViewModel + StateFlow) per screen |
+| Network | Retrofit + OkHttp + kotlinx.serialization |
+| Background | Coroutines in a foreground service |
+| Images | Coil (disk cache for logo and photo) |
+| Storage | DataStore; device token encrypted with Android Keystore |
+| Lock-down | DevicePolicyManager (device owner) |
+| Self-update | PackageInstaller (silent as device owner) |
+| Min / target | minSdk 28 (Android 9), target Android 11+ |
+| Server side | New `/api/tv/*` on the dining server, **same language as the dining backend (TBD)** |
+
+Why native Kotlin: smooth on cheap boxes, proper remote/focus handling, and the only option with
+full device-owner control. Flutter or React Native would still need Kotlin for those parts, and a
+WebView is slow and can't lock the box.
+
+---
+
+## 10. Project folders
+
+```
+welcome_tv_platform/
+├── android-app/          Android Studio project (package com.citg.welcome)
+│   └── app/src/main/java/com/citg/welcome/
+│       ├── data/api        Retrofit interface (/state, /content, /guest, /folio, /heartbeat)
+│       ├── data/model      TvState, Content, Guest, Folio, FolioItem
+│       ├── data/repo       TvRepository
+│       ├── ui/theme        colours, fonts, shapes (section 5)
+│       ├── ui/components   MenuButton, LogoCorner, Clock, InfoTile
+│       ├── ui/screens      welcome/, vacant/, pin/, bill/, info/
+│       ├── service         StatePollingService
+│       ├── device          AdminReceiver, BootReceiver, StreamingAppCleaner
+│       └── MainActivity.kt
+├── server-api/           /api/tv/* endpoints for the dining server (stack TBD)
+├── mock-api/             fake JSON responses for development
+├── assets/logo, assets/photos
+└── docs/                 this plan, design PNGs + screens.html
+```
+
+### Setup steps
+1. Install Android Studio (SDK API 34+, Android TV system image), Git, and scrcpy/ADB.
+2. New Project → **Television → Empty Activity**.
+   - Name `CITG Welcome`, package `com.citg.welcome`.
+   - Location `android-app/`, Kotlin, **minSdk 28**, Kotlin DSL.
+3. Add dependencies (accept Android Studio's latest stable versions):
+   - `tv-material`
+   - `lifecycle-viewmodel-compose`
+   - `retrofit`, `okhttp` + `logging-interceptor`
+   - `kotlinx-serialization-json` + the Retrofit converter, plus the Kotlin serialization plugin
+   - `coil-compose`
+   - `datastore-preferences`
+4. Fonts: put Playfair Display and Inter `.ttf` files in `res/font/` (lowercase file names with underscores).
+5. Manifest:
+   - Permissions `INTERNET`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`.
+   - `MainActivity` with `HOME` + `DEFAULT` intent filter.
+   - `AdminReceiver` with `res/xml/device_admin.xml`.
+6. Mock API: in `mock-api/` run `npx serve -l 8080`. Point the debug build at `http://<laptop-ip>:8080/`. Allow cleartext in a **debug-only** network security config.
+7. Test box: turn on Developer options + USB/ADB debugging, run `adb connect <box-ip>:5555`, then Run from Android Studio.
+
+### Build order
+1. Theme (colours, fonts, logo corner)
+2. Static screens with fake data (Welcome, Vacant, PIN, Bill, Hotel Info)
+3. Remote navigation and focus on every screen
+4. API client + polling against `mock-api` (auto-switch Welcome ↔ Vacant)
+5. PIN + bill + 3-minute idle timeout
+6. YouTube / Netflix buttons
+7. Boot start, home app, offline → Vacant fallback
+8. Device owner: lock-down, clear streaming apps at checkout, silent update (on a factory-reset box)
+
+---
+
+## 11. Installation on a box
+
+**Setup A — pilot only:**
+1. Install the APK.
+2. Set it as Home app.
+3. Enter the room setup code.
+4. Turn off sleep.
+5. Test a power cut.
+
+This setup can't lock Settings or clear sign-ins.
+
+**Setup B — guest rooms:**
+1. Factory reset; skip Google sign-in.
+2. Set language, LAN and resolution only.
+3. Turn on Developer options + USB debugging.
+4. Run:
+   ```
+   adb connect <box-ip>:5555
+   adb install citg-welcome.apk
+   adb shell dpm set-device-owner com.citg.welcome/.AdminReceiver   (example name)
+   ```
+   This must print `Success: Device owner set`.
+5. Restart the box.
+6. Enter the room setup code.
+7. If YouTube or Netflix needs an update, sign in to Play Store with the **hotel** Google account.
+8. Turn USB debugging off.
+9. Test: power cut, check-in name, checkout clears name + sign-ins, guests can't open Settings.
+
+For many rooms: write an installer script, label each box with its room, and record room / serial / IP / date in the dashboard.
+
+Windows note: if PowerShell blocks `claude`/npm scripts, use `claude.cmd`, or run
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+
+---
+
+## 12. Pilot acceptance tests (one room)
+- [ ] Check-in in Hotelogix shows Welcome with the right name within 60 s
+- [ ] Checkout returns to Vacant within 60 s and removes the name
+- [ ] YouTube and Netflix sign-ins cleared after checkout
+- [ ] Room move: old room → Vacant, new room → Welcome
+- [ ] Correct PIN shows the bill and it matches the Hotelogix folio
+- [ ] 5 wrong PINs locks and shows the front-desk message
+- [ ] PIN/Bill screens return to Welcome after 3 min idle
+- [ ] Server unplugged → Vacant within ~30 s
+- [ ] Power cut → app back by itself within 90 s, 5/5 times
+- [ ] Everything works with the box remote; TV remote works where the TV supports CEC
+- [ ] Guests can't reach Settings or other apps (except YouTube/Netflix)
+- [ ] Runs 7 days without freezing, crashing or overheating
+- [ ] Looks right at 720p and 1080p on the real hotel TV, nothing cut off
+
+---
+
+## 13. Open questions
+- Hotelogix API: access and credentials per hotel? Webhooks or polling (how often)? Is the folio exposed (items, payments, balance)?
+- Dining backend language and framework (decides the `server-api` stack).
+- How the bill PIN is created and handed to the guest.
+- Which languages version 1 needs.
+- Shared rooms and group bookings: whose name shows?
+- Final rollout box (Netflix-certified if Netflix is offered).
+- Do the hotel TVs support HDMI-CEC, and do they power on to the last HDMI input?
+- Does Netflix allow use in our rooms under its hotel terms?
+- Official logo file and high-resolution hotel photos from marketing.

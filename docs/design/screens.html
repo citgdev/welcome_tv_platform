@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Guest Welcome TV — approved screens</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0e0e10; --surface:#1c1c1f; --line:rgba(255,255,255,.13);
+  --red:#d2232a; --red-soft:#ff6a6f;
+  --ink:#fff; --soft:#c9c9cc; --hint:#8d8d93; --good:#8fd6a6;
+}
+body{background:#2a2a2a;font-family:Inter,Arial,sans-serif;padding:40px;display:flex;flex-direction:column;align-items:center;gap:40px}
+.label{color:#bbb;font-size:13px;letter-spacing:.12em;text-transform:uppercase;align-self:flex-start;max-width:1280px;width:100%}
+.screen{width:1280px;height:720px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink)}
+
+/* hotel photo, fading into the charcoal ground */
+.photo{position:absolute;inset:0 0 auto 0;height:426px;
+  background:url(../../assets/photos/hotel.webp) no-repeat;background-size:cover;background-position:center 20%}
+.photo:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,
+  rgba(14,14,16,.5) 0%,rgba(14,14,16,.05) 22%,rgba(14,14,16,.2) 45%,rgba(14,14,16,.88) 80%,var(--bg) 100%)}
+.blur{position:absolute;inset:-40px;background:url(../../assets/photos/hotel.webp) no-repeat center/cover;filter:blur(18px)}
+.blur:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,14,16,.84),rgba(14,14,16,.94))}
+
+/* logo on the angled white corner, 90% opacity */
+.panel{position:absolute;left:0;top:0;width:250px;height:184px;z-index:3;
+  background:rgba(255,255,255,.9);clip-path:polygon(0 0,100% 0,100% 72%,0 100%)}
+.panel i{position:absolute;left:46px;top:22px;width:153px;height:126px;
+  background:url(../../assets/logo/logo.png) no-repeat center/contain}
+.panel.slim{width:200px;height:148px;clip-path:polygon(0 0,100% 0,100% 78%,0 100%)}
+.panel.slim i{left:36px;top:14px;width:119px;height:98px}
+
+.clock{position:absolute;right:64px;top:40px;text-align:right;z-index:2;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.clock b{display:block;font-size:34px;font-weight:500}
+.clock span{font-size:14px;color:var(--soft)}
+
+/* welcome block sits low, just above the buttons */
+.copy{position:absolute;left:64px;top:362px;width:900px}
+.eyebrow{font-size:14px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+h1{font-family:"Playfair Display",serif;font-weight:500;font-size:60px;line-height:1.05;margin-top:10px}
+h1 em{font-style:italic;color:#fff}
+.rule{display:inline-block;width:56px;height:3px;border-radius:2px;background:var(--red);margin:18px 0 14px}
+.msg{font-size:18px;line-height:1.55;color:var(--soft);max-width:660px}
+
+.nav{position:absolute;left:64px;right:64px;bottom:44px;display:flex;gap:14px}
+.btn{flex:1;height:84px;border-radius:16px;background:var(--surface);border:1px solid var(--line);
+  display:flex;align-items:center;gap:14px;padding:0 20px;font-size:18px;font-weight:500}
+.btn .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.08);font-size:18px}
+.btn small{display:block;font-size:12.5px;font-weight:400;color:var(--hint);margin-top:2px}
+.btn.focus{background:var(--red);border-color:var(--red);transform:translateY(-6px);box-shadow:0 14px 34px rgba(210,35,42,.4)}
+.btn.focus small{color:rgba(255,255,255,.82)}
+.btn.focus .ic{background:rgba(255,255,255,.18)}
+
+.langs{display:flex;gap:10px;margin-top:22px}
+.langs div{padding:9px 18px;border-radius:30px;border:1px solid var(--line);font-size:15px;color:var(--soft)}
+.langs div.on{border-color:var(--red);color:#fff;background:rgba(210,35,42,.3)}
+
+.card{position:absolute;background:rgba(28,28,31,.8);border:1px solid var(--line);border-radius:22px}
+.pin{left:50%;top:160px;transform:translateX(-50%);width:600px;padding:44px 48px;text-align:center}
+.pin h2,.bill h2,.info h2{font-family:"Playfair Display",serif;font-weight:500;font-size:40px}
+.pin p{color:var(--soft);font-size:17px;line-height:1.5;margin-top:10px}
+.boxes{display:flex;gap:16px;justify-content:center;margin:32px 0 26px}
+.boxes div{width:72px;height:86px;border-radius:14px;border:2px solid var(--line);display:grid;place-items:center;font-size:40px}
+.boxes div.on{border-color:rgba(255,255,255,.7)}
+.boxes div.cur{border-color:var(--red);box-shadow:0 0 0 5px rgba(210,35,42,.3)}
+.keys{font-size:14px;color:var(--hint)}
+.keys b{color:var(--red-soft)}
+
+.bill{left:64px;top:172px;width:780px;height:432px;padding:32px 36px}
+.meta{color:var(--soft);font-size:15px;margin-top:6px}
+table{width:100%;border-collapse:collapse;margin-top:20px;font-size:16px}
+th{text-align:left;color:var(--hint);font-weight:500;font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding-bottom:10px;border-bottom:1px solid var(--line)}
+td{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+td.r,th.r{text-align:right}
+tr.pay td{color:var(--good)}
+.sum{left:860px;top:172px;width:364px;height:432px;padding:28px;display:flex;flex-direction:column}
+.sum .row{display:flex;justify-content:space-between;font-size:16px;color:var(--soft);padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.sum .row b{color:var(--ink);font-weight:500}
+.due{margin-top:auto;padding:22px;border-radius:18px;background:var(--red)}
+.due span{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.82)}
+.due b{display:block;font-family:"Playfair Display",serif;font-size:42px;font-weight:600;margin-top:4px}
+.due small{display:block;margin-top:6px;color:rgba(255,255,255,.82);font-size:13px}
+.back{position:absolute;left:64px;bottom:30px;width:200px;height:60px;flex:none}
+.hint{position:absolute;right:64px;bottom:46px;font-size:14px;color:var(--hint)}
+.hint b{color:var(--red-soft)}
+
+.info-title{position:absolute;left:64px;top:178px}
+.info-title p{color:var(--soft);font-size:16px;margin-top:6px}
+.grid{position:absolute;left:64px;right:64px;top:270px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tile{height:150px;border-radius:18px;padding:22px;background:rgba(28,28,31,.78);border:1px solid var(--line)}
+.tile .k{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--red-soft)}
+.tile .v{font-size:22px;font-weight:600;margin-top:10px}
+.tile .d{font-size:14px;color:var(--soft);margin-top:6px;line-height:1.45}
+.tile.focus{background:var(--red);border-color:var(--red);box-shadow:0 14px 30px rgba(210,35,42,.35)}
+.tile.focus .k,.tile.focus .d{color:rgba(255,255,255,.85)}
+.sample{position:absolute;right:64px;bottom:20px;font-size:12px;color:var(--hint)}
+</style>
+</head>
+<body>
+
+<div class="label">1 · Welcome — room occupied</div>
+<div class="screen">
+  <div class="photo"></div>
+  <div class="panel"><i></i></div>
+  <div class="clock"><b>6:42 PM</b><span>Wednesday, 2 December 2026</span></div>
+  <div class="copy">
+    <div class="eyebrow">Good evening</div>
+    <h1>Welcome, <em>Maria Santos</em></h1>
+    <div class="rule"></div>
+    <p class="msg">We're delighted to have you with us.</p>
+  </div>
+  <div class="nav">
+    <div class="btn focus"><span class="ic">₱</span><div>My Bill<small>Charges &amp; balance</small></div></div>
+    <div class="btn"><span class="ic">▶</span><div>YouTube<small>Watch videos</small></div></div>
+    <div class="btn"><span class="ic">N</span><div>Netflix<small>Sign in to stream</small></div></div>
+    <div class="btn"><span class="ic">i</span><div>Hotel Info<small>Dining &amp; amenities</small></div></div>
+    <div class="btn"><span class="ic">文</span><div>Language<small>English</small></div></div>
+  </div>
+</div>
+
+<div class="label">2 · Vacant — standard screen</div>
+<div class="screen">
+  <div class="photo"></div>
+  <div class="panel"><i></i></div>
+  <div class="clock"><b>2:15 PM</b><span>Wednesday, 2 December 2026</span></div>
+  <div class="copy">
+    <div class="eyebrow">Crown Regency Hotels &amp; Resorts</div>
+    <h1>Welcome to <em>Crown Regency</em></h1>
+    <div class="rule"></div>
+    <p class="msg">Make yourself at home.</p>
+    <div class="langs"><div class="on">English</div><div>Filipino</div><div>中文</div><div>한국어</div><div>日本語</div></div>
+  </div>
+  <div class="nav" style="right:auto;width:700px">
+    <div class="btn focus"><span class="ic">▶</span><div>YouTube<small>Watch videos</small></div></div>
+    <div class="btn"><span class="ic">N</span><div>Netflix<small>Sign in to stream</small></div></div>
+    <div class="btn"><span class="ic">i</span><div>Hotel Info<small>Dining &amp; amenities</small></div></div>
+  </div>
+</div>
+
+<div class="label">3 · Bill PIN</div>
+<div class="screen">
+  <div class="blur"></div>
+  <div class="panel slim"><i></i></div>
+  <div class="clock"><b>6:43 PM</b><span>Wednesday, 2 December</span></div>
+  <div class="card pin">
+    <h2>View your bill</h2>
+    <p>For your privacy, enter the 4-digit PIN<br>printed on your key-card sleeve.</p>
+    <div class="boxes"><div class="on">•</div><div class="on">•</div><div class="cur"></div><div></div></div>
+    <div class="keys">Use the <b>number keys</b> on your remote &nbsp;·&nbsp; <b>BACK</b> to cancel</div>
+  </div>
+</div>
+
+<div class="label">4 · Bill (folio)</div>
+<div class="screen">
+  <div class="blur"></div>
+  <div class="panel slim"><i></i></div>
+  <div class="clock"><b>6:44 PM</b><span>Wednesday, 2 December</span></div>
+  <div class="card bill">
+    <h2>Your bill</h2>
+    <div class="meta">Maria Santos · 30 Nov – 3 Dec 2026 · Updated just now</div>
+    <table>
+      <tr><th>Date</th><th>Description</th><th class="r">Amount</th></tr>
+      <tr><td>30 Nov</td><td>Room – Deluxe King · Accommodation</td><td class="r">₱ 4,500.00</td></tr>
+      <tr><td>1 Dec</td><td>Room – Deluxe King · Accommodation</td><td class="r">₱ 4,500.00</td></tr>
+      <tr><td>1 Dec</td><td>Dinner · Restaurant</td><td class="r">₱ 1,280.00</td></tr>
+      <tr><td>2 Dec</td><td>Laundry · Services</td><td class="r">₱ 350.00</td></tr>
+      <tr class="pay"><td>30 Nov</td><td>Deposit · Payment</td><td class="r">− ₱ 5,000.00</td></tr>
+    </table>
+  </div>
+  <div class="card sum">
+    <div class="row"><span>Charges</span><b>₱ 10,630.00</b></div>
+    <div class="row"><span>Payments</span><b>− ₱ 5,000.00</b></div>
+    <div class="due"><span>Balance due</span><b>₱ 5,630.00</b><small>Settle at the front desk on check-out</small></div>
+  </div>
+  <div class="btn focus back"><span class="ic">←</span><div>Back</div></div>
+  <div class="hint">Closes after <b>3 minutes</b> idle</div>
+</div>
+
+<div class="label">5 · Hotel info</div>
+<div class="screen">
+  <div class="photo" style="height:300px"></div>
+  <div class="panel slim"><i></i></div>
+  <div class="clock"><b>6:45 PM</b><span>Wednesday, 2 December</span></div>
+  <div class="info-title"><h2>Hotel information</h2><p>Everything you need during your stay</p></div>
+  <div class="grid">
+    <div class="tile focus"><div class="k">Dining</div><div class="v">Restaurant &amp; Bar</div><div class="d">Breakfast 6:00–10:00 AM<br>Dinner 6:00–10:00 PM</div></div>
+    <div class="tile"><div class="k">Wi-Fi</div><div class="v">CrownRegency-Guest</div><div class="d">Password on your key-card sleeve</div></div>
+    <div class="tile"><div class="k">Check-out</div><div class="v">12:00 noon</div><div class="d">Late check-out? Dial 0</div></div>
+    <div class="tile"><div class="k">Amenities</div><div class="v">Pool &amp; Fitness</div><div class="d">Open 6:00 AM – 10:00 PM</div></div>
+    <div class="tile"><div class="k">Room service</div><div class="v">Dial 3</div><div class="d">Available 24 hours</div></div>
+    <div class="tile"><div class="k">Front desk</div><div class="v">Dial 0</div><div class="d">Concierge, taxis, tours</div></div>
+  </div>
+  <div class="sample">Sample content · each hotel sets its own from the CITG dashboard</div>
+</div>
+
+</body>
+</html>

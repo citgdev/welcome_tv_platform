@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Crown Regency</string>
+
+    <!-- Welcome / Vacant -->
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+    <string name="welcome_guest_prefix">Welcome, </string>
+    <string name="welcome_hotel_prefix">Welcome to </string>
+    <string name="welcome_message">We\'re delighted to have you with us.</string>
+
+    <!-- Buttons -->
+    <string name="btn_bill">My Bill</string>
+    <string name="btn_bill_sub">Charges &amp; balance</string>
+    <string name="btn_youtube">YouTube</string>
+    <string name="btn_youtube_sub">Watch videos</string>
+    <string name="btn_netflix">Netflix</string>
+    <string name="btn_netflix_sub">Sign in to stream</string>
+    <string name="btn_info">Hotel Info</string>
+    <string name="btn_info_sub">Dining &amp; amenities</string>
+    <string name="btn_language">Language</string>
+    <string name="btn_back">Back</string>
+
+    <!-- PIN -->
+    <string name="pin_title">View your bill</string>
+    <string name="pin_body">For your privacy, enter the 4-digit PIN\nprinted on your key-card sleeve.</string>
+    <string name="pin_hint">Use the number keys on your remote  ·  BACK to cancel</string>
+    <string name="pin_wrong">That PIN didn\'t match. Please try again.</string>
+    <string name="pin_locked">Please contact the front desk.</string>
+
+    <!-- Bill -->
+    <string name="bill_title">Your bill</string>
+    <string name="bill_date">DATE</string>
+    <string name="bill_description">DESCRIPTION</string>
+    <string name="bill_amount">AMOUNT</string>
+    <string name="bill_charges">Charges</string>
+    <string name="bill_payments">Payments</string>
+    <string name="bill_balance">BALANCE DUE</string>
+    <string name="bill_settle">Settle at the front desk on check-out</string>
+    <string name="bill_scroll">▲ ▼ to scroll</string>
+    <string name="bill_idle">Closes after 3 minutes idle</string>
+
+    <!-- Hotel info -->
+    <string name="info_title">Hotel information</string>
+    <string name="info_subtitle">Everything you need during your stay</string>
+
+    <!-- Setup -->
+    <string name="setup_title">Set up this TV</string>
+    <string name="setup_body">Enter the setup code for this room from the CITG dashboard.</string>
+    <string name="setup_failed">That setup code wasn\'t accepted. Check the dashboard and try again.</string>
+    <string name="connecting">Connecting…</string>
+</resources>

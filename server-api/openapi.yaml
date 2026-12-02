@@ -1,0 +1,200 @@
+openapi: 3.0.3
+info:
+  title: CITG Guest Welcome TV API
+  version: 0.1.0
+  description: >
+    Endpoints the room TV boxes call. Added to the dining system's existing
+    server. The device token identifies the hotel and room, so no request
+    carries a room number.
+
+servers:
+  - url: https://citg.example.com/api/tv
+    description: Replace with the real CITG host
+
+security:
+  - deviceToken: []
+
+paths:
+  /register:
+    post:
+      summary: Exchange a one-time setup code for this box's device token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [setup_code]
+              properties:
+                setup_code:
+                  type: string
+                  example: CRHT-1205-7Q4K
+      responses:
+        "200":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [device_token]
+                properties:
+                  device_token: { type: string }
+                  hotel_code: { type: string, example: CRHT }
+        "404": { description: Unknown or already-used setup code }
+
+  /state:
+    get:
+      summary: What this room's TV should be showing (polled every 10 s)
+      responses:
+        "200":
+          description: Current state
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [state, version]
+                properties:
+                  state:
+                    type: string
+                    enum: [occupied, vacant]
+                  version:
+                    type: integer
+                    format: int64
+                    description: Increases on any change to this room.
+                  clear_apps:
+                    type: boolean
+                    default: false
+                    description: >
+                      Set at check-out. The box wipes guest data and the
+                      YouTube / Netflix sign-ins, then calls /cleared.
+        "401": { description: Unknown or revoked device token }
+
+  /content:
+    get:
+      summary: Branding and copy for this hotel
+      responses:
+        "200":
+          description: Content
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  hotel_name: { type: string, example: Crown Regency }
+                  logo_url: { type: string, format: uri }
+                  photo_url: { type: string, format: uri }
+                  welcome_message:
+                    type: string
+                    example: We're delighted to have you with us.
+                  languages:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code: { type: string, example: en }
+                        label: { type: string, example: English }
+                  info_tiles:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key: { type: string, example: Dining }
+                        value: { type: string, example: Restaurant & Bar }
+                        detail: { type: string, example: Breakfast 6-10 AM }
+
+  /guest:
+    get:
+      summary: The current guest (occupied rooms only)
+      responses:
+        "200":
+          description: Guest
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [name]
+                properties:
+                  name: { type: string, example: Maria Santos }
+                  check_in: { type: string, format: date }
+                  check_out: { type: string, format: date }
+        "404": { description: Room is vacant }
+
+  /folio:
+    post:
+      summary: The guest's bill, behind the 4-digit PIN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pin]
+              properties:
+                pin: { type: string, pattern: "^[0-9]{4}$" }
+      responses:
+        "200":
+          description: The bill. Never cached on the box.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  guest_name: { type: string }
+                  stay_label: { type: string, example: 30 Nov - 3 Dec 2026 }
+                  updated_label: { type: string, example: Updated just now }
+                  lines:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        date: { type: string, example: 1 Dec }
+                        description: { type: string, example: Room - Deluxe King }
+                        category: { type: string, example: Accommodation }
+                        amount: { type: number, format: double }
+                        is_payment: { type: boolean, default: false }
+                  charges: { type: number, format: double }
+                  payments: { type: number, format: double }
+                  balance: { type: number, format: double }
+        "401": { description: Wrong PIN }
+        "429": { description: Locked after 5 wrong PINs in 10 minutes }
+
+  /heartbeat:
+    post:
+      summary: Online/offline and health for the dashboard
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                app_version: { type: string, example: 0.1.0 }
+                uptime_seconds: { type: integer, format: int64 }
+                last_error:
+                  type: string
+                  nullable: true
+                  description: Never contains guest data.
+      responses:
+        "204": { description: Recorded }
+
+  /cleared:
+    post:
+      summary: Box confirms guest data and streaming sign-ins were wiped
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                cleared: { type: boolean, default: true }
+      responses:
+        "204": { description: Acknowledged; server clears the clear_apps flag }
+
+components:
+  securitySchemes:
+    deviceToken:
+      type: http
+      scheme: bearer
+      description: The per-box token issued by /register.

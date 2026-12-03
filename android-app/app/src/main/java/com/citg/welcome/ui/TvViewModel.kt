@@ -19,15 +19,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Which screen the remote is on. Welcome vs Vacant is decided by the server. */
-enum class Screen { Setup, Home, Pin, Bill, Info }
+enum class Screen { Home, Pin, Bill, Info }
 
 data class UiState(
     val screen: Screen = Screen.Home,
     val pin: String = "",
     val pinError: PinError = PinError.None,
     val folio: Folio? = null,
-    val registering: Boolean = false,
-    val registerFailed: Boolean = false,
     val languageCode: String = "en",
 )
 
@@ -38,12 +36,9 @@ class TvViewModel(
 
     val room: StateFlow<RoomUi> = repository.room
 
-    private val _ui = MutableStateFlow(
-        UiState(
-            screen = if (deviceStore.isRegistered()) Screen.Home else Screen.Setup,
-            languageCode = deviceStore.languageCode,
-        )
-    )
+    // The app always opens on the home screen (Welcome or Vacant). There is no
+    // setup screen: the box registers itself in the background (TvRepository).
+    private val _ui = MutableStateFlow(UiState(languageCode = deviceStore.languageCode))
     val ui: StateFlow<UiState> = _ui.asStateFlow()
 
     /** Counts down 3 minutes of no key presses on the PIN and Bill screens. */
@@ -55,28 +50,7 @@ class TvViewModel(
             repository.room.collect { room ->
                 val onGuestScreen = _ui.value.screen == Screen.Pin || _ui.value.screen == Screen.Bill
                 if (onGuestScreen && !room.state.isOccupied) goHome()
-                if (!room.registered && _ui.value.screen != Screen.Setup) {
-                    _ui.update { it.copy(screen = Screen.Setup) }
-                }
             }
-        }
-    }
-
-    // --- registration -----------------------------------------------------
-
-    fun register(setupCode: String) {
-        if (setupCode.isBlank() || _ui.value.registering) return
-        _ui.update { it.copy(registering = true, registerFailed = false) }
-        viewModelScope.launch {
-            val ok = repository.register(setupCode)
-            _ui.update {
-                it.copy(
-                    registering = false,
-                    registerFailed = !ok,
-                    screen = if (ok) Screen.Home else Screen.Setup,
-                )
-            }
-            if (ok) repository.refresh()
         }
     }
 

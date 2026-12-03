@@ -18,6 +18,11 @@ paths:
   /register:
     post:
       summary: Exchange a one-time setup code for this box's device token
+      description: >
+        The TV app has no setup-code screen: on first start it registers itself,
+        sending `BOX-<Android ID>` (upper case) as setup_code, and retries every
+        10 s until it gets a token. The server must accept that form and let the
+        dashboard assign the box to a room; until then the box shows Vacant.
       security: []
       requestBody:
         required: true
@@ -82,6 +87,10 @@ paths:
                 type: object
                 properties:
                   hotel_name: { type: string, example: Crown Regency }
+                  brand_name:
+                    type: string
+                    description: Full brand line shown above the Vacant headline; falls back to hotel_name.
+                    example: Crown Regency Hotels & Resorts
                   logo_url: { type: string, format: uri }
                   photo_url: { type: string, format: uri }
                   welcome_message:

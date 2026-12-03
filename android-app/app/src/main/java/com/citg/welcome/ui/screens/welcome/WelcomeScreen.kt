@@ -5,11 +5,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -22,13 +24,13 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import com.citg.welcome.R
 import com.citg.welcome.data.model.Content
 import com.citg.welcome.ui.components.Clock
+import com.citg.welcome.ui.components.FitText
 import com.citg.welcome.ui.components.HotelBackdropBand
 import com.citg.welcome.ui.components.LogoCorner
 import com.citg.welcome.ui.components.MenuButton
@@ -39,7 +41,8 @@ import com.citg.welcome.ui.theme.CitgType
 import java.util.Calendar
 
 /**
- * The occupied-room screen (plan section 4).
+ * The occupied-room screen (plan section 4, docs/design cr-1). All sizes are
+ * design pixels from screens.html.
  *
  * No room number, no stay dates, no "Dial 0" line — see CLAUDE.md.
  */
@@ -77,55 +80,52 @@ fun WelcomeScreen(
         Clock(
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(end = CitgLayout.SafeHorizontal, top = CitgLayout.SafeVertical)
+                .padding(end = CitgLayout.SafeHorizontal, top = CitgLayout.ClockTop)
         )
 
+        // The welcome block sits low, just above the button row (plan section 5).
         Column(
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .fillMaxWidth()
-                .padding(
-                    start = CitgLayout.SafeHorizontal,
-                    end = CitgLayout.SafeHorizontal,
-                    bottom = 40.dp,
-                )
+                .padding(start = CitgLayout.SafeHorizontal, end = CitgLayout.SafeHorizontal, bottom = 44.dp)
         ) {
             Text(
                 text = greeting.uppercase(),
                 style = CitgType.Eyebrow,
-                color = CitgColors.TextSecondary,
+                color = CitgColors.Eyebrow,
             )
 
-            Text(
+            FitText(
                 text = welcomeHeadline(guestName),
                 style = CitgType.Headline,
                 color = CitgColors.Text,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 10.dp),
+                modifier = Modifier
+                    .padding(top = 10.dp)
+                    .widthIn(max = 900.dp),
             )
 
-            // Red accent line under the headline.
+            // .rule — red accent line, 56x3, margin 18 0 14.
             Box(
                 modifier = Modifier
-                    .padding(top = 18.dp)
-                    .width(80.dp)
-                    .height(4.dp)
+                    .padding(top = 18.dp, bottom = 14.dp)
+                    .size(width = 56.dp, height = 3.dp)
                     .background(CitgColors.Red, RoundedCornerShape(2.dp))
             )
 
             Text(
                 text = content.welcomeMessage.ifBlank { stringResource(R.string.welcome_message) },
-                style = CitgType.Body,
+                style = CitgType.Message,
                 color = CitgColors.TextSecondary,
-                modifier = Modifier.padding(top = 22.dp),
+                modifier = Modifier.widthIn(max = 660.dp),
             )
 
+            Spacer(modifier = Modifier.height(77.dp))
+
+            // .nav — five equal buttons, 14 apart, 84 tall.
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 52.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 MenuButton(
                     label = stringResource(R.string.btn_bill),

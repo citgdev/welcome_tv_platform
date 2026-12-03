@@ -9,6 +9,7 @@
     <string name="welcome_guest_prefix">Welcome, </string>
     <string name="welcome_hotel_prefix">Welcome to </string>
     <string name="welcome_message">We\'re delighted to have you with us.</string>
+    <string name="vacant_message">Make yourself at home. Choose your language to begin.</string>
 
     <!-- Buttons -->
     <string name="btn_bill">My Bill</string>
@@ -25,7 +26,8 @@
     <!-- PIN -->
     <string name="pin_title">View your bill</string>
     <string name="pin_body">For your privacy, enter the 4-digit PIN\nprinted on your key-card sleeve.</string>
-    <string name="pin_hint">Use the number keys on your remote  ·  BACK to cancel</string>
+    <!-- Text between *stars* is highlighted in soft red. -->
+    <string name="pin_hint">Use the *number keys* or the *keypad* below  ·  *BACK* to cancel</string>
     <string name="pin_wrong">That PIN didn\'t match. Please try again.</string>
     <string name="pin_locked">Please contact the front desk.</string>
 
@@ -39,15 +41,11 @@
     <string name="bill_balance">BALANCE DUE</string>
     <string name="bill_settle">Settle at the front desk on check-out</string>
     <string name="bill_scroll">▲ ▼ to scroll</string>
-    <string name="bill_idle">Closes after 3 minutes idle</string>
+    <string name="bill_idle">Closes after *3 minutes* idle</string>
 
     <!-- Hotel info -->
     <string name="info_title">Hotel information</string>
     <string name="info_subtitle">Everything you need during your stay</string>
 
-    <!-- Setup -->
-    <string name="setup_title">Set up this TV</string>
-    <string name="setup_body">Enter the setup code for this room from the CITG dashboard.</string>
-    <string name="setup_failed">That setup code wasn\'t accepted. Check the dashboard and try again.</string>
     <string name="connecting">Connecting…</string>
 </resources>

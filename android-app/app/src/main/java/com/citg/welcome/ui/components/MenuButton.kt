@@ -9,11 +9,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,10 +21,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import com.citg.welcome.ui.theme.CitgColors
@@ -33,13 +35,15 @@ import com.citg.welcome.ui.theme.CitgShapes
 import com.citg.welcome.ui.theme.CitgType
 
 /**
- * The button used along the bottom of Welcome and Vacant.
+ * The button used along the bottom of Welcome and Vacant, and for Back
+ * (screens.html `.btn`).
  *
- * Focused: solid brand red, white text, lifted 6 dp (plan section 5). Unfocused
- * buttons stay near-invisible so the focused one is obvious from across a room.
+ * Focused: solid brand red, white text, raised 6 px with a red glow (plan
+ * section 5). Unfocused buttons stay quiet so the focused one reads from across
+ * the room.
  *
- * [glyph] is a text mark (₱, ▶, N, i, 文) rather than an icon asset, matching
- * the approved screens and keeping the APK free of icon artwork.
+ * [glyph] is a text mark (₱, ▶, N, i, 文, ←) rather than an icon asset, as in
+ * the approved screens.
  */
 @Composable
 fun MenuButton(
@@ -48,7 +52,8 @@ fun MenuButton(
     modifier: Modifier = Modifier,
     sub: String? = null,
     glyph: String? = null,
-    glyphColor: androidx.compose.ui.graphics.Color = CitgColors.Text,
+    glyphColor: Color = CitgColors.Text,
+    height: Dp = 84.dp,
     focusRequester: FocusRequester? = null,
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -65,7 +70,20 @@ fun MenuButton(
     Row(
         modifier = modifier
             .offset(y = lift)
-            .heightIn(min = 84.dp)
+            .height(height)
+            .then(
+                if (focused) {
+                    // box-shadow: 0 14px 34px rgba(210,35,42,.4)
+                    Modifier.shadow(
+                        elevation = 18.dp,
+                        shape = CitgShapes.Button,
+                        ambientColor = CitgColors.Red,
+                        spotColor = CitgColors.Red,
+                    )
+                } else {
+                    Modifier
+                }
+            )
             .clip(CitgShapes.Button)
             .background(background)
             .border(
@@ -76,24 +94,21 @@ fun MenuButton(
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 14.dp),
+            .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         if (glyph != null) {
             Box(
                 modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(
-                        if (focused) CitgColors.Text.copy(alpha = 0.18f)
-                        else CitgColors.Text.copy(alpha = 0.06f)
-                    ),
+                    .size(42.dp)
+                    .clip(CitgShapes.Glyph)
+                    .background(CitgColors.Text.copy(alpha = if (focused) 0.18f else 0.08f)),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = glyph,
-                    style = CitgType.ButtonLabel,
+                    style = CitgType.ButtonGlyph,
                     color = if (focused) CitgColors.Text else glyphColor,
                 )
             }
@@ -111,9 +126,10 @@ fun MenuButton(
                 Text(
                     text = sub,
                     style = CitgType.ButtonSub,
-                    color = if (focused) CitgColors.Text.copy(alpha = 0.82f) else CitgColors.TextHint,
+                    color = if (focused) CitgColors.OnRedSoft else CitgColors.TextHint,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 2.dp),
                 )
             }
         }

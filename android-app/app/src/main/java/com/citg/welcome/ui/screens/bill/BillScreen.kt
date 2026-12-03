@@ -2,28 +2,40 @@ package com.citg.welcome.ui.screens.bill
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import com.citg.welcome.R
@@ -34,21 +46,27 @@ import com.citg.welcome.ui.components.Clock
 import com.citg.welcome.ui.components.HotelBackdropDim
 import com.citg.welcome.ui.components.LogoCorner
 import com.citg.welcome.ui.components.MenuButton
+import com.citg.welcome.ui.components.highlight
 import com.citg.welcome.ui.formatPeso
 import com.citg.welcome.ui.formatPesoSigned
 import com.citg.welcome.ui.theme.CitgColors
 import com.citg.welcome.ui.theme.CitgLayout
 import com.citg.welcome.ui.theme.CitgShapes
 import com.citg.welcome.ui.theme.CitgType
+import kotlinx.coroutines.launch
 
-/** Payments read green so a guest can see at a glance what has been settled. */
-private val PaymentGreen = Color(0xFF8FD6A6)
+/** Width of the DATE column ("30 Nov" plus the gap to DESCRIPTION). */
+private val DateColumn = 88.dp
+
+/** How far one ▲/▼ press scrolls the line items. */
+private const val SCROLL_STEP_PX = 140f
 
 /**
- * The bill (plan section 4).
+ * The bill (plan section 4, docs/design cr-4).
  *
  * [folio] is passed in and never written to disk; leaving this screen drops it
- * (plan section 8). No room number and no stay dates — see CLAUDE.md.
+ * (plan section 8). No room number and no stay dates — see CLAUDE.md. (The
+ * design mock-up shows stay dates in the meta line; the privacy rule wins.)
  */
 @Composable
 fun BillScreen(
@@ -59,10 +77,22 @@ fun BillScreen(
     val backButton = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { backButton.requestFocus() } }
 
+    // Focus stays on Back; ▲ ▼ scroll the line items (plan section 4, remote keys).
+    val lines = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(CitgColors.Charcoal)
+            .onPreviewKeyEvent { event ->
+                if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                when (event.key) {
+                    Key.DirectionDown -> { scope.launch { lines.animateScrollBy(SCROLL_STEP_PX) }; true }
+                    Key.DirectionUp -> { scope.launch { lines.animateScrollBy(-SCROLL_STEP_PX) }; true }
+                    else -> false
+                }
+            }
     ) {
         HotelBackdropDim(content.photoUrl)
 
@@ -76,38 +106,41 @@ fun BillScreen(
             showFullDate = false,
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(end = CitgLayout.SafeHorizontal, top = CitgLayout.SafeVertical),
+                .padding(end = CitgLayout.SafeHorizontal, top = CitgLayout.ClockTop),
         )
 
-        Row(
+        // .card.bill — at the side margin, 172 down, 780x432.
+        LineItems(
+            folio = folio,
+            state = lines,
             modifier = Modifier
-                .align(Alignment.Center)
-                .fillMaxWidth()
-                .padding(
-                    start = CitgLayout.SafeHorizontal,
-                    end = CitgLayout.SafeHorizontal,
-                    top = 170.dp,
-                    bottom = 110.dp,
-                ),
-            horizontalArrangement = Arrangement.spacedBy(24.dp),
-        ) {
-            LineItems(folio = folio, modifier = Modifier.weight(2f))
-            Summary(folio = folio, modifier = Modifier.weight(1f))
-        }
+                .padding(start = CitgLayout.SafeHorizontal, top = 172.dp)
+                .size(width = 780.dp, height = 432.dp),
+        )
 
+        // .card.sum — 860,172, 364x432.
+        Summary(
+            folio = folio,
+            modifier = Modifier
+                .padding(start = 860.dp, top = 172.dp)
+                .size(width = 364.dp, height = 432.dp),
+        )
+
+        // .back — 200x60, 30 from the bottom.
         MenuButton(
             label = stringResource(R.string.btn_back),
             glyph = "←",
             onClick = onBack,
             focusRequester = backButton,
+            height = 60.dp,
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .padding(start = CitgLayout.SafeHorizontal, bottom = 30.dp)
-                .width(230.dp),
+                .width(200.dp),
         )
 
         Text(
-            text = stringResource(R.string.bill_idle),
+            text = highlight(stringResource(R.string.bill_idle), CitgColors.SoftRed),
             style = CitgType.Hint,
             color = CitgColors.TextHint,
             modifier = Modifier
@@ -118,15 +151,19 @@ fun BillScreen(
 }
 
 @Composable
-private fun LineItems(folio: Folio, modifier: Modifier = Modifier) {
+private fun Card(modifier: Modifier, padding: Dp, vertical: Dp = padding, content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier = modifier
-            .fillMaxHeight()
             .clip(CitgShapes.Card)
             .background(CitgColors.Card)
             .border(1.dp, CitgColors.Border, CitgShapes.Card)
-            .padding(horizontal = 36.dp, vertical = 30.dp)
-    ) {
+            .padding(horizontal = padding, vertical = vertical)
+    ) { content() }
+}
+
+@Composable
+private fun LineItems(folio: Folio, state: LazyListState, modifier: Modifier) {
+    Card(modifier = modifier, padding = 36.dp, vertical = 32.dp) {
         Text(
             text = stringResource(R.string.bill_title),
             style = CitgType.Title,
@@ -138,44 +175,20 @@ private fun LineItems(folio: Folio, modifier: Modifier = Modifier) {
             text = listOf(folio.guestName, folio.updatedLabel)
                 .filter { it.isNotBlank() }
                 .joinToString(" · "),
-            style = CitgType.Hint,
+            style = CitgType.BillMeta,
             color = CitgColors.TextSecondary,
-            modifier = Modifier.padding(top = 8.dp),
+            modifier = Modifier.padding(top = 6.dp),
         )
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 24.dp, bottom = 10.dp)
-        ) {
-            Text(
-                stringResource(R.string.bill_date),
-                style = CitgType.Label,
-                color = CitgColors.TextHint,
-                modifier = Modifier.width(140.dp),
-            )
-            Text(
-                stringResource(R.string.bill_description),
-                style = CitgType.Label,
-                color = CitgColors.TextHint,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                stringResource(R.string.bill_amount),
-                style = CitgType.Label,
-                color = CitgColors.TextHint,
-                textAlign = TextAlign.End,
-            )
+        // th — padding-bottom 10, then a 13% line.
+        Row(modifier = Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 10.dp)) {
+            Text(stringResource(R.string.bill_date), style = CitgType.TableHead, color = CitgColors.TextHint, modifier = Modifier.width(DateColumn))
+            Text(stringResource(R.string.bill_description), style = CitgType.TableHead, color = CitgColors.TextHint, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.bill_amount), style = CitgType.TableHead, color = CitgColors.TextHint, textAlign = TextAlign.End)
         }
+        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(CitgColors.Border))
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(CitgColors.Border)
-        )
-
-        LazyColumn(modifier = Modifier.weight(1f)) {
+        LazyColumn(state = state, modifier = Modifier.weight(1f)) {
             items(folio.lines) { line -> FolioRow(line) }
         }
 
@@ -188,105 +201,82 @@ private fun LineItems(folio: Folio, modifier: Modifier = Modifier) {
     }
 }
 
+/** td — 12 px above and below, a 6% hairline under each row; payments in green. */
 @Composable
 private fun FolioRow(line: FolioItem) {
-    val tint = if (line.isPayment) PaymentGreen else CitgColors.Text
+    val tint = if (line.isPayment) CitgColors.Payment else CitgColors.Text
+    val description = listOf(line.description, line.category).filter { it.isNotBlank() }.joinToString(" · ")
 
     Column {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 16.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            Text(text = line.date, style = CitgType.TableCell, color = tint, modifier = Modifier.width(DateColumn))
             Text(
-                text = line.date,
-                style = CitgType.Body,
+                text = description,
+                style = CitgType.TableCell,
                 color = tint,
-                modifier = Modifier.width(140.dp),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(end = 16.dp),
             )
-            Row(modifier = Modifier.weight(1f)) {
-                Text(text = line.description, style = CitgType.Body, color = tint)
-                if (line.category.isNotBlank()) {
-                    Text(
-                        text = " · ${line.category}",
-                        style = CitgType.Hint,
-                        color = if (line.isPayment) PaymentGreen else CitgColors.TextHint,
-                    )
-                }
-            }
             Text(
                 text = formatPesoSigned(line.amount, line.isPayment),
-                style = CitgType.Body,
+                style = CitgType.TableCell,
                 color = tint,
                 textAlign = TextAlign.End,
             )
         }
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(CitgColors.Border.copy(alpha = 0.5f))
-        )
+        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(CitgColors.RowLine))
     }
 }
 
 @Composable
-private fun Summary(folio: Folio, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxHeight()
-            .clip(CitgShapes.Card)
-            .background(CitgColors.Card)
-            .border(1.dp, CitgColors.Border, CitgShapes.Card)
-            .padding(horizontal = 30.dp, vertical = 30.dp)
-    ) {
+private fun Summary(folio: Folio, modifier: Modifier) {
+    Card(modifier = modifier, padding = 28.dp) {
         SummaryRow(stringResource(R.string.bill_charges), formatPeso(folio.charges))
-        SummaryRow(
-            stringResource(R.string.bill_payments),
-            formatPesoSigned(folio.payments, isPayment = true),
-        )
+        SummaryRow(stringResource(R.string.bill_payments), formatPesoSigned(folio.payments, isPayment = true))
 
         Box(modifier = Modifier.weight(1f))
 
-        // Balance due: the one thing a guest opens this screen to see.
+        // .due — the balance, the one thing a guest opens this screen to see.
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(CitgShapes.SmallCard)
                 .background(CitgColors.Red)
-                .padding(horizontal = 26.dp, vertical = 24.dp)
+                .padding(22.dp)
         ) {
-            Text(
-                text = stringResource(R.string.bill_balance),
-                style = CitgType.Label,
-                color = CitgColors.Text.copy(alpha = 0.85f),
-            )
+            Text(text = stringResource(R.string.bill_balance), style = CitgType.DueLabel, color = CitgColors.OnRedSoft)
             Text(
                 text = formatPeso(folio.balance),
                 style = CitgType.Amount,
                 color = CitgColors.Text,
-                modifier = Modifier.padding(top = 6.dp),
+                maxLines = 1,
+                modifier = Modifier.padding(top = 4.dp),
             )
             Text(
                 text = stringResource(R.string.bill_settle),
-                style = CitgType.Hint,
-                color = CitgColors.Text.copy(alpha = 0.85f),
+                style = CitgType.DueNote,
+                color = CitgColors.OnRedSoft,
                 modifier = Modifier.padding(top = 6.dp),
             )
         }
     }
 }
 
+/** .sum .row — label in grey, value in white, a 6% hairline below. */
 @Composable
 private fun SummaryRow(label: String, value: String) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 14.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(text = label, style = CitgType.Body, color = CitgColors.TextSecondary)
-        Text(text = value, style = CitgType.Body, color = CitgColors.Text)
+    Column {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(text = label, style = CitgType.TableCell, color = CitgColors.TextSecondary)
+            Text(text = value, style = CitgType.TableCell.copy(fontWeight = FontWeight.Medium), color = CitgColors.Text)
+        }
+        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(CitgColors.RowLine))
     }
 }

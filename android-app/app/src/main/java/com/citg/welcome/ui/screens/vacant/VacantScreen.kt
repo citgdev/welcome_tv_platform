@@ -7,9 +7,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -21,14 +26,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
@@ -36,17 +40,22 @@ import com.citg.welcome.R
 import com.citg.welcome.data.model.Content
 import com.citg.welcome.data.model.Language
 import com.citg.welcome.ui.components.Clock
+import com.citg.welcome.ui.components.FitText
 import com.citg.welcome.ui.components.HotelBackdropBand
 import com.citg.welcome.ui.components.LogoCorner
 import com.citg.welcome.ui.components.MenuButton
 import com.citg.welcome.ui.theme.CitgColors
 import com.citg.welcome.ui.theme.CitgLayout
+import com.citg.welcome.ui.theme.CitgShapes
 import com.citg.welcome.ui.theme.CitgType
+
+/** Vacant's button row is 700 wide with three buttons 14 apart (screens.html). */
+private val VacantButtonWidth = ((700 - 2 * 14) / 3).dp
 
 /**
  * Shown when the room is vacant, and whenever the server can't confirm it is
- * occupied (plan section 7). This is the safe screen: it carries no guest data,
- * so it is also what a box falls back to when the network drops.
+ * occupied (plan section 7, docs/design cr-2). It carries no guest data, so it
+ * is also what a box falls back to when the network drops.
  */
 @Composable
 fun VacantScreen(
@@ -74,37 +83,47 @@ fun VacantScreen(
         Clock(
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(end = CitgLayout.SafeHorizontal, top = CitgLayout.SafeVertical)
+                .padding(end = CitgLayout.SafeHorizontal, top = CitgLayout.ClockTop)
         )
 
         Column(
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .fillMaxWidth()
-                .padding(
-                    start = CitgLayout.SafeHorizontal,
-                    end = CitgLayout.SafeHorizontal,
-                    bottom = 40.dp,
-                )
+                .padding(start = CitgLayout.SafeHorizontal, end = CitgLayout.SafeHorizontal, bottom = 44.dp)
         ) {
             Text(
-                text = content.hotelName.uppercase(),
+                text = content.brandName.ifBlank { content.hotelName }.uppercase(),
                 style = CitgType.Eyebrow,
-                color = CitgColors.TextSecondary,
+                color = CitgColors.Eyebrow,
             )
 
-            Text(
+            FitText(
                 text = vacantHeadline(content.hotelName),
                 style = CitgType.Headline,
                 color = CitgColors.Text,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 10.dp),
+                modifier = Modifier
+                    .padding(top = 10.dp)
+                    .widthIn(max = 1152.dp),
+            )
+
+            Box(
+                modifier = Modifier
+                    .padding(top = 18.dp, bottom = 14.dp)
+                    .size(width = 56.dp, height = 3.dp)
+                    .background(CitgColors.Red, RoundedCornerShape(2.dp))
+            )
+
+            Text(
+                text = stringResource(R.string.vacant_message),
+                style = CitgType.Message,
+                color = CitgColors.TextSecondary,
+                modifier = Modifier.widthIn(max = 660.dp),
             )
 
             if (content.languages.isNotEmpty()) {
                 Row(
-                    modifier = Modifier.padding(top = 26.dp),
+                    modifier = Modifier.padding(top = 22.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     content.languages.forEach { language ->
@@ -117,10 +136,11 @@ fun VacantScreen(
                 }
             }
 
-            Row(
-                modifier = Modifier.padding(top = 44.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
+            Spacer(modifier = Modifier.height(71.dp))
+
+            // Buttons keep their approved width when YouTube or Netflix is
+            // missing, rather than stretching across the screen.
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 var first = true
                 if (youTubeAvailable) {
                     MenuButton(
@@ -130,7 +150,7 @@ fun VacantScreen(
                         glyphColor = CitgColors.SoftRed,
                         onClick = onYouTube,
                         focusRequester = firstButton,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.width(VacantButtonWidth),
                     )
                     first = false
                 }
@@ -142,7 +162,7 @@ fun VacantScreen(
                         glyphColor = CitgColors.Red,
                         onClick = onNetflix,
                         focusRequester = if (first) firstButton else null,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.width(VacantButtonWidth),
                     )
                     first = false
                 }
@@ -152,17 +172,19 @@ fun VacantScreen(
                     glyph = "i",
                     onClick = onInfo,
                     focusRequester = if (first) firstButton else null,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.width(VacantButtonWidth),
                 )
-                // Keeps the row from stretching when only one or two buttons show.
-                if (youTubeAvailable && netflixAvailable) {
-                    Box(modifier = Modifier.weight(2f))
-                }
             }
         }
     }
 }
 
+/**
+ * .langs div. Selected: red outline on a red tint. Focused: solid red, like
+ * every other focused control, so the remote's position is always obvious.
+ * Padding 12/20 (screens.html says 9/18) matches the chip size in the
+ * approved image, cr-2.
+ */
 @Composable
 private fun LanguageChip(
     language: Language,
@@ -170,25 +192,30 @@ private fun LanguageChip(
     onClick: () -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
-    val active = selected || focused
+
+    val background = when {
+        focused -> CitgColors.Red
+        selected -> CitgColors.Red.copy(alpha = 0.30f)
+        else -> Color.Transparent
+    }
 
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(30.dp))
-            .background(if (active) CitgColors.Red.copy(alpha = 0.30f) else CitgColors.Card)
+            .clip(CitgShapes.Chip)
+            .background(background)
             .border(
                 width = 1.dp,
-                color = if (active) CitgColors.Red else CitgColors.Border,
-                shape = RoundedCornerShape(30.dp),
+                color = if (focused || selected) CitgColors.Red else CitgColors.Border,
+                shape = CitgShapes.Chip,
             )
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick)
-            .padding(horizontal = 22.dp, vertical = 12.dp)
+            .padding(horizontal = 20.dp, vertical = 12.dp)
     ) {
         Text(
             text = language.label,
-            style = CitgType.Hint,
-            color = if (active) CitgColors.Text else CitgColors.TextSecondary,
+            style = CitgType.Chip,
+            color = if (focused || selected) CitgColors.Text else CitgColors.TextSecondary,
         )
     }
 }

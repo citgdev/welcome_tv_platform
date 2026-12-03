@@ -21,10 +21,21 @@ object CitgColors {
     val TextSecondary = Color(0xFFC9C9CC)
     val TextHint = Color(0xFF8D8D93)
 
+    /** Payment lines on the bill (--good). */
+    val Payment = Color(0xFF8FD6A6)
+
+    /** Hairline between bill rows: white 6%. */
+    val RowLine = Color(0x0FFFFFFF)
+
+    /** Tiles on Hotel Info: #1C1C1F at 78%. */
+    val Tile = Color(0xC71C1C1F)
+
+    /** .eyebrow: white 75%. */
+    val Eyebrow = Color(0xBFFFFFFF)
+
+    /** Text on red (focused button, tile, balance due): white 82–85%. */
+    val OnRedSoft = Color(0xD1FFFFFF)
+
     /** Logo corner: white at 90%. */
     val LogoCorner = Color(0xE6FFFFFF)
-
-    /** Darkens the hotel photo so white text stays readable over it. */
-    val PhotoScrimTop = Color(0x80000000)
-    val PhotoScrimBottom = Charcoal
 }

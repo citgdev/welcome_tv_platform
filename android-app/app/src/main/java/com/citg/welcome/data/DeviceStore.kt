@@ -2,9 +2,11 @@ package com.citg.welcome.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.provider.Settings
 import android.util.Log
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import java.util.UUID
 
 /**
  * This box's own settings.
@@ -14,6 +16,8 @@ import androidx.security.crypto.MasterKey
  * (plan section 9). No guest data is ever stored here.
  */
 class DeviceStore(context: Context) {
+
+    private val appContext: Context = context.applicationContext
 
     private val prefs: SharedPreferences = try {
         val masterKey = MasterKey.Builder(context)
@@ -46,6 +50,21 @@ class DeviceStore(context: Context) {
 
     fun hotelCode(): String? = prefs.getString(KEY_HOTEL, null)
 
+    /**
+     * This box's own ID, sent when it registers itself (there is no setup-code
+     * screen). Android's per-device ID; if a box has none, a random ID made once
+     * and kept, so the same box always registers as the same box.
+     */
+    val boxId: String by lazy {
+        val androidId = Settings.Secure.getString(appContext.contentResolver, Settings.Secure.ANDROID_ID)
+        if (!androidId.isNullOrBlank() && androidId != BROKEN_ANDROID_ID) {
+            androidId.uppercase()
+        } else {
+            prefs.getString(KEY_BOX_ID, null) ?: UUID.randomUUID().toString().replace("-", "").uppercase()
+                .also { prefs.edit().putString(KEY_BOX_ID, it).apply() }
+        }
+    }
+
     /** Guest's chosen language for the app's own text. Not guest data. */
     var languageCode: String
         get() = prefs.getString(KEY_LANGUAGE, "en") ?: "en"
@@ -63,5 +82,9 @@ class DeviceStore(context: Context) {
         const val KEY_TOKEN = "device_token"
         const val KEY_HOTEL = "hotel_code"
         const val KEY_LANGUAGE = "language"
+        const val KEY_BOX_ID = "box_id"
+
+        /** The ID an old Android bug gave many devices at once; useless as an ID. */
+        const val BROKEN_ANDROID_ID = "9774d56d682e549c"
     }
 }

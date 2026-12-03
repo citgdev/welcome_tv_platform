@@ -1,38 +1,55 @@
 package com.citg.welcome.ui.screens.pin
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.focusable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
 import com.citg.welcome.R
 import com.citg.welcome.data.model.Content
 import com.citg.welcome.ui.components.Clock
 import com.citg.welcome.ui.components.HotelBackdropDim
 import com.citg.welcome.ui.components.LogoCorner
+import com.citg.welcome.ui.components.highlight
 import com.citg.welcome.ui.theme.CitgColors
 import com.citg.welcome.ui.theme.CitgLayout
 import com.citg.welcome.ui.theme.CitgShapes
@@ -42,10 +59,12 @@ import com.citg.welcome.ui.theme.CitgType
 enum class PinError { None, Wrong, Locked, Offline }
 
 /**
- * The 4-digit gate in front of the bill (plan section 4).
+ * The 4-digit gate in front of the bill (plan section 4, docs/design cr-3).
  *
- * Digits come from the remote's number keys, so there is no on-screen keypad to
- * navigate. [pin] is held by the caller and cleared as soon as it is sent.
+ * Digits come from the remote's number keys, or from the row of keys under the
+ * card: tapped on a touchscreen, or picked with the arrows and OK on a remote
+ * that has no number keys (many Android TV remotes don't). [pin] is held by the
+ * caller and cleared as soon as it is sent.
  */
 @Composable
 fun PinScreen(
@@ -56,15 +75,15 @@ fun PinScreen(
     onDelete: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { focusRequester.requestFocus() } }
+    // Focus starts on the "1" key. Number keys on the remote still work from
+    // there: the focused key ignores them and they reach the handler below.
+    val firstKey = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { firstKey.requestFocus() } }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(CitgColors.Charcoal)
-            .focusRequester(focusRequester)
-            .focusable()
             .onKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
                 when (event.key) {
@@ -96,70 +115,153 @@ fun PinScreen(
             showFullDate = false,
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(end = CitgLayout.SafeHorizontal, top = CitgLayout.SafeVertical),
+                .padding(end = CitgLayout.SafeHorizontal, top = CitgLayout.ClockTop),
         )
 
         Column(
             modifier = Modifier
-                .align(Alignment.Center)
-                .width(760.dp)
-                .clip(CitgShapes.Card)
-                .background(CitgColors.Card)
-                .border(1.dp, CitgColors.Border, CitgShapes.Card)
-                .padding(horizontal = 60.dp, vertical = 52.dp),
+                .align(Alignment.TopCenter)
+                .padding(top = 160.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(
-                text = stringResource(R.string.pin_title),
-                style = CitgType.Title,
-                color = CitgColors.Text,
-            )
-
-            Text(
-                text = stringResource(R.string.pin_body),
-                style = CitgType.Body,
-                color = CitgColors.TextSecondary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 14.dp),
-            )
-
-            Row(
-                modifier = Modifier.padding(top = 36.dp),
-                horizontalArrangement = Arrangement.spacedBy(18.dp),
+            // .card.pin — 600 wide, 160 from the top, padding 44/48.
+            Column(
+                modifier = Modifier
+                    .width(600.dp)
+                    .clip(CitgShapes.Card)
+                    .background(CitgColors.Card)
+                    .border(1.dp, CitgColors.Border, CitgShapes.Card)
+                    .padding(horizontal = 48.dp, vertical = 44.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                repeat(PIN_LENGTH) { index ->
-                    PinBox(
-                        filled = index < pin.length,
-                        current = index == pin.length && error != PinError.Locked,
-                    )
+                Text(
+                    text = stringResource(R.string.pin_title),
+                    style = CitgType.Title,
+                    color = CitgColors.Text,
+                )
+
+                Text(
+                    text = stringResource(R.string.pin_body),
+                    style = CitgType.PinBody,
+                    color = CitgColors.TextSecondary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 10.dp),
+                )
+
+                Row(
+                    modifier = Modifier.padding(top = 32.dp, bottom = 26.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    repeat(PIN_LENGTH) { index ->
+                        PinBox(
+                            filled = index < pin.length,
+                            current = index == pin.length && error != PinError.Locked,
+                        )
+                    }
                 }
+
+                val message: AnnotatedString = when (error) {
+                    PinError.None -> highlight(stringResource(R.string.pin_hint), CitgColors.SoftRed)
+                    PinError.Wrong -> AnnotatedString(stringResource(R.string.pin_wrong))
+                    PinError.Locked -> AnnotatedString(stringResource(R.string.pin_locked))
+                    PinError.Offline -> AnnotatedString(stringResource(R.string.connecting))
+                }
+
+                Text(
+                    text = message,
+                    style = CitgType.Hint,
+                    color = if (error == PinError.None) CitgColors.TextHint else CitgColors.SoftRed,
+                    textAlign = TextAlign.Center,
+                )
             }
 
-            val message = when (error) {
-                PinError.None -> stringResource(R.string.pin_hint)
-                PinError.Wrong -> stringResource(R.string.pin_wrong)
-                PinError.Locked -> stringResource(R.string.pin_locked)
-                PinError.Offline -> stringResource(R.string.connecting)
-            }
-
-            Text(
-                text = message,
-                style = CitgType.Hint,
-                color = if (error == PinError.None) CitgColors.TextHint else CitgColors.SoftRed,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 30.dp),
+            PinKeypad(
+                onDigit = onDigit,
+                onDelete = onDelete,
+                firstKey = firstKey,
+                modifier = Modifier.padding(top = 24.dp),
             )
         }
     }
 }
 
+/** 1–9, 0 and delete in one row under the card: one line for the arrows to walk. */
+@Composable
+private fun PinKeypad(
+    onDigit: (Char) -> Unit,
+    onDelete: () -> Unit,
+    firstKey: FocusRequester,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        "1234567890".forEach { digit ->
+            PinKey(
+                label = digit.toString(),
+                onClick = { onDigit(digit) },
+                focusRequester = if (digit == '1') firstKey else null,
+            )
+        }
+        PinKey(label = "⌫", onClick = onDelete, width = 84.dp)
+    }
+}
+
+/** One keypad key, styled like .btn: quiet when idle, brand red and raised when focused. */
+@Composable
+private fun PinKey(
+    label: String,
+    onClick: () -> Unit,
+    width: Dp = 60.dp,
+    focusRequester: FocusRequester? = null,
+) {
+    var focused by remember { mutableStateOf(false) }
+    val background by animateColorAsState(
+        targetValue = if (focused) CitgColors.Red else CitgColors.Card,
+        label = "pinKeyBackground",
+    )
+    val lift by animateDpAsState(targetValue = if (focused) (-4).dp else 0.dp, label = "pinKeyLift")
+
+    Box(
+        modifier = Modifier
+            .offset(y = lift)
+            .size(width = width, height = 60.dp)
+            .then(
+                if (focused) {
+                    Modifier.shadow(14.dp, CitgShapes.PinBox, ambientColor = CitgColors.Red, spotColor = CitgColors.Red)
+                } else {
+                    Modifier
+                }
+            )
+            .clip(CitgShapes.PinBox)
+            .background(background)
+            .border(1.dp, if (focused) CitgColors.Red else CitgColors.Border, CitgShapes.PinBox)
+            .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+            .onFocusChanged { focused = it.isFocused }
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text = label, style = CitgType.ButtonLabel.copy(fontSize = 24.sp), color = CitgColors.Text)
+    }
+}
+
+/** .boxes div — 72x86; .on has a light border, .cur a red one with a 5 px glow. */
 @Composable
 private fun PinBox(filled: Boolean, current: Boolean) {
     Box(
         modifier = Modifier
-            .size(width = 84.dp, height = 100.dp)
-            .clip(CitgShapes.PinBox)
-            .background(CitgColors.Charcoal.copy(alpha = 0.55f))
+            .size(width = 72.dp, height = 86.dp)
+            .drawBehind {
+                if (current) {
+                    // box-shadow: 0 0 0 5px rgba(210,35,42,.3) — a ring outside the box.
+                    val ring = 5.dp.toPx()
+                    drawRoundRect(
+                        color = CitgColors.Red.copy(alpha = 0.3f),
+                        topLeft = Offset(-ring / 2, -ring / 2),
+                        size = Size(size.width + ring, size.height + ring),
+                        cornerRadius = CornerRadius(14.dp.toPx() + ring / 2),
+                        style = Stroke(width = ring),
+                    )
+                }
+            }
             .border(
                 width = 2.dp,
                 color = when {
@@ -172,12 +274,7 @@ private fun PinBox(filled: Boolean, current: Boolean) {
         contentAlignment = Alignment.Center,
     ) {
         if (filled) {
-            Box(
-                modifier = Modifier
-                    .size(18.dp)
-                    .clip(androidx.compose.foundation.shape.CircleShape)
-                    .background(CitgColors.Text)
-            )
+            Text(text = "•", style = CitgType.PinDot, color = CitgColors.Text)
         }
     }
 }

@@ -4,7 +4,9 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Wire models for /api/tv/* (plan section 6).
+ * Wire models for the /api/tv endpoints (plan section 6).
+ * (Never write "slash-star" inside a comment: Kotlin nests block comments, so
+ * it opens a new one and the rest of the file is swallowed.)
  *
  * Every field has a default so a server that omits one never crashes a TV in a
  * guest room. Defaults are the safe/vacant option.
@@ -32,6 +34,8 @@ data class TvState(
 @Serializable
 data class Content(
     @SerialName("hotel_name") val hotelName: String = "Crown Regency",
+    /** Eyebrow above the Vacant headline, e.g. "Crown Regency Hotels & Resorts". */
+    @SerialName("brand_name") val brandName: String = "",
     @SerialName("logo_url") val logoUrl: String? = null,
     @SerialName("photo_url") val photoUrl: String? = null,
     @SerialName("welcome_message") val welcomeMessage: String = "",

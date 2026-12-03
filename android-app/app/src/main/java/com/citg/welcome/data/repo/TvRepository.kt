@@ -52,8 +52,16 @@ class TvRepository(
     private var lastError: String? = null
     private val startedAt: Long = System.currentTimeMillis()
 
-    /** Install-time registration. Returns true when the box is now provisioned. */
-    suspend fun register(setupCode: String): Boolean = try {
+    /**
+     * The box registers itself; there is no setup-code screen. It sends
+     * `BOX-<its Android ID>` as the setup code, so the server (or the CITG
+     * dashboard) can tell which box it is and assign it to a room. Until that
+     * succeeds the TV shows Vacant, and the next poll tries again.
+     */
+    private suspend fun registerSelf(): Boolean = register("BOX-${deviceStore.boxId}")
+
+    /** Swaps a setup code for this box's token. Returns true when the box is now provisioned. */
+    private suspend fun register(setupCode: String): Boolean = try {
         val response = api.register(RegisterRequest(setupCode.trim().uppercase()))
         if (response.deviceToken.isBlank()) {
             false
@@ -75,7 +83,7 @@ class TvRepository(
      * guest's name leaves memory, so a stale name can never sit on a TV.
      */
     suspend fun refresh() {
-        if (!deviceStore.isRegistered()) {
+        if (!deviceStore.isRegistered() && !registerSelf()) {
             _room.update { it.copy(registered = false) }
             return
         }

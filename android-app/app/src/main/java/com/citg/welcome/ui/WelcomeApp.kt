@@ -1,16 +1,21 @@
 package com.citg.welcome.ui
 
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.citg.welcome.BuildConfig
 import com.citg.welcome.device.StreamingAppCleaner
 import com.citg.welcome.ui.screens.bill.BillScreen
 import com.citg.welcome.ui.screens.info.InfoScreen
 import com.citg.welcome.ui.screens.pin.PinScreen
-import com.citg.welcome.ui.screens.setup.SetupScreen
 import com.citg.welcome.ui.screens.vacant.VacantScreen
 import com.citg.welcome.ui.screens.welcome.WelcomeScreen
 import com.citg.welcome.ui.theme.CitgTheme
@@ -32,20 +37,42 @@ fun WelcomeApp(
     val youTubePackage = remember { streamingApps.youTubePackage() }
     val netflixPackage = remember { streamingApps.netflixPackage() }
 
-    // Back returns to the welcome screen; on Welcome/Vacant it does nothing,
-    // because there is nowhere above the home screen to go.
-    BackHandler(enabled = ui.screen != Screen.Home && ui.screen != Screen.Setup) {
-        viewModel.goHome()
+    // A guest's TV hides a button whose app isn't installed. The demo build
+    // shows both on any phone or box, and opens the website when the app is
+    // missing, so the whole design can be seen.
+    val context = LocalView.current.context
+    val youTubeAvailable = BuildConfig.DEMO || youTubePackage != null
+    val netflixAvailable = BuildConfig.DEMO || netflixPackage != null
+    fun openApp(packageName: String?, website: String) {
+        if (streamingApps.launch(packageName) || !BuildConfig.DEMO) return
+        try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(website)))
+        } catch (e: Exception) {
+            // No browser on the box: nothing to open.
+        }
+    }
+    val onYouTube = { openApp(youTubePackage, "https://www.youtube.com/") }
+    val onNetflix = { openApp(netflixPackage, "https://www.netflix.com/") }
+
+    // Back returns to the welcome screen; on Welcome/Vacant it does nothing, because there is nowhere above the home screen to go. The handler
+    // stays enabled on those screens so Back is swallowed rather than passed to
+    // the system, which would drop the guest onto the bare Android launcher.
+    BackHandler {
+        if (ui.screen != Screen.Home) viewModel.goHome()
+    }
+
+    // Keep the soft keyboard out of the key path: the app has no text fields.
+    // With a phone-style keyboard selected (Gboard on the emulator, and possibly
+    // on some boxes) the keyboard takes the arrow and OK keys before the app sees
+    // them, so the remote could not move between or press the buttons. Number
+    // keys still reach the PIN screen either way.
+    val window = (LocalView.current.context as? Activity)?.window
+    LaunchedEffect(window) {
+        window?.addFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM)
     }
 
     CitgTheme {
         when (ui.screen) {
-            Screen.Setup -> SetupScreen(
-                busy = ui.registering,
-                failed = ui.registerFailed,
-                onSubmit = viewModel::register,
-            )
-
             Screen.Home -> {
                 val guest = room.guest
                 if (room.state.isOccupied && guest != null) {
@@ -53,12 +80,12 @@ fun WelcomeApp(
                         content = room.content,
                         guestName = guest.name,
                         onBill = viewModel::openBill,
-                        onYouTube = { streamingApps.launch(youTubePackage) },
-                        onNetflix = { streamingApps.launch(netflixPackage) },
+                        onYouTube = onYouTube,
+                        onNetflix = onNetflix,
                         onInfo = viewModel::openInfo,
                         onLanguage = { /* language picker lives on Vacant for now */ },
-                        youTubeAvailable = youTubePackage != null,
-                        netflixAvailable = netflixPackage != null,
+                        youTubeAvailable = youTubeAvailable,
+                        netflixAvailable = netflixAvailable,
                         languageLabel = viewModel.languageLabel(),
                     )
                 } else {
@@ -66,11 +93,11 @@ fun WelcomeApp(
                         content = room.content,
                         selectedLanguage = ui.languageCode,
                         onSelectLanguage = viewModel::selectLanguage,
-                        onYouTube = { streamingApps.launch(youTubePackage) },
-                        onNetflix = { streamingApps.launch(netflixPackage) },
+                        onYouTube = onYouTube,
+                        onNetflix = onNetflix,
                         onInfo = viewModel::openInfo,
-                        youTubeAvailable = youTubePackage != null,
-                        netflixAvailable = netflixPackage != null,
+                        youTubeAvailable = youTubeAvailable,
+                        netflixAvailable = netflixAvailable,
                     )
                 }
             }

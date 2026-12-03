@@ -79,7 +79,7 @@ Hotel Info, Language, YouTube and Netflix.
 | Welcome | Occupied | Logo corner, clock + date, "Good evening" (time-of-day), "Welcome, *[guest name]*", red accent line, "We're delighted to have you with us.", hotel photo | My Bill, YouTube, Netflix, Hotel Info, Language |
 | Vacant | Vacant or status unknown | Logo corner, clock + date, "Welcome to *Crown Regency*", language chips, hotel photo | YouTube, Netflix, Hotel Info |
 | Bill PIN | Guest presses My Bill | "View your bill", 4 PIN boxes, number-keys hint | Back cancels |
-| Bill (folio) | Correct PIN | Guest name, stay dates, "updated" time, line items (date, description, category, amount), payments, summary (charges, payments), **balance due** in red box, "Settle at the front desk on check-out" | Back |
+| Bill (folio) | Correct PIN | Guest name, "updated" time, line items (date, description, category, amount), payments, summary (charges, payments), **balance due** in red box, "Settle at the front desk on check-out" | Back |
 | Hotel Info | From Welcome/Vacant | 6 tiles: Dining, Wi-Fi, Check-out, Amenities, Room service, Front desk (content per hotel from dashboard) | Back |
 
 **Do not show** the room number, stay dates or "Dial 0" lines on Welcome, PIN or Bill.
@@ -150,9 +150,10 @@ room from the token; the app never sends a room number.
 | `GET /api/tv/guest` | Guest name, stay dates | When occupied and `version` changes |
 | `POST /api/tv/folio` | Send PIN → line items, payments, balance | When guest enters PIN |
 | `POST /api/tv/heartbeat` | App version, IP, uptime, last error (no guest data) | Every 60 s |
+| `POST /api/tv/cleared` | Confirms the checkout wipe finished, so the server can reset `clear_apps` | After a checkout wipe |
 
 - `version` increases whenever anything for that room changes.
-- `clear_apps: true` (set at checkout) → app clears guest data and YouTube/Netflix data, then confirms.
+- `clear_apps: true` (set at checkout) → app clears guest data and YouTube/Netflix data, then confirms with `POST /api/tv/cleared`.
 - Wrong PIN → `401`; too many attempts → `429`.
 
 Mock responses for development are in `mock-api/`.
@@ -248,7 +249,7 @@ welcome_tv_platform/
    - Permissions `INTERNET`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`.
    - `MainActivity` with `HOME` + `DEFAULT` intent filter.
    - `AdminReceiver` with `res/xml/device_admin.xml`.
-6. Mock API: in `mock-api/` run `npx serve -l 8080`. Point the debug build at `http://<laptop-ip>:8080/`. Allow cleartext in a **debug-only** network security config.
+6. Mock API: in `mock-api/` run `node server.js` (port 8080; not `npx serve`, which only answers GET). Point the debug build at `http://<laptop-ip>:8080/`. Allow cleartext in a **debug-only** network security config.
 7. Test box: turn on Developer options + USB/ADB debugging, run `adb connect <box-ip>:5555`, then Run from Android Studio.
 
 ### Build order
@@ -282,7 +283,7 @@ This setup can't lock Settings or clear sign-ins.
    ```
    adb connect <box-ip>:5555
    adb install citg-welcome.apk
-   adb shell dpm set-device-owner com.citg.welcome/.AdminReceiver   (example name)
+   adb shell dpm set-device-owner com.citg.welcome/.device.AdminReceiver
    ```
    This must print `Success: Device owner set`.
 5. Restart the box.

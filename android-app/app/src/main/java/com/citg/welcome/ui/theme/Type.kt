@@ -10,7 +10,7 @@ import androidx.compose.ui.unit.sp
  * Headings in Playfair Display, body in Inter (plan section 5).
  *
  * The .ttf files are not in the repo. Until they are dropped into
- * `res/font/` (see the README there), these fall back to the system serif and
+ * `res/font/` (see android-app/FONTS.md), these fall back to the system serif and
  * sans families so the project still builds and runs.
  *
  * To switch to the real fonts, add the files and replace the two families below:

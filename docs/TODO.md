@@ -35,8 +35,9 @@ first build; the dependency versions in `gradle/libs.versions.toml` were pinned 
 
 - [ ] Point the release `API_BASE_URL` in `android-app/app/build.gradle.kts` at the real
       CITG host. (Debug already points at `mock-api`.)
-- [ ] Drop the brand fonts into `android-app/app/src/main/res/font/` (see the README
-      there), then switch the two families in `ui/theme/Type.kt` off the system fallback.
+- [ ] Drop the brand fonts into `android-app/app/src/main/res/font/` (see
+      `android-app/FONTS.md`), then switch the two families in `ui/theme/Type.kt` off the
+      system fallback.
 - [ ] Language picker on the Welcome screen — the button is wired to nothing yet
       (the chips on Vacant do work).
 - [ ] Translate `strings.xml`; the picker only changes the label today.

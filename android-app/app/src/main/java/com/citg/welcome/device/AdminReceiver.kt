@@ -5,6 +5,7 @@ import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.util.Log
 
 /**
@@ -53,8 +54,12 @@ class AdminReceiver : DeviceAdminReceiver() {
             try {
                 dpm.setLockTaskPackages(admin, allowed)
                 // The app is the home screen, so it must come back after a reboot
-                // without anyone pressing a key.
-                dpm.setUserControlDisabledPackages(admin, listOf(context.packageName))
+                // without anyone pressing a key. Android 11+ only: on Android 9/10
+                // (minSdk 28) the method does not exist and would throw
+                // NoSuchMethodError, which the catch below does not handle.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    dpm.setUserControlDisabledPackages(admin, listOf(context.packageName))
+                }
             } catch (e: Exception) {
                 Log.w(TAG, "could not apply kiosk policies", e)
             }

@@ -38,6 +38,54 @@ function readJson(name) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
+const ASSETS_DIR = path.join(__dirname, '..', 'assets');
+
+const MIME = {
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.svg': 'image/svg+xml',
+};
+
+/**
+ * Serves ../assets so the box can download the logo and hotel photo the same
+ * way it will in production — over HTTP, from a URL in /content.
+ */
+function serveAsset(res, urlPath) {
+  // Strip /assets/ and refuse anything trying to climb out of the folder.
+  const rel = decodeURIComponent(urlPath.replace(/^\/assets\//, ''));
+  const file = path.join(ASSETS_DIR, rel);
+  if (!file.startsWith(ASSETS_DIR)) return send(res, 403, { error: 'forbidden' });
+  if (!fs.existsSync(file) || !fs.statSync(file).isFile()) {
+    return send(res, 404, { error: 'no such asset', rel });
+  }
+  const body = fs.readFileSync(file);
+  res.writeHead(200, {
+    'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream',
+    'Content-Length': body.length,
+    'Cache-Control': 'no-cache',
+  });
+  res.end(body);
+}
+
+/**
+ * Fills in logo_url / photo_url from whatever host the box used to reach us, so
+ * the same content.json works from the emulator (10.0.2.2) and from a real box
+ * on the LAN. Set either field in content.json to override.
+ */
+function withAssetUrls(content, req) {
+  const base = `http://${req.headers.host}`;
+  const out = { ...content };
+  if (!out.logo_url && fs.existsSync(path.join(ASSETS_DIR, 'logo', 'logo.png'))) {
+    out.logo_url = `${base}/assets/logo/logo.png`;
+  }
+  if (!out.photo_url && fs.existsSync(path.join(ASSETS_DIR, 'photos', 'hotel.webp'))) {
+    out.photo_url = `${base}/assets/photos/hotel.webp`;
+  }
+  return out;
+}
+
 function send(res, status, body) {
   const payload = body === undefined ? '' : JSON.stringify(body);
   res.writeHead(status, {
@@ -67,6 +115,10 @@ const server = http.createServer(async (req, res) => {
   const route = `${req.method} ${url}`;
   console.log(new Date().toISOString(), route);
 
+  if (req.method === 'GET' && url.startsWith('/assets/')) {
+    return serveAsset(res, url);
+  }
+
   try {
     switch (route) {
       case 'POST /register': {
@@ -82,7 +134,7 @@ const server = http.createServer(async (req, res) => {
         return send(res, 200, readJson('state'));
 
       case 'GET /content':
-        return send(res, 200, readJson('content'));
+        return send(res, 200, withAssetUrls(readJson('content'), req));
 
       case 'GET /guest': {
         const state = readJson('state');

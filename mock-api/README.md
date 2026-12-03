@@ -12,10 +12,10 @@ node server.js
 Listens on `http://0.0.0.0:8080/`. No `npm install` — it uses only Node's own
 modules.
 
-> The plan suggests `npx serve -l 8080`. That works for plain files but not here:
+> Don't use `npx serve -l 8080` (an earlier draft of the plan suggested it).
 > `serve` only answers GET, and it would not match the extension-less paths
 > (`/state`, `/folio`). `server.js` handles the POST endpoints and the status
-> codes the PIN screen depends on, so use it instead.
+> codes the PIN screen depends on.
 
 ## Point the app at it
 

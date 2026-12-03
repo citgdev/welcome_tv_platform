@@ -20,7 +20,7 @@ android {
     buildTypes {
         debug {
             isMinifyEnabled = false
-            // Points at the mock-api folder served by `npx serve -l 8080`.
+            // Points at mock-api (`node server.js` in mock-api/, port 8080).
             // Change 10.0.2.2 (emulator -> host) to your laptop's LAN IP when
             // running on a real box. Trailing slash is required.
             buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:8080/\"")

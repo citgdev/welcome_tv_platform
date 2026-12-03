@@ -21,11 +21,11 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import com.citg.welcome.R
 import com.citg.welcome.data.model.Content
+import com.citg.welcome.ui.components.BackButton
 import com.citg.welcome.ui.components.Clock
 import com.citg.welcome.ui.components.HotelBackdropBand
 import com.citg.welcome.ui.components.InfoTile
 import com.citg.welcome.ui.components.LogoCorner
-import com.citg.welcome.ui.components.MenuButton
 import com.citg.welcome.ui.theme.CitgColors
 import com.citg.welcome.ui.theme.CitgLayout
 import com.citg.welcome.ui.theme.CitgType
@@ -119,17 +119,13 @@ fun InfoScreen(
             }
         }
 
-        // Same place and size as the Bill screen's Back (.btn.back: 200x60, bottom 30).
-        MenuButton(
-            label = stringResource(R.string.btn_back),
-            glyph = "←",
+        // Same place as the Bill screen's Back (bottom-left, 30 from the bottom).
+        BackButton(
             onClick = onBack,
             focusRequester = backButton,
-            height = 60.dp,
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = CitgLayout.SafeHorizontal, bottom = 30.dp)
-                .width(200.dp),
+                .padding(start = CitgLayout.SafeHorizontal, bottom = 30.dp),
         )
     }
 }

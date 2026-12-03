@@ -22,6 +22,8 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import coil.size.Precision
 import com.citg.welcome.ui.theme.CitgColors
+import com.citg.welcome.ui.theme.LocalScreenBleed
+import com.citg.welcome.ui.theme.bleedToScreen
 
 /**
  * Shows the top of the photo. The approved images (cr-1, cr-2, cr-5) crop
@@ -46,15 +48,17 @@ private val PhotoTone = ColorFilter.colorMatrix(
 /**
  * The hotel photo as a top band (screens.html `.photo`): Welcome and Vacant use
  * 426 px, Hotel Info 300 px. It fades into charcoal so the headline below stays
- * readable whatever the photo looks like.
+ * readable whatever the photo looks like. On a screen wider (or taller) than
+ * 16:9 it reaches the screen's edges, past the centred design.
  */
 @Composable
 fun BoxScope.HotelBackdropBand(photoUrl: String?, height: Dp = 426.dp) {
     Box(
         modifier = Modifier
+            .align(Alignment.TopCenter)
             .fillMaxWidth()
             .height(height)
-            .align(Alignment.TopCenter)
+            .bleedToScreen(LocalScreenBleed.current, bottom = false)
     ) {
         AsyncImage(
             model = photoUrl,
@@ -88,9 +92,12 @@ fun BoxScope.HotelBackdropBand(photoUrl: String?, height: Dp = 426.dp) {
  * screen with smooth filtering, which looks the same as an 18 px blur once
  * the dark overlay is on top. Modifier.blur would only work on Android 12 and
  * newer, and most boxes (and the Android 11 emulator) are older.
+ *
+ * Covers the whole screen, past the centred design on a screen that isn't 16:9.
  */
 @Composable
 fun BoxScope.HotelBackdropDim(photoUrl: String?) {
+    val bleed = LocalScreenBleed.current
     AsyncImage(
         model = ImageRequest.Builder(LocalContext.current)
             .data(photoUrl)
@@ -103,11 +110,12 @@ fun BoxScope.HotelBackdropDim(photoUrl: String?) {
         contentScale = ContentScale.Crop,
         colorFilter = PhotoTone,
         filterQuality = FilterQuality.High,
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().bleedToScreen(bleed),
     )
     Box(
         modifier = Modifier
             .fillMaxSize()
+            .bleedToScreen(bleed)
             .background(
                 Brush.verticalGradient(
                     0f to CitgColors.Charcoal.copy(alpha = 0.84f),

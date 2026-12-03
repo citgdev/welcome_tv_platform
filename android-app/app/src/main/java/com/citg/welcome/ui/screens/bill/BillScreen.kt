@@ -1,5 +1,6 @@
 package com.citg.welcome.ui.screens.bill
 
+import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.animateScrollBy
@@ -20,6 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -42,10 +44,10 @@ import com.citg.welcome.R
 import com.citg.welcome.data.model.Content
 import com.citg.welcome.data.model.Folio
 import com.citg.welcome.data.model.FolioItem
+import com.citg.welcome.ui.components.BackButton
 import com.citg.welcome.ui.components.Clock
 import com.citg.welcome.ui.components.HotelBackdropDim
 import com.citg.welcome.ui.components.LogoCorner
-import com.citg.welcome.ui.components.MenuButton
 import com.citg.welcome.ui.components.highlight
 import com.citg.welcome.ui.formatPeso
 import com.citg.welcome.ui.formatPesoSigned
@@ -62,6 +64,15 @@ private val DateColumn = 88.dp
 private const val SCROLL_STEP_PX = 140f
 
 /**
+ * OK presses this soon after the bill opens are ignored. Guests often press OK
+ * after the 4th PIN digit, or hold it, and Back has the focus: without this
+ * the bill would close the moment it opened.
+ */
+private const val OK_GUARD_MS = 1_500L
+
+private val OkKeys = setOf(Key.Enter, Key.NumPadEnter, Key.DirectionCenter)
+
+/**
  * The bill (plan section 4, docs/design cr-4).
  *
  * [folio] is passed in and never written to disk; leaving this screen drops it
@@ -75,6 +86,8 @@ fun BillScreen(
     onBack: () -> Unit,
 ) {
     val backButton = remember { FocusRequester() }
+    val openedAt = remember { SystemClock.uptimeMillis() }
+    val okPressAccepted = remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { runCatching { backButton.requestFocus() } }
 
     // Focus stays on Back; ▲ ▼ scroll the line items (plan section 4, remote keys).
@@ -86,6 +99,21 @@ fun BillScreen(
             .fillMaxSize()
             .background(CitgColors.Charcoal)
             .onPreviewKeyEvent { event ->
+                if (event.key in OkKeys) {
+                    // Back clicks on the key's release, so a guarded press has
+                    // its release swallowed too, as has a release whose press
+                    // happened on the PIN screen.
+                    return@onPreviewKeyEvent when (event.type) {
+                        KeyEventType.KeyDown -> {
+                            if (event.nativeKeyEvent.repeatCount == 0) {
+                                okPressAccepted.value = SystemClock.uptimeMillis() - openedAt >= OK_GUARD_MS
+                            }
+                            !okPressAccepted.value
+                        }
+                        KeyEventType.KeyUp -> !okPressAccepted.value.also { okPressAccepted.value = false }
+                        else -> false
+                    }
+                }
                 if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (event.key) {
                     Key.DirectionDown -> { scope.launch { lines.animateScrollBy(SCROLL_STEP_PX) }; true }
@@ -126,17 +154,13 @@ fun BillScreen(
                 .size(width = 364.dp, height = 432.dp),
         )
 
-        // .back — 200x60, 30 from the bottom.
-        MenuButton(
-            label = stringResource(R.string.btn_back),
-            glyph = "←",
+        // .back — the ← mark and "Back", 30 from the bottom.
+        BackButton(
             onClick = onBack,
             focusRequester = backButton,
-            height = 60.dp,
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = CitgLayout.SafeHorizontal, bottom = 30.dp)
-                .width(200.dp),
+                .padding(start = CitgLayout.SafeHorizontal, bottom = 30.dp),
         )
 
         Text(

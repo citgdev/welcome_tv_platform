@@ -19,11 +19,14 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.citg.welcome.R
 import com.citg.welcome.ui.theme.CitgColors
+import com.citg.welcome.ui.theme.LocalScreenBleed
+import com.citg.welcome.ui.theme.toScreenTopStart
 
 /**
  * White panel in the top-left with the hotel logo, its bottom edge cut at an
  * angle (plan section 5, screens.html `.panel`). White sits at 90% opacity so a
- * little of the photo shows through.
+ * little of the photo shows through. It sits in the screen's own top-left
+ * corner, also on a screen that isn't 16:9.
  */
 private class AngledCorner(private val rightEdge: Float) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
@@ -50,6 +53,7 @@ fun LogoCorner(
     // .panel 250x184 (logo 153x126 at 46,22); .panel.slim 200x148 (logo 119x98 at 36,14).
     Box(
         modifier = modifier
+            .toScreenTopStart(LocalScreenBleed.current)
             .size(width = if (compact) 200.dp else 250.dp, height = if (compact) 148.dp else 184.dp)
             .clip(if (compact) SlimCorner else FullCorner)
             .background(CitgColors.LogoCorner),

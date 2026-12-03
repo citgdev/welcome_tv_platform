@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
@@ -46,14 +47,17 @@ import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
 import com.citg.welcome.R
 import com.citg.welcome.data.model.Content
+import com.citg.welcome.ui.components.BackButton
 import com.citg.welcome.ui.components.Clock
 import com.citg.welcome.ui.components.HotelBackdropDim
 import com.citg.welcome.ui.components.LogoCorner
 import com.citg.welcome.ui.components.highlight
 import com.citg.welcome.ui.theme.CitgColors
 import com.citg.welcome.ui.theme.CitgLayout
+import com.citg.welcome.ui.theme.LocalScreenBleed
 import com.citg.welcome.ui.theme.CitgShapes
 import com.citg.welcome.ui.theme.CitgType
+import com.citg.welcome.ui.theme.toScreenTopStart
 
 /** What the PIN screen is currently telling the guest. */
 enum class PinError { None, Wrong, Locked, Offline }
@@ -78,6 +82,7 @@ fun PinScreen(
     // Focus starts on the "1" key. Number keys on the remote still work from
     // there: the focused key ignores them and they reach the handler below.
     val firstKey = remember { FocusRequester() }
+    val backButton = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { firstKey.requestFocus() } }
 
     Box(
@@ -179,9 +184,22 @@ fun PinScreen(
                 onDigit = onDigit,
                 onDelete = onDelete,
                 firstKey = firstKey,
+                backButton = backButton,
                 modifier = Modifier.padding(top = 24.dp),
             )
         }
+
+        // Back, top-left under the logo corner and level with the top of the
+        // card. ▲ from any key reaches it, ▼ returns to "1".
+        BackButton(
+            onClick = onCancel,
+            focusRequester = backButton,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .toScreenTopStart(LocalScreenBleed.current)
+                .padding(start = CitgLayout.SafeHorizontal, top = 160.dp)
+                .focusProperties { down = firstKey },
+        )
     }
 }
 
@@ -191,6 +209,7 @@ private fun PinKeypad(
     onDigit: (Char) -> Unit,
     onDelete: () -> Unit,
     firstKey: FocusRequester,
+    backButton: FocusRequester,
     modifier: Modifier = Modifier,
 ) {
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -199,9 +218,10 @@ private fun PinKeypad(
                 label = digit.toString(),
                 onClick = { onDigit(digit) },
                 focusRequester = if (digit == '1') firstKey else null,
+                above = backButton,
             )
         }
-        PinKey(label = "⌫", onClick = onDelete, width = 84.dp)
+        PinKey(label = "⌫", onClick = onDelete, width = 84.dp, above = backButton)
     }
 }
 
@@ -212,6 +232,7 @@ private fun PinKey(
     onClick: () -> Unit,
     width: Dp = 60.dp,
     focusRequester: FocusRequester? = null,
+    above: FocusRequester? = null,
 ) {
     var focused by remember { mutableStateOf(false) }
     val background by animateColorAsState(
@@ -235,6 +256,7 @@ private fun PinKey(
             .background(background)
             .border(1.dp, if (focused) CitgColors.Red else CitgColors.Border, CitgShapes.PinBox)
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+            .then(if (above != null) Modifier.focusProperties { up = above } else Modifier)
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,

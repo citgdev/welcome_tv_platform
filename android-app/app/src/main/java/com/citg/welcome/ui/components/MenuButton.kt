@@ -35,8 +35,8 @@ import com.citg.welcome.ui.theme.CitgShapes
 import com.citg.welcome.ui.theme.CitgType
 
 /**
- * The button used along the bottom of Welcome and Vacant, and for Back
- * (screens.html `.btn`).
+ * The button used along the bottom of Welcome and Vacant (screens.html
+ * `.btn`). Back is the plainer [BackButton].
  *
  * Focused: solid brand red, white text, raised 6 px with a red glow (plan
  * section 5). Unfocused buttons stay quiet so the focused one reads from across

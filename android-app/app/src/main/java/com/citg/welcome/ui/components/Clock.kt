@@ -12,13 +12,16 @@ import androidx.compose.ui.Modifier
 import androidx.tv.material3.Text
 import com.citg.welcome.ui.theme.CitgColors
 import com.citg.welcome.ui.theme.CitgType
+import com.citg.welcome.ui.theme.LocalScreenBleed
+import com.citg.welcome.ui.theme.toScreenTopEnd
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 /**
- * Time and date, top-right on every screen.
+ * Time and date, top-right on every screen: callers align it TopEnd, and on a
+ * screen that isn't 16:9 it moves out to the screen's own corner.
  *
  * Ticks once a minute, not once a second: a seconds display would keep the box
  * awake redrawing for no benefit on a wall-mounted TV.
@@ -48,7 +51,7 @@ fun Clock(
     val date = remember(now) { Date(now) }
 
     Column(
-        modifier = modifier,
+        modifier = modifier.toScreenTopEnd(LocalScreenBleed.current),
         horizontalAlignment = Alignment.End,
     ) {
         Text(

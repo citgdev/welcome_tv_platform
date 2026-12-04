@@ -103,6 +103,7 @@ dependencies {
     implementation(libs.okhttp.logging)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.coil.compose)
+    implementation(libs.zxing.core)   // Wi-Fi QR code on Welcome
 }
 
 // The demo's sample data must be in place before the assets are merged.

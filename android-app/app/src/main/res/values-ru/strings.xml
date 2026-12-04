@@ -60,6 +60,13 @@
     <string name="info_title">"Информация об отеле"</string>
     <string name="info_subtitle">"Всё, что нужно во время пребывания"</string>
 
+    <!-- Wi-Fi -->
+    <string name="wifi_title">"Wi-Fi"</string>
+    <string name="wifi_network">"Сеть"</string>
+    <string name="wifi_password">"Пароль"</string>
+    <string name="wifi_pass_short">"Пароль"</string>
+    <string name="wifi_scan">"Отсканируйте камерой телефона для подключения"</string>
+
     <!-- Language -->
     <string name="language_title">"Выберите язык"</string>
 

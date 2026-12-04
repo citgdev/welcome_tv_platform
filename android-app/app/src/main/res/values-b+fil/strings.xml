@@ -60,6 +60,13 @@
     <string name="info_title">"Impormasyon ng hotel"</string>
     <string name="info_subtitle">"Lahat ng kailangan ninyo sa inyong pananatili"</string>
 
+    <!-- Wi-Fi -->
+    <string name="wifi_title">"Wi-Fi"</string>
+    <string name="wifi_network">"Network"</string>
+    <string name="wifi_password">"Password"</string>
+    <string name="wifi_pass_short">"Pass"</string>
+    <string name="wifi_scan">"I-scan gamit ang camera ng phone para kumonekta"</string>
+
     <!-- Language -->
     <string name="language_title">"Piliin ang inyong wika"</string>
 

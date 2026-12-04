@@ -31,6 +31,8 @@ import java.util.Date
 fun Clock(
     modifier: Modifier = Modifier,
     showFullDate: Boolean = true,
+    /** Shown under the date, right-aligned with it (Welcome's Wi-Fi line). */
+    below: @Composable () -> Unit = {},
 ) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
@@ -73,6 +75,7 @@ fun Clock(
             style = CitgType.ClockDate,
             color = CitgColors.TextSecondary,
         )
+        below()
     }
 }
 

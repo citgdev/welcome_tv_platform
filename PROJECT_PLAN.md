@@ -76,7 +76,7 @@ Hotel Info, Language, YouTube and Netflix.
 ### Screens
 | Screen | When | Shows | Buttons |
 |---|---|---|---|
-| Welcome | Occupied | Logo corner, clock + date, "Good evening" (time-of-day), "Welcome, *[guest name]*", red accent line, "We're delighted to have you with us.", hotel photo | My Bill, YouTube, Netflix, Hotel Info, Language |
+| Welcome | Occupied | Logo corner, clock + date, "Good evening" (time-of-day), "Welcome, *[guest name]*", red accent line, "We're delighted to have you with us.", hotel photo, Wi-Fi under the date (network name and password; OK on it shows a QR code to join) | My Bill, YouTube, Netflix, Hotel Info, Language |
 | Vacant | Vacant or status unknown | Logo corner, clock + date, "Welcome to *Crown Regency*", language chips, hotel photo | YouTube, Netflix, Hotel Info |
 | Bill PIN | Guest presses My Bill | "View your bill", 4 PIN boxes, number-keys hint | Back cancels |
 | Bill (folio) | Correct PIN | Guest name, "updated" time, line items (date, description, category, amount), payments, summary (charges, payments), **balance due** in red box, "Settle at the front desk on check-out" | Back |
@@ -124,6 +124,7 @@ Reference files: `docs/design/cr-1-welcome.png` … `cr-5-hotel-info.png`, and t
 | Corners | Buttons 16 px, cards 18–24 px |
 | Focused button | Red fill, white text, raised 6 px, red glow |
 | Welcome text block | Sits low, just above the button row |
+| Wi-Fi | Two short lines under the clock's date, right-aligned, in the date's size: white Wi-Fi icon + network name, then "Pass" + password (name and password semibold). No box. Up from the buttons focuses it (a red pill appears behind it); Down goes to Language; OK opens a pop-up over Welcome with a large QR code a phone camera reads to join, plus the network and password. Back closes it |
 
 Layout rules:
 - Design at 1920×1080; it must also work at 1280×720.
@@ -160,6 +161,9 @@ room from the token; the app never sends a room number.
   app has). `welcome_messages` holds the welcome line per language code, and each Hotel Info tile can
   carry `translations: { "<code>": { key, value, detail } }`; anything missing falls back to the
   English text. See `mock-api/content.json`.
+- Guest Wi-Fi in `/content`: `wifi: { ssid, password, security, hidden }`, set per hotel in the
+  dashboard. `security` is `WPA` (WPA/WPA2/WPA3), `WEP` or `nopass`. The app builds the standard
+  `WIFI:T:WPA;S:…;P:…;;` QR code from it; no `wifi` or a blank `ssid` hides the line.
 - `/folio` sends data, not English words, so the bill follows the guest's language: each line's
   `date` as `YYYY-MM-DD`, `category` as a code (`room`, `restaurant`, `bar`, `minibar`, `laundry`,
   `spa`, `services`, `tax`, `payment`, `other`), and `updated_at` (ISO 8601 with offset) for the

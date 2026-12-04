@@ -42,6 +42,9 @@ import com.citg.welcome.ui.components.HotelBackdropBand
 import com.citg.welcome.ui.components.LanguageMenu
 import com.citg.welcome.ui.components.LogoCorner
 import com.citg.welcome.ui.components.MenuButton
+import com.citg.welcome.ui.components.WifiLine
+import com.citg.welcome.ui.components.WifiQrDialog
+import com.citg.welcome.ui.components.isShown
 import com.citg.welcome.ui.components.greetingFor
 import com.citg.welcome.ui.theme.CitgColors
 import com.citg.welcome.ui.theme.CitgLayout
@@ -88,7 +91,26 @@ fun WelcomeScreen(
             focusLanguageButton = false
         }
     }
-    val buttonFocus = Modifier.focusProperties { canFocus = !languageMenuOpen }
+
+    // OK on the Wi-Fi line opens its QR code over this screen; Back closes it
+    // and focus goes back to the Wi-Fi line.
+    val wifiLine = remember { FocusRequester() }
+    var wifiQrOpen by remember { mutableStateOf(false) }
+    var focusWifiLine by remember { mutableStateOf(false) }
+    fun closeWifiQr() {
+        focusWifiLine = true
+        wifiQrOpen = false
+    }
+    BackHandler(enabled = wifiQrOpen) { closeWifiQr() }
+    LaunchedEffect(wifiQrOpen) {
+        if (!wifiQrOpen && focusWifiLine) {
+            runCatching { wifiLine.requestFocus() }
+            focusWifiLine = false
+        }
+    }
+
+    val overlayOpen = languageMenuOpen || wifiQrOpen
+    val buttonFocus = Modifier.focusProperties { canFocus = !overlayOpen }
 
     // Focus must land somewhere the moment the screen appears (plan section 4).
     LaunchedEffect(Unit) { runCatching { firstButton.requestFocus() } }
@@ -106,10 +128,28 @@ fun WelcomeScreen(
 
         LogoCorner(logoUrl = content.logoUrl, modifier = Modifier.align(Alignment.TopStart))
 
+        val wifi = content.wifi
+
+        // Guest Wi-Fi sits under the date, in the date's size: seen at a
+        // glance, and Up from the buttons then OK shows its QR code.
         Clock(
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(end = CitgLayout.SafeHorizontal, top = CitgLayout.ClockTop)
+                .padding(end = CitgLayout.SafeHorizontal, top = CitgLayout.ClockTop),
+            below = {
+                if (wifi.isShown()) {
+                    WifiLine(
+                        wifi = wifi!!,
+                        onShowQr = { wifiQrOpen = true },
+                        focusRequester = wifiLine,
+                        // Down goes to Language, the button right under it.
+                        modifier = Modifier
+                            .padding(top = 6.dp)
+                            .then(buttonFocus)
+                            .focusProperties { down = languageButton },
+                    )
+                }
+            },
         )
 
         // The welcome block sits low, just above the button row (plan section 5).
@@ -204,6 +244,14 @@ fun WelcomeScreen(
                     modifier = Modifier.weight(1f).then(buttonFocus),
                 )
             }
+        }
+
+        if (wifiQrOpen && wifi != null) {
+            WifiQrDialog(
+                wifi = wifi,
+                onClose = { closeWifiQr() },
+                modifier = Modifier.fillMaxSize(),
+            )
         }
 
         if (languageMenuOpen) {

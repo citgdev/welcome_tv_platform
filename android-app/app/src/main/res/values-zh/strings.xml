@@ -60,6 +60,13 @@
     <string name="info_title">"酒店信息"</string>
     <string name="info_subtitle">"入住期间所需的一切"</string>
 
+    <!-- Wi-Fi -->
+    <string name="wifi_title">"无线网络"</string>
+    <string name="wifi_network">"网络名称"</string>
+    <string name="wifi_password">"密码"</string>
+    <string name="wifi_pass_short">"密码"</string>
+    <string name="wifi_scan">"用手机相机扫码即可连接"</string>
+
     <!-- Language -->
     <string name="language_title">"选择语言"</string>
 

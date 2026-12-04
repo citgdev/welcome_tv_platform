@@ -44,6 +44,19 @@ data class Content(
     /** The languages the guest can pick, in order. Empty means every one the app has. */
     val languages: List<Language> = emptyList(),
     @SerialName("info_tiles") val infoTiles: List<InfoTile> = emptyList(),
+    /** The guest Wi-Fi, shown with a QR code on Welcome. Null or a blank name hides it. */
+    val wifi: Wifi? = null,
+)
+
+/** The hotel's guest Wi-Fi, set per hotel in the dashboard. */
+@Serializable
+data class Wifi(
+    val ssid: String = "",
+    val password: String = "",
+    /** "WPA" (WPA/WPA2/WPA3), "WEP" or "nopass" for an open network. */
+    val security: String = "WPA",
+    /** True when the network doesn't broadcast its name. */
+    val hidden: Boolean = false,
 )
 
 @Serializable

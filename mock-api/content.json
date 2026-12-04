@@ -27,6 +27,7 @@
     { "code": "de", "label": "Deutsch" },
     { "code": "ru", "label": "Русский" }
   ],
+  "wifi": { "ssid": "CrownRegency-Guest", "password": "CRGuest2026", "security": "WPA", "hidden": false },
   "info_tiles": [
     {
       "key": "Dining",

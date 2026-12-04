@@ -60,6 +60,13 @@
     <string name="info_title">"ホテル案内"</string>
     <string name="info_subtitle">"ご滞在に必要な情報"</string>
 
+    <!-- Wi-Fi -->
+    <string name="wifi_title">"Wi-Fi"</string>
+    <string name="wifi_network">"ネットワーク名"</string>
+    <string name="wifi_password">"パスワード"</string>
+    <string name="wifi_pass_short">"パスワード"</string>
+    <string name="wifi_scan">"スマートフォンのカメラで読み取って接続"</string>
+
     <!-- Language -->
     <string name="language_title">"言語を選択"</string>
 

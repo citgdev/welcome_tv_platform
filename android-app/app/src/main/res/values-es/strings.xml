@@ -60,6 +60,13 @@
     <string name="info_title">"Información del hotel"</string>
     <string name="info_subtitle">"Todo lo que necesita durante su estancia"</string>
 
+    <!-- Wi-Fi -->
+    <string name="wifi_title">"Wi-Fi"</string>
+    <string name="wifi_network">"Red"</string>
+    <string name="wifi_password">"Contraseña"</string>
+    <string name="wifi_pass_short">"Clave"</string>
+    <string name="wifi_scan">"Escanee con la cámara del móvil para conectarse"</string>
+
     <!-- Language -->
     <string name="language_title">"Elija su idioma"</string>
 

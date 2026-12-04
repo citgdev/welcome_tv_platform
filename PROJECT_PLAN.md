@@ -179,6 +179,28 @@ Mock responses for development are in `mock-api/`.
 - **Start-up:** the app is the home app and opens on every power-up. Show Vacant first, switch when the server answers. Target: visible within 90 s of power returning.
 - **Polling:** state every 10 s in a foreground service; heartbeat every 60 s.
 - **Privacy fallback:** after 3 failed state checks (~30 s), go to Vacant and drop the guest name from memory. Never keep an old guest's name on screen.
+- **Outages (standard screens):** the screens never look broken when the server can't be reached.
+  - Hotel content comes in three layers: live from the server; the last good copy saved on the
+    box (hotel name, logo, photo, welcome text, Hotel Info, Wi-Fi, languages; never the guest's
+    name or bill); and the app's built-in standard content (Crown Regency name, logo and photo,
+    the app's own text) for a box that has never reached the server.
+  - The logo and photo are downloaded to the box. One is fetched again only when its URL changes,
+    so the dashboard must give a replaced image a new URL.
+  - Server down for ~30 s: the **standard screen** is the Vacant layout with the saved content,
+    plus the Wi-Fi under the date (the guest may still be in the room). No guest name, no My Bill.
+    It picks the language as Welcome does (Language button and list) instead of Vacant's chips, with
+    Welcome's full-width button row: YouTube, Netflix, Hotel Info, Language.
+    Back to Welcome within ~10 s of the server answering.
+  - A bill or PIN screen open when it drops closes with the guest's name. A PIN tried during the
+    outage shows "Your bill can't be shown right now. Please try again later or ask the front desk."
+  - No network at all: YouTube and Netflix show "… isn't available right now" instead of opening.
+  - Hotel Info is hidden while there are no tiles (a box on the built-in content).
+  - The clock and date are hidden while the box's time is before 1 Jan 2026 (a box with no clock
+    battery after a power cut with no internet). They appear once the box sets its time.
+  - No warning banner for guests; staff see offline boxes in the dashboard (missing heartbeats).
+  - Polls are spread by up to ±1 s (and a random 0–2 s start) so 500 rooms don't all ask at once
+    when the server comes back.
+  - To test: create an empty `mock-api/DOWN` file (every request gets 503); delete it to recover.
 - **Checkout:**
   1. Remove name and bill data.
   2. Clear the YouTube and Netflix apps' data (needs device owner).
@@ -321,7 +343,11 @@ Windows note: if PowerShell blocks `claude`/npm scripts, use `claude.cmd`, or ru
 - [ ] Correct PIN shows the bill and it matches the Hotelogix folio
 - [ ] 5 wrong PINs locks and shows the front-desk message
 - [ ] PIN/Bill screens return to Welcome after 3 min idle
-- [ ] Server unplugged → Vacant within ~30 s
+- [ ] Server unplugged → standard screen within ~30 s, with the hotel photo, Hotel Info and Wi-Fi, no guest name
+- [ ] Server unplugged, then box restarted → standard screen with the saved photo and Hotel Info (not a bare screen)
+- [ ] Server back → Welcome with the guest's name within ~10 s
+- [ ] PIN entered while the server is down → "Your bill can't be shown right now…"
+- [ ] Network cable out → YouTube/Netflix show "isn't available right now"; no wrong date on the clock after a power cut
 - [ ] Power cut → app back by itself within 90 s, 5/5 times
 - [ ] Everything works with the box remote; TV remote works where the TV supports CEC
 - [ ] Guests can't reach Settings or other apps (except YouTube/Netflix)

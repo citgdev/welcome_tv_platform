@@ -30,6 +30,7 @@
     <string name="pin_hint">"使用*数字键*或下方的*键盘*输入  ·  按 *BACK* 取消"</string>
     <string name="pin_wrong">"PIN 码不正确，请重试。"</string>
     <string name="pin_locked">"请联系前台。"</string>
+    <string name="pin_offline">"目前无法显示您的账单。请稍后再试，或咨询前台。"</string>
 
     <!-- Bill -->
     <string name="bill_title">"您的账单"</string>
@@ -72,4 +73,5 @@
 
     <!-- Status -->
     <string name="connecting">"正在连接…"</string>
+    <string name="streaming_offline">"%1$s 暂时无法使用，请稍后再试。"</string>
 </resources>

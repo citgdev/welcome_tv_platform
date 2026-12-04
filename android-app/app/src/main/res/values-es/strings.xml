@@ -30,6 +30,7 @@
     <string name="pin_hint">"Use las *teclas numéricas* o el *teclado* de abajo  ·  *BACK* para cancelar"</string>
     <string name="pin_wrong">"El PIN no coincide. Inténtelo de nuevo."</string>
     <string name="pin_locked">"Por favor, contacte con recepción."</string>
+    <string name="pin_offline">"No es posible mostrar su cuenta en este momento. Inténtelo más tarde o consulte en recepción."</string>
 
     <!-- Bill -->
     <string name="bill_title">"Su cuenta"</string>
@@ -72,4 +73,5 @@
 
     <!-- Status -->
     <string name="connecting">"Conectando…"</string>
+    <string name="streaming_offline">"%1$s no está disponible en este momento. Inténtelo más tarde."</string>
 </resources>

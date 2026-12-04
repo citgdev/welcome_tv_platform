@@ -1,6 +1,7 @@
 package com.citg.welcome
 
 import android.app.Application
+import com.citg.welcome.data.ContentStore
 import com.citg.welcome.data.DeviceStore
 import com.citg.welcome.data.api.DemoTvApi
 import com.citg.welcome.data.api.Network
@@ -21,7 +22,7 @@ class WelcomeApplication : Application() {
     val api: TvApi by lazy {
         if (BuildConfig.DEMO) DemoTvApi(this) else Network.create(deviceStore)
     }
-    val repository: TvRepository by lazy { TvRepository(api, deviceStore) }
+    val repository: TvRepository by lazy { TvRepository(api, deviceStore, ContentStore(this)) }
     val streamingApps: StreamingAppCleaner by lazy { StreamingAppCleaner(this) }
 
     override fun onCreate() {

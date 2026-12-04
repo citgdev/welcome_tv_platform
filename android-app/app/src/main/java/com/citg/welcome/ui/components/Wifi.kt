@@ -6,6 +6,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,7 +29,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
@@ -152,6 +155,7 @@ private val LineShape = RoundedCornerShape(12.dp)
  * The QR code, large, over a dimmed Welcome. Focus starts on its Back button;
  * the caller also closes it on the remote's Back.
  */
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun WifiQrDialog(wifi: Wifi, onClose: () -> Unit, modifier: Modifier = Modifier) {
     val qr = remember(wifi) { runCatching { wifiQr(wifi) }.getOrNull() }
@@ -159,7 +163,12 @@ fun WifiQrDialog(wifi: Wifi, onClose: () -> Unit, modifier: Modifier = Modifier)
     LaunchedEffect(Unit) { runCatching { close.requestFocus() } }
 
     Box(
-        modifier = modifier.background(Color.Black.copy(alpha = 0.6f)),
+        modifier = modifier
+            .background(Color.Black.copy(alpha = 0.6f))
+            // The remote stays inside the pop-up: arrows never reach the
+            // screen behind it.
+            .focusProperties { exit = { FocusRequester.Cancel } }
+            .focusGroup(),
         contentAlignment = Alignment.Center,
     ) {
         Row(

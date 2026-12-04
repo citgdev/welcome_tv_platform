@@ -36,6 +36,7 @@
     <string name="pin_hint">"Use the *number keys* or the *keypad* below  ·  *BACK* to cancel"</string>
     <string name="pin_wrong">"That PIN didn't match. Please try again."</string>
     <string name="pin_locked">"Please contact the front desk."</string>
+    <string name="pin_offline">"Your bill can't be shown right now. Please try again later or ask the front desk."</string>
 
     <!-- Bill -->
     <string name="bill_title">"Your bill"</string>
@@ -78,4 +79,5 @@
 
     <!-- Status -->
     <string name="connecting">"Connecting…"</string>
+    <string name="streaming_offline">"%1$s isn't available right now. Please try again later."</string>
 </resources>

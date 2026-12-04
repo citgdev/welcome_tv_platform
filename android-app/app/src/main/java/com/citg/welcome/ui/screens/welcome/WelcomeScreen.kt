@@ -71,6 +71,8 @@ fun WelcomeScreen(
     youTubeAvailable: Boolean,
     netflixAvailable: Boolean,
     languageLabel: String,
+    /** False when the hotel has no Hotel Info tiles (a box on the standard content). */
+    infoAvailable: Boolean = true,
 ) {
     val firstButton = remember { FocusRequester() }
     val languageButton = remember { FocusRequester() }
@@ -228,13 +230,15 @@ fun WelcomeScreen(
                         modifier = Modifier.weight(1f).then(buttonFocus),
                     )
                 }
-                MenuButton(
-                    label = stringResource(R.string.btn_info),
-                    sub = stringResource(R.string.btn_info_sub),
-                    glyph = "i",
-                    onClick = onInfo,
-                    modifier = Modifier.weight(1f).then(buttonFocus),
-                )
+                if (infoAvailable) {
+                    MenuButton(
+                        label = stringResource(R.string.btn_info),
+                        sub = stringResource(R.string.btn_info_sub),
+                        glyph = "i",
+                        onClick = onInfo,
+                        modifier = Modifier.weight(1f).then(buttonFocus),
+                    )
+                }
                 MenuButton(
                     label = stringResource(R.string.btn_language),
                     sub = languageLabel,

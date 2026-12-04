@@ -60,21 +60,27 @@ fun Clock(
         SimpleDateFormat(pattern, locale)
     }
     val date = remember(now) { Date(now) }
+    // A box without a clock battery can come back from a power cut at a date
+    // years ago, and with no internet it stays there. Show no time rather
+    // than a wrong one; it appears within a minute of the box setting its time.
+    val timeIsRight = now >= CLOCK_TRUSTED_FROM
 
     Column(
         modifier = modifier.toScreenTopEnd(LocalScreenBleed.current),
         horizontalAlignment = Alignment.End,
     ) {
-        Text(
-            text = timeFormat.format(date),
-            style = CitgType.Clock,
-            color = CitgColors.Text,
-        )
-        Text(
-            text = dateFormat.format(date),
-            style = CitgType.ClockDate,
-            color = CitgColors.TextSecondary,
-        )
+        if (timeIsRight) {
+            Text(
+                text = timeFormat.format(date),
+                style = CitgType.Clock,
+                color = CitgColors.Text,
+            )
+            Text(
+                text = dateFormat.format(date),
+                style = CitgType.ClockDate,
+                color = CitgColors.TextSecondary,
+            )
+        }
         below()
     }
 }
@@ -85,3 +91,6 @@ fun greetingFor(hour: Int): Int = when (hour) {
     in 12..17 -> com.citg.welcome.R.string.greeting_afternoon
     else -> com.citg.welcome.R.string.greeting_evening
 }
+
+/** 1 January 2026, 00:00 UTC: any earlier and the box's clock hasn't been set. */
+private const val CLOCK_TRUSTED_FROM = 1_767_225_600_000L

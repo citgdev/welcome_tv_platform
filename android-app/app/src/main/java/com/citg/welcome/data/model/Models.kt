@@ -30,12 +30,18 @@ data class TvState(
     }
 }
 
-/** GET /content — branding and copy for this hotel. Cached on disk by Coil. */
+/**
+ * GET /content — branding and copy for this hotel. The last good copy is kept
+ * on the box (ContentStore). These defaults are the app's standard content,
+ * for a box that has never reached the server: Crown Regency's name, the
+ * bundled logo and photo, the app's own welcome text, and no Hotel Info,
+ * Wi-Fi or language list.
+ */
 @Serializable
 data class Content(
     @SerialName("hotel_name") val hotelName: String = "Crown Regency",
     /** Eyebrow above the Vacant headline, e.g. "Crown Regency Hotels & Resorts". */
-    @SerialName("brand_name") val brandName: String = "",
+    @SerialName("brand_name") val brandName: String = "Crown Regency Hotels & Resorts",
     @SerialName("logo_url") val logoUrl: String? = null,
     @SerialName("photo_url") val photoUrl: String? = null,
     @SerialName("welcome_message") val welcomeMessage: String = "",

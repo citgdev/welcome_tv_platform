@@ -30,6 +30,7 @@
     <string name="pin_hint">"Utilisez les *touches numériques* ou le *clavier* ci-dessous  ·  *BACK* pour annuler"</string>
     <string name="pin_wrong">"Ce code PIN ne correspond pas. Veuillez réessayer."</string>
     <string name="pin_locked">"Veuillez contacter la réception."</string>
+    <string name="pin_offline">"Votre note ne peut pas être affichée pour le moment. Réessayez plus tard ou adressez-vous à la réception."</string>
 
     <!-- Bill -->
     <string name="bill_title">"Votre note"</string>
@@ -72,4 +73,5 @@
 
     <!-- Status -->
     <string name="connecting">"Connexion…"</string>
+    <string name="streaming_offline">"%1$s n'est pas disponible pour le moment. Réessayez plus tard."</string>
 </resources>

@@ -51,6 +51,9 @@ next 10-second poll. No restart needed.
 | Set `"state": "vacant"` and bump `"version"` | drop the guest's name within ~10 s |
 | Stop the server (Ctrl-C) | fall back to Vacant within ~30 s |
 | Start it again | return to Welcome |
+| Create an empty file `DOWN` in this folder (`New-Item DOWN`) | get 503 for every request, as if the CITG server were down: the standard screen within ~30 s, with the saved photo, Hotel Info and Wi-Fi |
+| Delete `DOWN` | return to Welcome on the next poll |
+| Restart the box while `DOWN` exists | open on the standard screen with the saved content, not a bare one |
 | PIN `1234` | open the bill |
 | Any other PIN | say the PIN didn't match |
 | Five wrong PINs | show "Please contact the front desk" (429) |

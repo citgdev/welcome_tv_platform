@@ -30,6 +30,7 @@
     <string name="pin_hint">"*Zifferntasten* oder das *Tastenfeld* unten verwenden  ·  *BACK* zum Abbrechen"</string>
     <string name="pin_wrong">"Die PIN stimmt nicht. Bitte versuchen Sie es erneut."</string>
     <string name="pin_locked">"Bitte wenden Sie sich an die Rezeption."</string>
+    <string name="pin_offline">"Ihre Rechnung kann gerade nicht angezeigt werden. Bitte versuchen Sie es später erneut oder wenden Sie sich an die Rezeption."</string>
 
     <!-- Bill -->
     <string name="bill_title">"Ihre Rechnung"</string>
@@ -72,4 +73,5 @@
 
     <!-- Status -->
     <string name="connecting">"Verbindung wird hergestellt…"</string>
+    <string name="streaming_offline">"%1$s ist gerade nicht verfügbar. Bitte versuchen Sie es später erneut."</string>
 </resources>

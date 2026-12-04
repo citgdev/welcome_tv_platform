@@ -30,6 +30,7 @@
     <string name="pin_hint">"Gamitin ang *number keys* o ang *keypad* sa ibaba  ·  *BACK* para kanselahin"</string>
     <string name="pin_wrong">"Hindi tugma ang PIN. Pakisubukang muli."</string>
     <string name="pin_locked">"Mangyaring makipag-ugnayan sa front desk."</string>
+    <string name="pin_offline">"Hindi maipakita ang inyong bill sa ngayon. Pakisubukan muli mamaya o magtanong sa front desk."</string>
 
     <!-- Bill -->
     <string name="bill_title">"Ang inyong bill"</string>
@@ -72,4 +73,5 @@
 
     <!-- Status -->
     <string name="connecting">"Kumokonekta…"</string>
+    <string name="streaming_offline">"Hindi available ang %1$s sa ngayon. Pakisubukan muli mamaya."</string>
 </resources>

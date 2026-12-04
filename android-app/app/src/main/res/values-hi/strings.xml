@@ -30,6 +30,7 @@
     <string name="pin_hint">"*नंबर बटन* या नीचे का *कीपैड* इस्तेमाल करें  ·  रद्द करने के लिए *BACK*"</string>
     <string name="pin_wrong">"PIN मेल नहीं खाया। कृपया फिर से कोशिश करें।"</string>
     <string name="pin_locked">"कृपया फ्रंट डेस्क से संपर्क करें।"</string>
+    <string name="pin_offline">"अभी आपका बिल नहीं दिखाया जा सकता। कृपया थोड़ी देर बाद फिर कोशिश करें या फ्रंट डेस्क से संपर्क करें।"</string>
 
     <!-- Bill -->
     <string name="bill_title">"आपका बिल"</string>
@@ -72,4 +73,5 @@
 
     <!-- Status -->
     <string name="connecting">"कनेक्ट हो रहा है…"</string>
+    <string name="streaming_offline">"%1$s अभी उपलब्ध नहीं है। कृपया थोड़ी देर बाद फिर कोशिश करें।"</string>
 </resources>

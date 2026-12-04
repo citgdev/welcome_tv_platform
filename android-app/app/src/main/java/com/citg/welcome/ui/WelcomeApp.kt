@@ -1,14 +1,32 @@
 package com.citg.welcome.ui
 
 import android.app.Activity
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.content.Intent
 import android.net.Uri
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.tv.material3.Text
+import com.citg.welcome.R
+import kotlinx.coroutines.delay
 import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.citg.welcome.BuildConfig
@@ -18,7 +36,10 @@ import com.citg.welcome.ui.screens.info.InfoScreen
 import com.citg.welcome.ui.screens.pin.PinScreen
 import com.citg.welcome.ui.screens.vacant.VacantScreen
 import com.citg.welcome.ui.screens.welcome.WelcomeScreen
+import com.citg.welcome.ui.theme.CitgColors
+import com.citg.welcome.ui.theme.CitgShapes
 import com.citg.welcome.ui.theme.CitgTheme
+import com.citg.welcome.ui.theme.CitgType
 
 /**
  * Decides which screen is on the TV (plan section 4).
@@ -43,7 +64,14 @@ fun WelcomeApp(
     val context = LocalView.current.context
     val youTubeAvailable = BuildConfig.DEMO || youTubePackage != null
     val netflixAvailable = BuildConfig.DEMO || netflixPackage != null
-    fun openApp(packageName: String?, website: String) {
+    // With no network at all the streaming apps can only show their own
+    // error, so the guest gets a short note on our screen instead.
+    var notice by remember { mutableStateOf<StreamingNotice?>(null) }
+    fun openApp(appName: String, packageName: String?, website: String) {
+        if (!hasNetwork(context)) {
+            notice = StreamingNotice(appName)
+            return
+        }
         if (streamingApps.launch(packageName) || !BuildConfig.DEMO) return
         try {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(website)))
@@ -51,8 +79,8 @@ fun WelcomeApp(
             // No browser on the box: nothing to open.
         }
     }
-    val onYouTube = { openApp(youTubePackage, "https://www.youtube.com/") }
-    val onNetflix = { openApp(netflixPackage, "https://www.netflix.com/") }
+    val onYouTube = { openApp("YouTube", youTubePackage, "https://www.youtube.com/") }
+    val onNetflix = { openApp("Netflix", netflixPackage, "https://www.netflix.com/") }
 
     // Back returns to the welcome screen; on Welcome/Vacant it does nothing, because there is nowhere above the home screen to go. The handler
     // stays enabled on those screens so Back is swallowed rather than passed to
@@ -81,7 +109,9 @@ fun WelcomeApp(
         )
     }
 
-    ProvideAppLanguage(ui.languageCode) { CitgTheme {
+    val infoAvailable = content.infoTiles.isNotEmpty()
+
+    ProvideAppLanguage(ui.languageCode) { CitgTheme { Box(modifier = Modifier.fillMaxSize()) {
         when (ui.screen) {
             Screen.Home -> {
                 val guest = room.guest
@@ -99,6 +129,7 @@ fun WelcomeApp(
                         youTubeAvailable = youTubeAvailable,
                         netflixAvailable = netflixAvailable,
                         languageLabel = AppLanguages.find(ui.languageCode).nativeName,
+                        infoAvailable = infoAvailable,
                     )
                 } else {
                     VacantScreen(
@@ -110,6 +141,12 @@ fun WelcomeApp(
                         onInfo = viewModel::openInfo,
                         youTubeAvailable = youTubeAvailable,
                         netflixAvailable = netflixAvailable,
+                        infoAvailable = infoAvailable,
+                        // The standard screen during an outage: a guest may
+                        // still be in the room, so the Wi-Fi stays on it.
+                        wifi = if (room.offline) content.wifi else null,
+                        standard = room.offline,
+                        languageLabel = AppLanguages.find(ui.languageCode).nativeName,
                     )
                 }
             }
@@ -143,5 +180,43 @@ fun WelcomeApp(
                 onBack = viewModel::goHome,
             )
         }
-    } }
+
+        notice?.let { shown ->
+            LaunchedEffect(shown) {
+                delay(NOTICE_MS)
+                if (notice === shown) notice = null
+            }
+            Text(
+                text = stringResource(R.string.streaming_offline, shown.appName),
+                style = CitgType.Message,
+                color = CitgColors.Text,
+                modifier = Modifier
+                    // Top centre, between the logo and the clock: clear of the
+                    // buttons and language chips on every screen.
+                    .align(Alignment.TopCenter)
+                    .padding(top = 48.dp)
+                    .clip(CitgShapes.Button)
+                    .background(CitgColors.Charcoal.copy(alpha = 0.95f))
+                    .border(1.dp, CitgColors.Border, CitgShapes.Button)
+                    .padding(horizontal = 24.dp, vertical = 14.dp),
+            )
+        }
+    } } }
+}
+
+/** One "YouTube isn't available right now" note; a new one each press, so it stays up 5 s from the last press. */
+private class StreamingNotice(val appName: String)
+
+private const val NOTICE_MS = 5_000L
+
+/**
+ * False only when the box has no network connection at all. A network that
+ * Android hasn't confirmed reaches the internet still counts: some hotel
+ * networks block Android's check while YouTube and Netflix work fine.
+ */
+private fun hasNetwork(context: Context): Boolean {
+    val connectivity = context.getSystemService(ConnectivityManager::class.java) ?: return true
+    val network = connectivity.activeNetwork ?: return false
+    val capabilities = connectivity.getNetworkCapabilities(network) ?: return false
+    return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
 }

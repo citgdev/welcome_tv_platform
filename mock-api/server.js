@@ -16,6 +16,9 @@
  *   - Set "state" to "vacant" in state.json and bump "version" -> the TV should
  *     drop the guest's name within ~10 s.
  *   - Stop this server -> the TV should fall back to Vacant within ~30 s.
+ *   - Outage without stopping it: create an empty file named DOWN next to
+ *     this one. Every request then gets 503, as if the CITG server were down;
+ *     delete the file and the TV recovers on its next poll.
  *   - Set "clear_apps": true -> the box wipes streaming sign-ins and POSTs
  *     /cleared, which this server logs.
  *
@@ -114,6 +117,11 @@ const server = http.createServer(async (req, res) => {
   const url = req.url.split('?')[0].replace(/^\/api\/tv/, '');
   const route = `${req.method} ${url}`;
   console.log(new Date().toISOString(), route);
+
+  if (fs.existsSync(path.join(__dirname, 'DOWN'))) {
+    console.log('   503: outage switch on (mock-api/DOWN exists)');
+    return send(res, 503, { error: 'server down (mock-api/DOWN exists)' });
+  }
 
   if (req.method === 'GET' && url.startsWith('/assets/')) {
     return serveAsset(res, url);

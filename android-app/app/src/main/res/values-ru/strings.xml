@@ -30,6 +30,7 @@
     <string name="pin_hint">"Используйте *цифровые кнопки* или *клавиатуру* ниже  ·  *BACK* — отмена"</string>
     <string name="pin_wrong">"PIN-код не подошёл. Попробуйте ещё раз."</string>
     <string name="pin_locked">"Пожалуйста, обратитесь на ресепшен."</string>
+    <string name="pin_offline">"Сейчас не удаётся показать ваш счёт. Попробуйте позже или обратитесь на стойку регистрации."</string>
 
     <!-- Bill -->
     <string name="bill_title">"Ваш счёт"</string>
@@ -72,4 +73,5 @@
 
     <!-- Status -->
     <string name="connecting">"Подключение…"</string>
+    <string name="streaming_offline">"%1$s сейчас недоступен. Попробуйте позже."</string>
 </resources>

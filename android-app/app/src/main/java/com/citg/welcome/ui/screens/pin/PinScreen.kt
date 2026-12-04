@@ -168,7 +168,7 @@ fun PinScreen(
                     PinError.None -> highlight(stringResource(R.string.pin_hint), CitgColors.SoftRed)
                     PinError.Wrong -> AnnotatedString(stringResource(R.string.pin_wrong))
                     PinError.Locked -> AnnotatedString(stringResource(R.string.pin_locked))
-                    PinError.Offline -> AnnotatedString(stringResource(R.string.connecting))
+                    PinError.Offline -> AnnotatedString(stringResource(R.string.pin_offline))
                 }
 
                 Text(

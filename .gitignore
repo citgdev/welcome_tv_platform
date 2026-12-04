@@ -19,6 +19,9 @@ Thumbs.db
 desktop.ini
 .DS_Store
 
+# Mock API outage switch (see mock-api/README.md)
+mock-api/DOWN
+
 # Secrets / local config
 .env
 .env.local

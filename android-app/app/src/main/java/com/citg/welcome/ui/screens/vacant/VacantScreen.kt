@@ -1,5 +1,6 @@
 package com.citg.welcome.ui.screens.vacant
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -26,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -38,13 +40,18 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import com.citg.welcome.R
 import com.citg.welcome.data.model.Content
+import com.citg.welcome.data.model.Wifi
 import com.citg.welcome.ui.AppLanguage
 import com.citg.welcome.ui.AppLanguages
 import com.citg.welcome.ui.components.Clock
 import com.citg.welcome.ui.components.FitText
 import com.citg.welcome.ui.components.HotelBackdropBand
+import com.citg.welcome.ui.components.LanguageMenu
 import com.citg.welcome.ui.components.LogoCorner
 import com.citg.welcome.ui.components.MenuButton
+import com.citg.welcome.ui.components.WifiLine
+import com.citg.welcome.ui.components.WifiQrDialog
+import com.citg.welcome.ui.components.isShown
 import com.citg.welcome.ui.theme.CitgColors
 import com.citg.welcome.ui.theme.CitgLayout
 import com.citg.welcome.ui.theme.CitgShapes
@@ -68,9 +75,62 @@ fun VacantScreen(
     onInfo: () -> Unit,
     youTubeAvailable: Boolean,
     netflixAvailable: Boolean,
+    /** False when the hotel has no Hotel Info tiles (a box on the standard content). */
+    infoAvailable: Boolean = true,
+    /**
+     * The hotel Wi-Fi, shown only while the server can't be reached: the room
+     * may still have a guest in it (plan section 7, "Outages").
+     */
+    wifi: Wifi? = null,
+    /**
+     * The standard screen during an outage (plan section 7). It picks the
+     * language the way Welcome does, with a Language button and its list, so
+     * a guest still in the room finds it where they left it. The real Vacant
+     * screen keeps the approved chips (cr-2).
+     */
+    standard: Boolean = false,
+    languageLabel: String = "",
 ) {
+    val languages = remember(content.languages) { AppLanguages.offered(content) }
     val firstButton = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { firstButton.requestFocus() } }
+    // Again when the screen turns into the standard one (or back): its
+    // buttons change, and focus must not be left on one that's gone.
+    LaunchedEffect(standard) { runCatching { firstButton.requestFocus() } }
+
+    // OK on the Wi-Fi line opens its QR code; Back closes it and focus goes
+    // back to the line.
+    val wifiLine = remember { FocusRequester() }
+    var wifiQrOpen by remember { mutableStateOf(false) }
+    var focusWifiLine by remember { mutableStateOf(false) }
+    fun closeWifiQr() {
+        focusWifiLine = true
+        wifiQrOpen = false
+    }
+    BackHandler(enabled = wifiQrOpen) { closeWifiQr() }
+    LaunchedEffect(wifiQrOpen) {
+        if (!wifiQrOpen && focusWifiLine) {
+            runCatching { wifiLine.requestFocus() }
+            focusWifiLine = false
+        }
+    }
+
+    // The language list (standard screen only), as on Welcome: opens over
+    // this screen, Back closes it, focus goes back to the Language button.
+    val languageButton = remember { FocusRequester() }
+    var languageMenuOpen by remember { mutableStateOf(false) }
+    var focusLanguageButton by remember { mutableStateOf(false) }
+    fun closeLanguageMenu() {
+        focusLanguageButton = true
+        languageMenuOpen = false
+    }
+    BackHandler(enabled = languageMenuOpen) { closeLanguageMenu() }
+    LaunchedEffect(languageMenuOpen) {
+        if (!languageMenuOpen && focusLanguageButton) {
+            runCatching { languageButton.requestFocus() }
+            focusLanguageButton = false
+        }
+    }
+    val buttonFocus = Modifier.focusProperties { canFocus = !languageMenuOpen && !wifiQrOpen }
 
     Box(
         modifier = Modifier
@@ -84,7 +144,23 @@ fun VacantScreen(
         Clock(
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(end = CitgLayout.SafeHorizontal, top = CitgLayout.ClockTop)
+                .padding(end = CitgLayout.SafeHorizontal, top = CitgLayout.ClockTop),
+            below = {
+                if (wifi.isShown()) {
+                    WifiLine(
+                        wifi = wifi!!,
+                        onShowQr = { wifiQrOpen = true },
+                        focusRequester = wifiLine,
+                        modifier = Modifier
+                            .padding(top = 6.dp)
+                            .then(buttonFocus)
+                            .then(
+                                // Down goes to Language, the button right under it.
+                                if (standard) Modifier.focusProperties { down = languageButton } else Modifier
+                            ),
+                    )
+                }
+            },
         )
 
         Column(
@@ -126,8 +202,7 @@ fun VacantScreen(
                 modifier = Modifier.widthIn(max = 660.dp),
             )
 
-            val languages = remember(content.languages) { AppLanguages.offered(content) }
-            if (languages.size > 1) {
+            if (!standard && languages.size > 1) {
                 Row(
                     modifier = Modifier.padding(top = 22.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -140,6 +215,62 @@ fun VacantScreen(
                         )
                     }
                 }
+            }
+
+            if (standard) {
+                // Welcome's gap and button row, without My Bill: the app can't
+                // confirm who is in the room.
+                Spacer(modifier = Modifier.height(77.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    var first = true
+                    if (youTubeAvailable) {
+                        MenuButton(
+                            label = stringResource(R.string.btn_youtube),
+                            sub = stringResource(R.string.btn_youtube_sub),
+                            glyph = "▶",
+                            glyphColor = CitgColors.SoftRed,
+                            onClick = onYouTube,
+                            focusRequester = firstButton,
+                            modifier = Modifier.weight(1f).then(buttonFocus),
+                        )
+                        first = false
+                    }
+                    if (netflixAvailable) {
+                        MenuButton(
+                            label = stringResource(R.string.btn_netflix),
+                            sub = stringResource(R.string.btn_netflix_sub),
+                            glyph = "N",
+                            glyphColor = CitgColors.Red,
+                            onClick = onNetflix,
+                            focusRequester = if (first) firstButton else null,
+                            modifier = Modifier.weight(1f).then(buttonFocus),
+                        )
+                        first = false
+                    }
+                    if (infoAvailable) {
+                        MenuButton(
+                            label = stringResource(R.string.btn_info),
+                            sub = stringResource(R.string.btn_info_sub),
+                            glyph = "i",
+                            onClick = onInfo,
+                            focusRequester = if (first) firstButton else null,
+                            modifier = Modifier.weight(1f).then(buttonFocus),
+                        )
+                        first = false
+                    }
+                    MenuButton(
+                        label = stringResource(R.string.btn_language),
+                        sub = languageLabel,
+                        glyph = "文",
+                        onClick = { languageMenuOpen = true },
+                        focusRequester = if (first) firstButton else languageButton,
+                        modifier = Modifier.weight(1f).then(buttonFocus),
+                    )
+                }
+                return@Column
             }
 
             Spacer(modifier = Modifier.height(71.dp))
@@ -172,15 +303,45 @@ fun VacantScreen(
                     )
                     first = false
                 }
-                MenuButton(
-                    label = stringResource(R.string.btn_info),
-                    sub = stringResource(R.string.btn_info_sub),
-                    glyph = "i",
-                    onClick = onInfo,
-                    focusRequester = if (first) firstButton else null,
-                    modifier = Modifier.width(VacantButtonWidth),
-                )
+                if (infoAvailable) {
+                    MenuButton(
+                        label = stringResource(R.string.btn_info),
+                        sub = stringResource(R.string.btn_info_sub),
+                        glyph = "i",
+                        onClick = onInfo,
+                        focusRequester = if (first) firstButton else null,
+                        modifier = Modifier.width(VacantButtonWidth),
+                    )
+                }
             }
+        }
+
+        if (languageMenuOpen) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.45f))
+            )
+            LanguageMenu(
+                languages = languages,
+                currentCode = selectedLanguage,
+                onChoose = { code ->
+                    onSelectLanguage(code)
+                    closeLanguageMenu()
+                },
+                // Over the Language button, as on Welcome.
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = CitgLayout.SafeHorizontal, bottom = 142.dp),
+            )
+        }
+
+        if (wifiQrOpen && wifi != null) {
+            WifiQrDialog(
+                wifi = wifi,
+                onClose = { closeWifiQr() },
+                modifier = Modifier.fillMaxSize(),
+            )
         }
     }
 }

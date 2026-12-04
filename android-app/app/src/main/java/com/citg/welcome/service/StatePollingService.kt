@@ -18,6 +18,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlin.random.Random
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
@@ -47,6 +48,10 @@ class StatePollingService : Service() {
     }
 
     private fun startPolling() = scope.launch {
+        // After a hotel-wide power cut every box boots at once. A little
+        // randomness keeps 500 rooms from asking the server in the same second
+        // when it comes back.
+        delay(Random.nextLong(POLL_JITTER_MS))
         while (isActive) {
             try {
                 repository.refresh()
@@ -54,7 +59,7 @@ class StatePollingService : Service() {
             } catch (e: Exception) {
                 Log.w(TAG, "poll tick failed", e)
             }
-            delay(TvRepository.POLL_INTERVAL_MS)
+            delay(TvRepository.POLL_INTERVAL_MS + Random.nextLong(-POLL_JITTER_MS / 2, POLL_JITTER_MS / 2))
         }
     }
 
@@ -124,6 +129,7 @@ class StatePollingService : Service() {
         private const val TAG = "StatePollingService"
         private const val CHANNEL_ID = "room_status"
         private const val NOTIFICATION_ID = 1001
+        private const val POLL_JITTER_MS = 2_000L
 
         fun start(context: Context) {
             val intent = Intent(context, StatePollingService::class.java)

@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import coil.size.Precision
+import com.citg.welcome.R
 import com.citg.welcome.ui.theme.CitgColors
 import com.citg.welcome.ui.theme.LocalScreenBleed
 import com.citg.welcome.ui.theme.bleedToScreen
@@ -46,6 +47,12 @@ private val PhotoTone = ColorFilter.colorMatrix(
 )
 
 /**
+ * The photo built into the app: shown when the box has no hotel photo of its
+ * own (it has never reached the server) or can't load the one it has.
+ */
+private val StandardPhoto = R.drawable.photo_fallback
+
+/**
  * The hotel photo as a top band (screens.html `.photo`): Welcome and Vacant use
  * 426 px, Hotel Info 300 px. It fades into charcoal so the headline below stays
  * readable whatever the photo looks like. On a screen wider (or taller) than
@@ -61,7 +68,10 @@ fun BoxScope.HotelBackdropBand(photoUrl: String?, height: Dp = 426.dp) {
             .bleedToScreen(LocalScreenBleed.current, bottom = false)
     ) {
         AsyncImage(
-            model = photoUrl,
+            model = ImageRequest.Builder(LocalContext.current)
+                .data(photoUrl ?: StandardPhoto)
+                .error(StandardPhoto)
+                .build(),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             alignment = PhotoFocus,
@@ -100,7 +110,8 @@ fun BoxScope.HotelBackdropDim(photoUrl: String?) {
     val bleed = LocalScreenBleed.current
     AsyncImage(
         model = ImageRequest.Builder(LocalContext.current)
-            .data(photoUrl)
+            .data(photoUrl ?: StandardPhoto)
+            .error(StandardPhoto)
             .size(80, 45)
             // Exact, or Coil hands back the full-size copy it already holds
             // from the Welcome screen and nothing gets blurred.

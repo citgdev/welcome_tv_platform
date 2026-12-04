@@ -30,6 +30,7 @@
     <string name="pin_hint">"*数字キー*または下の*キーパッド*で入力  ·  *BACK*でキャンセル"</string>
     <string name="pin_wrong">"PINが一致しません。もう一度お試しください。"</string>
     <string name="pin_locked">"フロントまでお問い合わせください。"</string>
+    <string name="pin_offline">"現在ご請求明細を表示できません。しばらくしてから再度お試しいただくか、フロントへお問い合わせください。"</string>
 
     <!-- Bill -->
     <string name="bill_title">"ご請求明細"</string>
@@ -72,4 +73,5 @@
 
     <!-- Status -->
     <string name="connecting">"接続中…"</string>
+    <string name="streaming_offline">"現在 %1$s をご利用いただけません。しばらくしてから再度お試しください。"</string>
 </resources>

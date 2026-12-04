@@ -30,6 +30,7 @@
     <string name="pin_hint">"*숫자 키* 또는 아래 *키패드* 사용  ·  *BACK*으로 취소"</string>
     <string name="pin_wrong">"PIN이 일치하지 않습니다. 다시 시도해 주세요."</string>
     <string name="pin_locked">"프런트 데스크에 문의해 주세요."</string>
+    <string name="pin_offline">"지금은 청구서를 표시할 수 없습니다. 잠시 후 다시 시도하시거나 프런트 데스크에 문의해 주세요."</string>
 
     <!-- Bill -->
     <string name="bill_title">"청구서"</string>
@@ -72,4 +73,5 @@
 
     <!-- Status -->
     <string name="connecting">"연결 중…"</string>
+    <string name="streaming_offline">"지금은 %1$s을(를) 이용할 수 없습니다. 잠시 후 다시 시도해 주세요."</string>
 </resources>

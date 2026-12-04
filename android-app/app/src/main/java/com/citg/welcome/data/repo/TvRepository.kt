@@ -2,6 +2,7 @@ package com.citg.welcome.data.repo
 
 import android.util.Log
 import com.citg.welcome.BuildConfig
+import com.citg.welcome.data.ContentStore
 import com.citg.welcome.data.DeviceStore
 import com.citg.welcome.data.api.TvApi
 import com.citg.welcome.data.model.ClearedRequest
@@ -23,6 +24,8 @@ data class RoomUi(
     val content: Content = Content(),
     val guest: Guest? = null,
     val registered: Boolean = false,
+    /** True after the server has failed to answer for ~30 s; false again on its first answer. */
+    val offline: Boolean = false,
 )
 
 /** Outcome of a PIN attempt (plan section 4, "Bill PIN rules"). */
@@ -42,8 +45,17 @@ sealed interface FolioResult {
 class TvRepository(
     private val api: TvApi,
     private val deviceStore: DeviceStore,
+    private val contentStore: ContentStore,
 ) {
-    private val _room = MutableStateFlow(RoomUi(registered = deviceStore.isRegistered()))
+    // Starts from the hotel content saved on the box, so the screens look
+    // right before the server answers, or while it can't. A box that has
+    // never reached the server uses the app's standard content (Content()).
+    private val _room = MutableStateFlow(
+        RoomUi(
+            content = contentStore.load() ?: Content(),
+            registered = deviceStore.isRegistered(),
+        )
+    )
     val room: StateFlow<RoomUi> = _room.asStateFlow()
 
     /** Version we last fetched content/guest for; -1 forces a first fetch. */
@@ -108,7 +120,7 @@ class TvRepository(
         }
 
         val versionChanged = state.version != loadedVersion
-        _room.update { it.copy(state = state) }
+        _room.update { it.copy(state = state, offline = false) }
 
         if (versionChanged) {
             loadContent()
@@ -122,9 +134,14 @@ class TvRepository(
     private suspend fun loadContent() {
         try {
             val content = api.content()
-            _room.update { it.copy(content = content) }
+            _room.update { it.copy(content = contentStore.withSavedImages(content)) }
+            // Keep it for outages, with any new logo or photo, then point the
+            // screens at the saved images.
+            contentStore.save(content)
+            val local = contentStore.withSavedImages(content)
+            if (local != _room.value.content) _room.update { it.copy(content = local) }
         } catch (e: Exception) {
-            Log.w(TAG, "content failed: ${e.javaClass.simpleName}") // keep the cached copy
+            Log.w(TAG, "content failed: ${e.javaClass.simpleName}") // keep the copy we have
         }
     }
 
@@ -145,7 +162,7 @@ class TvRepository(
 
     private fun fallBackToVacant() {
         loadedVersion = -1L   // re-fetch everything once the server is back
-        _room.update { it.copy(state = TvState.Unknown, guest = null) }
+        _room.update { it.copy(state = TvState.Unknown, guest = null, offline = true) }
     }
 
     /** The bill. Returned to the caller and never stored. */

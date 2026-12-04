@@ -17,7 +17,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -59,13 +58,6 @@ fun InfoTile(
             .offset(y = lift)
             .fillMaxWidth()
             .height(150.dp)
-            .then(
-                if (focused) {
-                    Modifier.shadow(16.dp, CitgShapes.SmallCard, ambientColor = CitgColors.Red, spotColor = CitgColors.Red)
-                } else {
-                    Modifier
-                }
-            )
             .clip(CitgShapes.SmallCard)
             .background(background)
             .border(

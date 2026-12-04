@@ -21,7 +21,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -38,9 +37,9 @@ import com.citg.welcome.ui.theme.CitgType
  * The button used along the bottom of Welcome and Vacant (screens.html
  * `.btn`). Back is the plainer [BackButton].
  *
- * Focused: solid brand red, white text, raised 6 px with a red glow (plan
- * section 5). Unfocused buttons stay quiet so the focused one reads from across
- * the room.
+ * Focused: solid brand red, white text, raised 6 px (plan section 5). No
+ * glow: a plain red fill reads clearly on every box. Unfocused buttons stay
+ * quiet so the focused one reads from across the room.
  *
  * [glyph] is a text mark (₱, ▶, N, i, 文, ←) rather than an icon asset, as in
  * the approved screens.
@@ -71,19 +70,6 @@ fun MenuButton(
         modifier = modifier
             .offset(y = lift)
             .height(height)
-            .then(
-                if (focused) {
-                    // box-shadow: 0 14px 34px rgba(210,35,42,.4)
-                    Modifier.shadow(
-                        elevation = 18.dp,
-                        shape = CitgShapes.Button,
-                        ambientColor = CitgColors.Red,
-                        spotColor = CitgColors.Red,
-                    )
-                } else {
-                    Modifier
-                }
-            )
             .clip(CitgShapes.Button)
             .background(background)
             .border(

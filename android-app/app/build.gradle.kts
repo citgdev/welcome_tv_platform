@@ -25,7 +25,10 @@ android {
 
     defaultConfig {
         applicationId = "com.citg.welcome"
-        minSdk = 28          // Android 9 — plan section 9
+        // Android 9 — plan section 9. The demo build also installs on Android
+        // 7.1 (API 25), so it can be shown on the cheap boxes found in the
+        // office, many of which claim a newer Android than they run.
+        minSdk = if (demoBuild) 25 else 28
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"

@@ -1,6 +1,7 @@
 package com.citg.welcome
 
 import android.app.ActivityManager
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.view.WindowManager
@@ -17,7 +18,9 @@ import com.citg.welcome.ui.WelcomeApp
  *
  * Back is handled inside Compose (see WelcomeApp): on Welcome and Vacant it
  * does nothing, because dropping out of the home screen would leave a guest
- * looking at a bare Android launcher.
+ * looking at a bare Android launcher. Home, once this app is the box's default
+ * home screen, comes back here too (see [onNewIntent]), so neither key ever
+ * leaves the app.
  */
 class MainActivity : ComponentActivity() {
 
@@ -44,6 +47,16 @@ class MainActivity : ComponentActivity() {
                 streamingApps = app.streamingApps,
             )
         }
+    }
+
+    /**
+     * Home pressed while the app is already open. It is the box's home screen
+     * (singleTask), so Android hands the Home press to this activity: return to
+     * Welcome/Vacant, which also closes the PIN screen or an open bill.
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) viewModel.goHome()
     }
 
     override fun onResume() {

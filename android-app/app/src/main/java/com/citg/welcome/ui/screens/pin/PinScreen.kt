@@ -24,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -225,7 +224,7 @@ private fun PinKeypad(
     }
 }
 
-/** One keypad key, styled like .btn: quiet when idle, brand red and raised when focused. */
+/** One keypad key, styled like .btn: quiet when idle, brand red and raised (no glow) when focused. */
 @Composable
 private fun PinKey(
     label: String,
@@ -245,13 +244,6 @@ private fun PinKey(
         modifier = Modifier
             .offset(y = lift)
             .size(width = width, height = 60.dp)
-            .then(
-                if (focused) {
-                    Modifier.shadow(14.dp, CitgShapes.PinBox, ambientColor = CitgColors.Red, spotColor = CitgColors.Red)
-                } else {
-                    Modifier
-                }
-            )
             .clip(CitgShapes.PinBox)
             .background(background)
             .border(1.dp, if (focused) CitgColors.Red else CitgColors.Border, CitgShapes.PinBox)

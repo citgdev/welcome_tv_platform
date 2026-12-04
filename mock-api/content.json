@@ -46,19 +46,35 @@
       }
     },
     {
-      "key": "Wi-Fi",
-      "value": "CrownRegency-Guest",
-      "detail": "Password: CRGuest2026",
+      "key": "Pool & Gym",
+      "value": "6:00 AM – 10:00 PM",
+      "detail": "Towels at the pool deck",
       "translations": {
-        "fil": { "detail": "Password: CRGuest2026" },
-        "zh": { "key": "无线网络", "detail": "密码：CRGuest2026" },
-        "ja": { "detail": "パスワード：CRGuest2026" },
-        "ko": { "key": "와이파이", "detail": "비밀번호: CRGuest2026" },
-        "hi": { "key": "वाई-फ़ाई", "detail": "पासवर्ड: CRGuest2026" },
-        "es": { "detail": "Contraseña: CRGuest2026" },
-        "fr": { "detail": "Mot de passe : CRGuest2026" },
-        "de": { "key": "WLAN", "detail": "Passwort: CRGuest2026" },
-        "ru": { "detail": "Пароль: CRGuest2026" }
+        "fil": { "key": "Pool at Gym", "value": "6:00 AM – 10:00 PM", "detail": "May tuwalya sa pool deck" },
+        "zh": { "key": "泳池与健身房", "value": "6:00–22:00", "detail": "泳池边提供毛巾" },
+        "ja": { "key": "プール＆ジム", "value": "6:00–22:00", "detail": "タオルはプールデッキにございます" },
+        "ko": { "key": "수영장 & 헬스장", "value": "6:00–22:00", "detail": "수건은 풀 데크에 있습니다" },
+        "hi": { "key": "पूल और जिम", "value": "6:00 AM – 10:00 PM", "detail": "तौलिये पूल डेक पर उपलब्ध हैं" },
+        "es": { "key": "Piscina y gimnasio", "value": "6:00–22:00", "detail": "Toallas en la zona de la piscina" },
+        "fr": { "key": "Piscine et salle de sport", "value": "6h–22h", "detail": "Serviettes au bord de la piscine" },
+        "de": { "key": "Pool & Fitness", "value": "6:00–22:00 Uhr", "detail": "Handtücher am Pooldeck" },
+        "ru": { "key": "Бассейн и спортзал", "value": "6:00–22:00", "detail": "Полотенца у бассейна" }
+      }
+    },
+    {
+      "key": "Spa",
+      "value": "Massage & wellness",
+      "detail": "Open 10:00 AM – 10:00 PM",
+      "translations": {
+        "fil": { "key": "Spa", "value": "Masahe at wellness", "detail": "Bukas 10:00 AM – 10:00 PM" },
+        "zh": { "key": "水疗", "value": "按摩与养生", "detail": "营业时间 10:00–22:00" },
+        "ja": { "key": "スパ", "value": "マッサージ＆ウェルネス", "detail": "営業時間 10:00–22:00" },
+        "ko": { "key": "스파", "value": "마사지 & 웰니스", "detail": "운영 시간 10:00–22:00" },
+        "hi": { "key": "स्पा", "value": "मसाज और वेलनेस", "detail": "खुला 10:00 AM – 10:00 PM" },
+        "es": { "key": "Spa", "value": "Masajes y bienestar", "detail": "Abierto de 10:00 a 22:00" },
+        "fr": { "key": "Spa", "value": "Massages et bien-être", "detail": "Ouvert de 10h à 22h" },
+        "de": { "key": "Spa", "value": "Massage & Wellness", "detail": "Geöffnet 10:00–22:00 Uhr" },
+        "ru": { "key": "Спа", "value": "Массаж и велнес", "detail": "Открыто 10:00–22:00" }
       }
     },
     {
@@ -75,22 +91,6 @@
         "fr": { "key": "Départ", "value": "12h00 (midi)", "detail": "Départ tardif ? Composez le 0" },
         "de": { "key": "Check-out", "value": "12:00 Uhr mittags", "detail": "Später Check-out? Wählen Sie 0" },
         "ru": { "key": "Выезд", "value": "12:00", "detail": "Поздний выезд? Наберите 0" }
-      }
-    },
-    {
-      "key": "Amenities",
-      "value": "Pool & Fitness",
-      "detail": "Open 6:00 AM – 10:00 PM",
-      "translations": {
-        "fil": { "key": "Mga pasilidad", "value": "Pool at Fitness", "detail": "Bukas 6:00 AM – 10:00 PM" },
-        "zh": { "key": "设施", "value": "泳池与健身房", "detail": "开放时间 6:00–22:00" },
-        "ja": { "key": "施設", "value": "プール＆フィットネス", "detail": "営業時間 6:00–22:00" },
-        "ko": { "key": "편의시설", "value": "수영장 & 피트니스", "detail": "운영 시간 6:00–22:00" },
-        "hi": { "key": "सुविधाएँ", "value": "पूल और फ़िटनेस", "detail": "खुला 6:00 AM – 10:00 PM" },
-        "es": { "key": "Servicios", "value": "Piscina y gimnasio", "detail": "Abierto de 6:00 a 22:00" },
-        "fr": { "key": "Équipements", "value": "Piscine et fitness", "detail": "Ouvert de 6h à 22h" },
-        "de": { "key": "Ausstattung", "value": "Pool & Fitness", "detail": "Geöffnet 6:00–22:00" },
-        "ru": { "key": "Удобства", "value": "Бассейн и фитнес", "detail": "Открыто 6:00–22:00" }
       }
     },
     {

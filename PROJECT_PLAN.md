@@ -13,7 +13,7 @@ A small Android box behind each room TV (plugged into HDMI) runs a native app th
 - shows a **personalised welcome** while the room is occupied,
 - shows the guest's **bill (folio)** behind a **4-digit PIN**,
 - opens the **YouTube** and **Netflix** apps already installed on the box,
-- shows **Hotel Info** (dining, Wi-Fi, check-out, amenities, room service, front desk),
+- shows **Hotel Info** (dining, pool & gym, spa, check-out, room service, front desk),
 - returns to a **standard Vacant screen** at checkout, clearing all guest data and streaming sign-ins.
 
 The hotel TVs are **non-smart**; they only display the box's HDMI picture.
@@ -80,7 +80,7 @@ Hotel Info, Language, YouTube and Netflix.
 | Vacant | Vacant or status unknown | Logo corner, clock + date, "Welcome to *Crown Regency*", language chips, hotel photo | YouTube, Netflix, Hotel Info |
 | Bill PIN | Guest presses My Bill | "View your bill", 4 PIN boxes, number-keys hint | Back cancels |
 | Bill (folio) | Correct PIN | Guest name, "updated" time, line items (date, description, category, amount), payments, summary (charges, payments), **balance due** in red box, "Settle at the front desk on check-out" | Back |
-| Hotel Info | From Welcome/Vacant | 6 tiles: Dining, Wi-Fi, Check-out, Amenities, Room service, Front desk (content per hotel from dashboard) | Back |
+| Hotel Info | From Welcome/Vacant | 6 tiles: Dining, Pool & Gym, Spa, Check-out, Room service, Front desk (content per hotel from dashboard). No Wi-Fi tile: Welcome already shows it, with its QR code | Back |
 | Language list | Guest presses Language on Welcome | Opens over Welcome (no new screen), above the Language button: "Choose your language" (shown in the language under focus), each language by its own name plus its name in the current language, the one in use ticked. OK switches the whole app at once and closes the list; Back closes it unchanged. Goes back to English at check-out | — |
 
 **Do not show** the room number, stay dates or "Dial 0" lines on Welcome, PIN or Bill.

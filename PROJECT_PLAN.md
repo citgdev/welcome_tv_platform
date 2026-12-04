@@ -177,6 +177,8 @@ Mock responses for development are in `mock-api/`.
 ## 7. Device behaviour
 
 - **Start-up:** the app is the home app and opens on every power-up. Show Vacant first, switch when the server answers. Target: visible within 90 s of power returning.
+  - The app also opens itself at boot and, during the first minute, comes back to the front if the box's own launcher covers it. It stops once the guest presses a key in it.
+  - Android 10+ only lets it open itself if it may "display over other apps"; that is granted once at setup (section 11).
 - **Polling:** state every 10 s in a foreground service; heartbeat every 60 s.
 - **Privacy fallback:** after 3 failed state checks (~30 s), go to Vacant and drop the guest name from memory. Never keep an old guest's name on screen.
 - **Outages (standard screens):** the screens never look broken when the server can't be reached.
@@ -282,7 +284,7 @@ welcome_tv_platform/
    - `datastore-preferences`
 4. Fonts: put Playfair Display and Inter `.ttf` files in `res/font/` (lowercase file names with underscores).
 5. Manifest:
-   - Permissions `INTERNET`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`.
+   - Permissions `INTERNET`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`, `SYSTEM_ALERT_WINDOW` (open itself after boot on Android 10+).
    - `MainActivity` with `HOME` + `DEFAULT` intent filter.
    - `AdminReceiver` with `res/xml/device_admin.xml`.
 6. Mock API: in `mock-api/` run `node server.js` (port 8080; not `npx serve`, which only answers GET). Point the debug build at `http://<laptop-ip>:8080/`. Allow cleartext in a **debug-only** network security config.
@@ -302,12 +304,30 @@ welcome_tv_platform/
 
 ## 11. Installation on a box
 
+**Script:** `tools/setup-box.ps1 -Ip <box-ip>` does the PC part of either setup: finds the adb port
+(5555, 3222, or a scan of the box), waits for "Allow debugging", installs, turns off the box's own
+launcher, allows opening after boot, and with `-DeviceOwner` sets device owner. `-Demo` installs the demo APK.
+
 **Setup A — pilot only:**
 1. Install the APK.
-2. Set it as Home app.
-3. Enter the room setup code.
-4. Turn off sleep.
-5. Test a power cut.
+2. Set it as Home app: press Home, pick the app, then **Always**.
+3. Let it open itself after boot (needed on Android 10+, harmless on older boxes):
+   ```
+   adb shell appops set com.citg.welcome SYSTEM_ALERT_WINDOW allow
+   ```
+   (Or Settings → Apps → Special app access → Display over other apps, where the box has it.)
+   - Network adb may not be on port 5555. The pilot MXQ Pro (RK3128) uses **3222**: `adb connect <box-ip>:3222`.
+     Accept "Allow debugging" on the TV; if no prompt shows, revoke authorizations and turn Internet Adb off and on.
+4. If the box still opens its own launcher after a power cut, turn that launcher off (undo with `pm enable`):
+   ```
+   adb shell cmd package query-activities -a android.intent.action.MAIN -c android.intent.category.HOME
+   adb shell pm disable-user --user 0 <box launcher package>
+   ```
+   The pilot MXQ Pro needs this: its firmware opens `com.droidlogic.mboxlauncher` at boot and blocks
+   other apps' boot start ("process is bad" in the log). With it off, our app is the only home app.
+5. Enter the room setup code.
+6. Turn off sleep.
+7. Test a power cut.
 
 This setup can't lock Settings or clear sign-ins.
 
@@ -320,8 +340,9 @@ This setup can't lock Settings or clear sign-ins.
    adb connect <box-ip>:5555
    adb install citg-welcome.apk
    adb shell dpm set-device-owner com.citg.welcome/.device.AdminReceiver
+   adb shell appops set com.citg.welcome SYSTEM_ALERT_WINDOW allow
    ```
-   This must print `Success: Device owner set`.
+   The `dpm` line must print `Success: Device owner set`.
 5. Restart the box.
 6. Enter the room setup code.
 7. If YouTube or Netflix needs an update, sign in to Play Store with the **hotel** Google account.

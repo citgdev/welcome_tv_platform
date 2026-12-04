@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Welcome / Vacant -->
+    <!-- The guest's or hotel's name goes between prefix and suffix. -->
+    <string name="greeting_morning">"早上好"</string>
+    <string name="greeting_afternoon">"下午好"</string>
+    <string name="greeting_evening">"晚上好"</string>
+    <string name="welcome_guest_prefix">"欢迎您，"</string>
+    <string name="welcome_guest_suffix">""</string>
+    <string name="welcome_hotel_prefix">"欢迎光临 "</string>
+    <string name="welcome_hotel_suffix">""</string>
+    <string name="welcome_message">"很高兴您选择入住我们酒店。"</string>
+    <string name="vacant_message">"宾至如归，请随意。请先选择您的语言。"</string>
+
+    <!-- Buttons -->
+    <string name="btn_bill">"我的账单"</string>
+    <string name="btn_bill_sub">"消费与余额"</string>
+    <string name="btn_youtube_sub">"观看视频"</string>
+    <string name="btn_netflix_sub">"登录后观看"</string>
+    <string name="btn_info">"酒店信息"</string>
+    <string name="btn_info_sub">"餐饮与设施"</string>
+    <string name="btn_language">"语言"</string>
+    <string name="btn_back">"返回"</string>
+
+    <!-- PIN -->
+    <!-- Text between *stars* is highlighted in soft red. -->
+    <string name="pin_title">"查看您的账单"</string>
+    <string name="pin_body">"为保护您的隐私，请输入房卡套上\n印有的 4 位 PIN 码。"</string>
+    <string name="pin_hint">"使用*数字键*或下方的*键盘*输入  ·  按 *BACK* 取消"</string>
+    <string name="pin_wrong">"PIN 码不正确，请重试。"</string>
+    <string name="pin_locked">"请联系前台。"</string>
+
+    <!-- Bill -->
+    <string name="bill_title">"您的账单"</string>
+    <string name="bill_date">"日期"</string>
+    <string name="bill_description">"项目"</string>
+    <string name="bill_amount">"金额"</string>
+    <string name="bill_charges">"消费"</string>
+    <string name="bill_payments">"付款"</string>
+    <string name="bill_balance">"应付余额"</string>
+    <string name="bill_settle">"请于退房时在前台结账"</string>
+    <string name="bill_scroll">"▲ ▼ 滚动"</string>
+    <string name="bill_idle">"闲置 *3 分钟*后自动关闭"</string>
+    <string name="bill_updated_now">"刚刚更新"</string>
+    <string name="bill_updated_minutes">"%1$d 分钟前更新"</string>
+    <string name="bill_updated_at">"更新于 %1$s"</string>
+    <string name="bill_cat_room">"住宿"</string>
+    <string name="bill_cat_restaurant">"餐厅"</string>
+    <string name="bill_cat_bar">"酒吧"</string>
+    <string name="bill_cat_minibar">"迷你吧"</string>
+    <string name="bill_cat_laundry">"洗衣"</string>
+    <string name="bill_cat_spa">"水疗"</string>
+    <string name="bill_cat_services">"服务"</string>
+    <string name="bill_cat_tax">"税费"</string>
+    <string name="bill_cat_payment">"付款"</string>
+    <string name="bill_cat_other">"其他"</string>
+
+    <!-- Hotel info -->
+    <string name="info_title">"酒店信息"</string>
+    <string name="info_subtitle">"入住期间所需的一切"</string>
+
+    <!-- Language -->
+    <string name="language_title">"选择语言"</string>
+
+    <!-- Status -->
+    <string name="connecting">"正在连接…"</string>
+</resources>

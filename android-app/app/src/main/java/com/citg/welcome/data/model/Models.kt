@@ -39,6 +39,9 @@ data class Content(
     @SerialName("logo_url") val logoUrl: String? = null,
     @SerialName("photo_url") val photoUrl: String? = null,
     @SerialName("welcome_message") val welcomeMessage: String = "",
+    /** The welcome line in other languages, by language code ("ja" -> "…"). */
+    @SerialName("welcome_messages") val welcomeMessages: Map<String, String> = emptyMap(),
+    /** The languages the guest can pick, in order. Empty means every one the app has. */
     val languages: List<Language> = emptyList(),
     @SerialName("info_tiles") val infoTiles: List<InfoTile> = emptyList(),
 )
@@ -49,11 +52,23 @@ data class Language(
     val label: String = "English",
 )
 
-/** One Hotel Info tile. Content is per hotel, set in the dashboard. */
+/**
+ * One Hotel Info tile. Content is per hotel, set in the dashboard.
+ * [translations] holds the tile in other languages, by language code; a field
+ * left out there falls back to the one above it.
+ */
 @Serializable
 data class InfoTile(
     val key: String = "",
     val value: String = "",
+    val detail: String? = null,
+    val translations: Map<String, InfoTileText> = emptyMap(),
+)
+
+@Serializable
+data class InfoTileText(
+    val key: String? = null,
+    val value: String? = null,
     val detail: String? = null,
 )
 
@@ -80,6 +95,8 @@ data class Folio(
     @SerialName("guest_name") val guestName: String = "",
     @SerialName("stay_label") val stayLabel: String = "",
     @SerialName("updated_label") val updatedLabel: String = "",
+    /** When the bill was last fetched from Hotelogix, ISO 8601 with offset. The app writes "Updated …" from it. */
+    @SerialName("updated_at") val updatedAt: String? = null,
     val lines: List<FolioItem> = emptyList(),
     val charges: Double = 0.0,
     val payments: Double = 0.0,

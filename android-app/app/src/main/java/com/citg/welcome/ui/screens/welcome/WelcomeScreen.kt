@@ -1,5 +1,6 @@
 package com.citg.welcome.ui.screens.welcome
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,10 +16,15 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -29,9 +35,11 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import com.citg.welcome.R
 import com.citg.welcome.data.model.Content
+import com.citg.welcome.ui.AppLanguage
 import com.citg.welcome.ui.components.Clock
 import com.citg.welcome.ui.components.FitText
 import com.citg.welcome.ui.components.HotelBackdropBand
+import com.citg.welcome.ui.components.LanguageMenu
 import com.citg.welcome.ui.components.LogoCorner
 import com.citg.welcome.ui.components.MenuButton
 import com.citg.welcome.ui.components.greetingFor
@@ -54,12 +62,33 @@ fun WelcomeScreen(
     onYouTube: () -> Unit,
     onNetflix: () -> Unit,
     onInfo: () -> Unit,
-    onLanguage: () -> Unit,
+    languages: List<AppLanguage>,
+    currentLanguage: String,
+    onSelectLanguage: (String) -> Unit,
     youTubeAvailable: Boolean,
     netflixAvailable: Boolean,
     languageLabel: String,
 ) {
     val firstButton = remember { FocusRequester() }
+    val languageButton = remember { FocusRequester() }
+
+    // The language list opens over this screen (LanguageMenu): the guest never
+    // leaves Welcome to change language. While it is open the buttons behind
+    // can't take focus, and Back closes it.
+    var languageMenuOpen by remember { mutableStateOf(false) }
+    var focusLanguageButton by remember { mutableStateOf(false) }
+    fun closeLanguageMenu() {
+        focusLanguageButton = true
+        languageMenuOpen = false
+    }
+    BackHandler(enabled = languageMenuOpen) { closeLanguageMenu() }
+    LaunchedEffect(languageMenuOpen) {
+        if (!languageMenuOpen && focusLanguageButton) {
+            runCatching { languageButton.requestFocus() }
+            focusLanguageButton = false
+        }
+    }
+    val buttonFocus = Modifier.focusProperties { canFocus = !languageMenuOpen }
 
     // Focus must land somewhere the moment the screen appears (plan section 4).
     LaunchedEffect(Unit) { runCatching { firstButton.requestFocus() } }
@@ -97,7 +126,11 @@ fun WelcomeScreen(
             )
 
             FitText(
-                text = welcomeHeadline(guestName),
+                text = welcomeHeadline(
+                    prefix = stringResource(R.string.welcome_guest_prefix),
+                    guestName = guestName,
+                    suffix = stringResource(R.string.welcome_guest_suffix),
+                ),
                 style = CitgType.Headline,
                 color = CitgColors.Text,
                 modifier = Modifier
@@ -133,7 +166,7 @@ fun WelcomeScreen(
                     glyph = "₱",
                     onClick = onBill,
                     focusRequester = firstButton,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).then(buttonFocus),
                 )
                 if (youTubeAvailable) {
                     MenuButton(
@@ -142,7 +175,7 @@ fun WelcomeScreen(
                         glyph = "▶",
                         glyphColor = CitgColors.SoftRed,
                         onClick = onYouTube,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).then(buttonFocus),
                     )
                 }
                 if (netflixAvailable) {
@@ -152,7 +185,7 @@ fun WelcomeScreen(
                         glyph = "N",
                         glyphColor = CitgColors.Red,
                         onClick = onNetflix,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).then(buttonFocus),
                     )
                 }
                 MenuButton(
@@ -160,24 +193,53 @@ fun WelcomeScreen(
                     sub = stringResource(R.string.btn_info_sub),
                     glyph = "i",
                     onClick = onInfo,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).then(buttonFocus),
                 )
                 MenuButton(
                     label = stringResource(R.string.btn_language),
                     sub = languageLabel,
                     glyph = "文",
-                    onClick = onLanguage,
-                    modifier = Modifier.weight(1f),
+                    onClick = { languageMenuOpen = true },
+                    focusRequester = languageButton,
+                    modifier = Modifier.weight(1f).then(buttonFocus),
                 )
             }
+        }
+
+        if (languageMenuOpen) {
+            // Dims Welcome so the list stands out, but leaves it readable: the
+            // guest sees it switch language the moment they pick.
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.45f))
+            )
+            LanguageMenu(
+                languages = languages,
+                currentCode = currentLanguage,
+                onChoose = { code ->
+                    onSelectLanguage(code)
+                    closeLanguageMenu()
+                },
+                // Right-aligned with the button row, its bottom 14 above the
+                // Language button (row: 84 tall, 44 from the bottom).
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = CitgLayout.SafeHorizontal, bottom = 142.dp),
+            )
         }
     }
 }
 
-/** "Welcome, " upright, the guest's name italic — as approved. */
-private fun welcomeHeadline(guestName: String): AnnotatedString = buildAnnotatedString {
-    append("Welcome, ")
-    withStyle(SpanStyle(fontStyle = FontStyle.Italic)) {
-        append(guestName)
+/**
+ * "Welcome, " upright, the guest's name italic — as approved. Some languages
+ * put the greeting after the name (Japanese "… 様、ようこそ"), hence [suffix].
+ */
+private fun welcomeHeadline(prefix: String, guestName: String, suffix: String): AnnotatedString =
+    buildAnnotatedString {
+        append(prefix)
+        withStyle(SpanStyle(fontStyle = FontStyle.Italic)) {
+            append(guestName)
+        }
+        append(suffix)
     }
-}

@@ -38,7 +38,8 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import com.citg.welcome.R
 import com.citg.welcome.data.model.Content
-import com.citg.welcome.data.model.Language
+import com.citg.welcome.ui.AppLanguage
+import com.citg.welcome.ui.AppLanguages
 import com.citg.welcome.ui.components.Clock
 import com.citg.welcome.ui.components.FitText
 import com.citg.welcome.ui.components.HotelBackdropBand
@@ -99,7 +100,11 @@ fun VacantScreen(
             )
 
             FitText(
-                text = vacantHeadline(content.hotelName),
+                text = vacantHeadline(
+                    prefix = stringResource(R.string.welcome_hotel_prefix),
+                    hotelName = content.hotelName,
+                    suffix = stringResource(R.string.welcome_hotel_suffix),
+                ),
                 style = CitgType.Headline,
                 color = CitgColors.Text,
                 modifier = Modifier
@@ -121,12 +126,13 @@ fun VacantScreen(
                 modifier = Modifier.widthIn(max = 660.dp),
             )
 
-            if (content.languages.isNotEmpty()) {
+            val languages = remember(content.languages) { AppLanguages.offered(content) }
+            if (languages.size > 1) {
                 Row(
                     modifier = Modifier.padding(top = 22.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    content.languages.forEach { language ->
+                    languages.forEach { language ->
                         LanguageChip(
                             language = language,
                             selected = language.code == selectedLanguage,
@@ -187,7 +193,7 @@ fun VacantScreen(
  */
 @Composable
 private fun LanguageChip(
-    language: Language,
+    language: AppLanguage,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
@@ -213,16 +219,19 @@ private fun LanguageChip(
             .padding(horizontal = 20.dp, vertical = 12.dp)
     ) {
         Text(
-            text = language.label,
+            text = language.nativeName,
             style = CitgType.Chip,
             color = if (focused || selected) CitgColors.Text else CitgColors.TextSecondary,
         )
     }
 }
 
-private fun vacantHeadline(hotelName: String): AnnotatedString = buildAnnotatedString {
-    append("Welcome to ")
-    withStyle(SpanStyle(fontStyle = FontStyle.Italic)) {
-        append(hotelName)
+/** "Welcome to " upright, the hotel's name italic; [suffix] for languages that put it after. */
+private fun vacantHeadline(prefix: String, hotelName: String, suffix: String): AnnotatedString =
+    buildAnnotatedString {
+        append(prefix)
+        withStyle(SpanStyle(fontStyle = FontStyle.Italic)) {
+            append(hotelName)
+        }
+        append(suffix)
     }
-}

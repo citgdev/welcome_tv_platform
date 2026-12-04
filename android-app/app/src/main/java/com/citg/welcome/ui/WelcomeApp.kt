@@ -71,26 +71,38 @@ fun WelcomeApp(
         window?.addFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM)
     }
 
-    CitgTheme {
+    // The hotel's own text (welcome line, Hotel Info tiles) in the guest's
+    // language where the hotel has entered it; the app's text follows
+    // ProvideAppLanguage below.
+    val content = remember(room.content, ui.languageCode) {
+        room.content.copy(
+            welcomeMessage = room.content.welcomeMessageIn(ui.languageCode).orEmpty(),
+            infoTiles = room.content.infoTiles.map { it.inLanguage(ui.languageCode) },
+        )
+    }
+
+    ProvideAppLanguage(ui.languageCode) { CitgTheme {
         when (ui.screen) {
             Screen.Home -> {
                 val guest = room.guest
                 if (room.state.isOccupied && guest != null) {
                     WelcomeScreen(
-                        content = room.content,
+                        content = content,
                         guestName = guest.name,
                         onBill = viewModel::openBill,
                         onYouTube = onYouTube,
                         onNetflix = onNetflix,
                         onInfo = viewModel::openInfo,
-                        onLanguage = { /* language picker lives on Vacant for now */ },
+                        languages = AppLanguages.offered(content),
+                        currentLanguage = ui.languageCode,
+                        onSelectLanguage = viewModel::selectLanguage,
                         youTubeAvailable = youTubeAvailable,
                         netflixAvailable = netflixAvailable,
-                        languageLabel = viewModel.languageLabel(),
+                        languageLabel = AppLanguages.find(ui.languageCode).nativeName,
                     )
                 } else {
                     VacantScreen(
-                        content = room.content,
+                        content = content,
                         selectedLanguage = ui.languageCode,
                         onSelectLanguage = viewModel::selectLanguage,
                         onYouTube = onYouTube,
@@ -103,7 +115,7 @@ fun WelcomeApp(
             }
 
             Screen.Pin -> PinScreen(
-                content = room.content,
+                content = content,
                 pin = ui.pin,
                 error = ui.pinError,
                 onDigit = viewModel::onPinDigit,
@@ -115,7 +127,7 @@ fun WelcomeApp(
                 val folio = ui.folio
                 if (folio != null) {
                     BillScreen(
-                        content = room.content,
+                        content = content,
                         folio = folio,
                         onBack = viewModel::goHome,
                     )
@@ -127,9 +139,9 @@ fun WelcomeApp(
             }
 
             Screen.Info -> InfoScreen(
-                content = room.content,
+                content = content,
                 onBack = viewModel::goHome,
             )
         }
-    }
+    } }
 }

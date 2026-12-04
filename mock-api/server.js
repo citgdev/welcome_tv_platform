@@ -153,7 +153,8 @@ const server = http.createServer(async (req, res) => {
           return send(res, 401, { error: 'wrong pin' });
         }
         wrongAttempts = 0;
-        return send(res, 200, readJson('folio'));
+        // Stamped "now", so the app shows "Updated just now".
+        return send(res, 200, { ...readJson('folio'), updated_at: new Date().toISOString().replace(/\.\d{3}Z$/, '+00:00') });
       }
 
       case 'POST /heartbeat': {

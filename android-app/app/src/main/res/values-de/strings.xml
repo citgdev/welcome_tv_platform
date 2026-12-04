@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Welcome / Vacant -->
+    <!-- The guest's or hotel's name goes between prefix and suffix. -->
+    <string name="greeting_morning">"Guten Morgen"</string>
+    <string name="greeting_afternoon">"Guten Tag"</string>
+    <string name="greeting_evening">"Guten Abend"</string>
+    <string name="welcome_guest_prefix">"Willkommen, "</string>
+    <string name="welcome_guest_suffix">""</string>
+    <string name="welcome_hotel_prefix">"Willkommen im "</string>
+    <string name="welcome_hotel_suffix">""</string>
+    <string name="welcome_message">"Schön, dass Sie bei uns sind."</string>
+    <string name="vacant_message">"Fühlen Sie sich wie zu Hause. Wählen Sie Ihre Sprache, um zu beginnen."</string>
+
+    <!-- Buttons -->
+    <string name="btn_bill">"Meine Rechnung"</string>
+    <string name="btn_bill_sub">"Posten und Saldo"</string>
+    <string name="btn_youtube_sub">"Videos ansehen"</string>
+    <string name="btn_netflix_sub">"Anmelden und streamen"</string>
+    <string name="btn_info">"Hotel-Infos"</string>
+    <string name="btn_info_sub">"Essen &amp; Ausstattung"</string>
+    <string name="btn_language">"Sprache"</string>
+    <string name="btn_back">"Zurück"</string>
+
+    <!-- PIN -->
+    <!-- Text between *stars* is highlighted in soft red. -->
+    <string name="pin_title">"Rechnung anzeigen"</string>
+    <string name="pin_body">"Zum Schutz Ihrer Privatsphäre geben Sie bitte die 4-stellige PIN\nvon der Hülle Ihrer Schlüsselkarte ein."</string>
+    <string name="pin_hint">"*Zifferntasten* oder das *Tastenfeld* unten verwenden  ·  *BACK* zum Abbrechen"</string>
+    <string name="pin_wrong">"Die PIN stimmt nicht. Bitte versuchen Sie es erneut."</string>
+    <string name="pin_locked">"Bitte wenden Sie sich an die Rezeption."</string>
+
+    <!-- Bill -->
+    <string name="bill_title">"Ihre Rechnung"</string>
+    <string name="bill_date">"DATUM"</string>
+    <string name="bill_description">"BESCHREIBUNG"</string>
+    <string name="bill_amount">"BETRAG"</string>
+    <string name="bill_charges">"Posten"</string>
+    <string name="bill_payments">"Zahlungen"</string>
+    <string name="bill_balance">"OFFENER BETRAG"</string>
+    <string name="bill_settle">"Bitte beim Check-out an der Rezeption begleichen"</string>
+    <string name="bill_scroll">"▲ ▼ zum Blättern"</string>
+    <string name="bill_idle">"Schließt nach *3 Minuten* ohne Eingabe"</string>
+    <string name="bill_updated_now">"Gerade aktualisiert"</string>
+    <string name="bill_updated_minutes">"Vor %1$d Min. aktualisiert"</string>
+    <string name="bill_updated_at">"Aktualisiert um %1$s"</string>
+    <string name="bill_cat_room">"Unterkunft"</string>
+    <string name="bill_cat_restaurant">"Restaurant"</string>
+    <string name="bill_cat_bar">"Bar"</string>
+    <string name="bill_cat_minibar">"Minibar"</string>
+    <string name="bill_cat_laundry">"Wäscherei"</string>
+    <string name="bill_cat_spa">"Spa"</string>
+    <string name="bill_cat_services">"Service"</string>
+    <string name="bill_cat_tax">"Steuern"</string>
+    <string name="bill_cat_payment">"Zahlung"</string>
+    <string name="bill_cat_other">"Sonstiges"</string>
+
+    <!-- Hotel info -->
+    <string name="info_title">"Hotelinformationen"</string>
+    <string name="info_subtitle">"Alles, was Sie während Ihres Aufenthalts brauchen"</string>
+
+    <!-- Language -->
+    <string name="language_title">"Sprache wählen"</string>
+
+    <!-- Status -->
+    <string name="connecting">"Verbindung wird hergestellt…"</string>
+</resources>

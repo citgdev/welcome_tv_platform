@@ -1,5 +1,6 @@
 package com.citg.welcome.ui.components
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -9,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.tv.material3.Text
 import com.citg.welcome.ui.theme.CitgColors
 import com.citg.welcome.ui.theme.CitgType
@@ -17,7 +19,6 @@ import com.citg.welcome.ui.theme.toScreenTopEnd
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 /**
  * Time and date, top-right on every screen: callers align it TopEnd, and on a
@@ -41,12 +42,20 @@ fun Clock(
         }
     }
 
-    val timeFormat = remember { SimpleDateFormat("h:mm a", Locale.getDefault()) }
-    val dateFormat = remember {
-        SimpleDateFormat(
-            if (showFullDate) "EEEE, d MMMM yyyy" else "EEEE, d MMMM",
-            Locale.getDefault(),
-        )
+    // The guest's language (ProvideAppLanguage). English keeps the approved
+    // "9:30 AM" and "Thursday, 3 December 2026"; other languages get their own
+    // usual order and 12- or 24-hour clock ("9:30", "12月3日 星期四").
+    val locale = LocalConfiguration.current.locales[0]
+    val timeFormat = remember(locale) {
+        val pattern = if (locale.language == "en") "h:mm a" else DateFormat.getBestDateTimePattern(locale, "jmm")
+        SimpleDateFormat(pattern, locale)
+    }
+    val dateFormat = remember(locale, showFullDate) {
+        val pattern = when {
+            locale.language == "en" -> if (showFullDate) "EEEE, d MMMM yyyy" else "EEEE, d MMMM"
+            else -> DateFormat.getBestDateTimePattern(locale, if (showFullDate) "EEEEdMMMMyyyy" else "EEEEdMMMM")
+        }
+        SimpleDateFormat(pattern, locale)
     }
     val date = remember(now) { Date(now) }
 

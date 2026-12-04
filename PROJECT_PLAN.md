@@ -81,6 +81,7 @@ Hotel Info, Language, YouTube and Netflix.
 | Bill PIN | Guest presses My Bill | "View your bill", 4 PIN boxes, number-keys hint | Back cancels |
 | Bill (folio) | Correct PIN | Guest name, "updated" time, line items (date, description, category, amount), payments, summary (charges, payments), **balance due** in red box, "Settle at the front desk on check-out" | Back |
 | Hotel Info | From Welcome/Vacant | 6 tiles: Dining, Wi-Fi, Check-out, Amenities, Room service, Front desk (content per hotel from dashboard) | Back |
+| Language list | Guest presses Language on Welcome | Opens over Welcome (no new screen), above the Language button: "Choose your language" (shown in the language under focus), each language by its own name plus its name in the current language, the one in use ticked. OK switches the whole app at once and closes the list; Back closes it unchanged. Goes back to English at check-out | — |
 
 **Do not show** the room number, stay dates or "Dial 0" lines on Welcome, PIN or Bill.
 
@@ -155,6 +156,15 @@ room from the token; the app never sends a room number.
 - `version` increases whenever anything for that room changes.
 - `clear_apps: true` (set at checkout) → app clears guest data and YouTube/Netflix data, then confirms with `POST /api/tv/cleared`.
 - Wrong PIN → `401`; too many attempts → `429`.
+- Languages in `/content`: `languages` lists the codes the guest can pick, in order (empty = all the
+  app has). `welcome_messages` holds the welcome line per language code, and each Hotel Info tile can
+  carry `translations: { "<code>": { key, value, detail } }`; anything missing falls back to the
+  English text. See `mock-api/content.json`.
+- `/folio` sends data, not English words, so the bill follows the guest's language: each line's
+  `date` as `YYYY-MM-DD`, `category` as a code (`room`, `restaurant`, `bar`, `minibar`, `laundry`,
+  `spa`, `services`, `tax`, `payment`, `other`), and `updated_at` (ISO 8601 with offset) for the
+  "Updated …" line. Item names (`description`) are shown as Hotelogix has them. Older text values
+  ("30 Nov", "Accommodation", `updated_label`) still show as sent. See `mock-api/folio.json`.
 
 Mock responses for development are in `mock-api/`.
 
@@ -320,7 +330,10 @@ Windows note: if PowerShell blocks `claude`/npm scripts, use `claude.cmd`, or ru
 - Hotelogix API: access and credentials per hotel? Webhooks or polling (how often)? Is the folio exposed (items, payments, balance)?
 - Dining backend language and framework (decides the `server-api` stack).
 - How the bill PIN is created and handed to the guest.
-- Which languages version 1 needs.
+- ~~Which languages version 1 needs.~~ The app ships English, Filipino, Chinese (Simplified),
+  Japanese, Korean, Hindi, Spanish, French, German and Russian; each hotel picks which to offer.
+  Translations are machine-quality: have a native speaker check each before rollout.
+  Right-to-left languages (Arabic) need layout work first.
 - Shared rooms and group bookings: whose name shows?
 - Final rollout box (Netflix-certified if Netflix is offered).
 - Do the hotel TVs support HDMI-CEC, and do they power on to the last HDMI input?

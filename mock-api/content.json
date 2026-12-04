@@ -4,19 +4,125 @@
   "logo_url": null,
   "photo_url": null,
   "welcome_message": "We're delighted to have you with us.",
+  "welcome_messages": {
+    "fil": "Ikinagagalak naming makasama kayo.",
+    "zh": "很高兴您选择入住我们酒店。",
+    "ja": "ご宿泊いただき、誠にありがとうございます。",
+    "ko": "함께해 주셔서 기쁩니다.",
+    "hi": "आपकी मेज़बानी करके हमें बहुत खुशी है।",
+    "es": "Es un placer tenerle con nosotros.",
+    "fr": "Nous sommes ravis de vous accueillir.",
+    "de": "Schön, dass Sie bei uns sind.",
+    "ru": "Мы рады видеть вас у нас."
+  },
   "languages": [
     { "code": "en", "label": "English" },
     { "code": "fil", "label": "Filipino" },
     { "code": "zh", "label": "中文" },
+    { "code": "ja", "label": "日本語" },
     { "code": "ko", "label": "한국어" },
-    { "code": "ja", "label": "日本語" }
+    { "code": "hi", "label": "हिन्दी" },
+    { "code": "es", "label": "Español" },
+    { "code": "fr", "label": "Français" },
+    { "code": "de", "label": "Deutsch" },
+    { "code": "ru", "label": "Русский" }
   ],
   "info_tiles": [
-    { "key": "Dining", "value": "Restaurant & Bar", "detail": "Breakfast 6:00–10:00 AM\nDinner 6:00–10:00 PM" },
-    { "key": "Wi-Fi", "value": "CrownRegency-Guest", "detail": "Password: CRGuest2026" },
-    { "key": "Check-out", "value": "12:00 noon", "detail": "Late check-out? Dial 0" },
-    { "key": "Amenities", "value": "Pool & Fitness", "detail": "Open 6:00 AM – 10:00 PM" },
-    { "key": "Room service", "value": "Dial 3", "detail": "Available 24 hours" },
-    { "key": "Front desk", "value": "Dial 0", "detail": "Concierge, taxis, tours" }
+    {
+      "key": "Dining",
+      "value": "Restaurant & Bar",
+      "detail": "Breakfast 6:00–10:00 AM\nDinner 6:00–10:00 PM",
+      "translations": {
+        "fil": { "key": "Kainan", "value": "Restawran at Bar", "detail": "Almusal 6:00–10:00 AM\nHapunan 6:00–10:00 PM" },
+        "zh": { "key": "餐饮", "value": "餐厅与酒吧", "detail": "早餐 6:00–10:00\n晚餐 18:00–22:00" },
+        "ja": { "key": "お食事", "value": "レストラン＆バー", "detail": "朝食 6:00–10:00\n夕食 18:00–22:00" },
+        "ko": { "key": "식사", "value": "레스토랑 & 바", "detail": "조식 6:00–10:00\n석식 18:00–22:00" },
+        "hi": { "key": "भोजन", "value": "रेस्टोरेंट और बार", "detail": "नाश्ता 6:00–10:00 AM\nरात का खाना 6:00–10:00 PM" },
+        "es": { "key": "Restaurante", "value": "Restaurante y bar", "detail": "Desayuno 6:00–10:00\nCena 18:00–22:00" },
+        "fr": { "key": "Restauration", "value": "Restaurant et bar", "detail": "Petit-déjeuner 6h–10h\nDîner 18h–22h" },
+        "de": { "key": "Essen", "value": "Restaurant & Bar", "detail": "Frühstück 6:00–10:00\nAbendessen 18:00–22:00" },
+        "ru": { "key": "Питание", "value": "Ресторан и бар", "detail": "Завтрак 6:00–10:00\nУжин 18:00–22:00" }
+      }
+    },
+    {
+      "key": "Wi-Fi",
+      "value": "CrownRegency-Guest",
+      "detail": "Password: CRGuest2026",
+      "translations": {
+        "fil": { "detail": "Password: CRGuest2026" },
+        "zh": { "key": "无线网络", "detail": "密码：CRGuest2026" },
+        "ja": { "detail": "パスワード：CRGuest2026" },
+        "ko": { "key": "와이파이", "detail": "비밀번호: CRGuest2026" },
+        "hi": { "key": "वाई-फ़ाई", "detail": "पासवर्ड: CRGuest2026" },
+        "es": { "detail": "Contraseña: CRGuest2026" },
+        "fr": { "detail": "Mot de passe : CRGuest2026" },
+        "de": { "key": "WLAN", "detail": "Passwort: CRGuest2026" },
+        "ru": { "detail": "Пароль: CRGuest2026" }
+      }
+    },
+    {
+      "key": "Check-out",
+      "value": "12:00 noon",
+      "detail": "Late check-out? Dial 0",
+      "translations": {
+        "fil": { "value": "12:00 ng tanghali", "detail": "Late check-out? I-dial ang 0" },
+        "zh": { "key": "退房", "value": "中午 12:00", "detail": "需要延迟退房？请拨 0" },
+        "ja": { "key": "チェックアウト", "value": "正午 12:00", "detail": "レイトチェックアウトは 0 番へ" },
+        "ko": { "key": "체크아웃", "value": "정오 12:00", "detail": "레이트 체크아웃은 0번" },
+        "hi": { "key": "चेक-आउट", "value": "दोपहर 12:00", "detail": "देर से चेक-आउट? 0 डायल करें" },
+        "es": { "key": "Salida", "value": "12:00 del mediodía", "detail": "¿Salida tardía? Marque 0" },
+        "fr": { "key": "Départ", "value": "12h00 (midi)", "detail": "Départ tardif ? Composez le 0" },
+        "de": { "key": "Check-out", "value": "12:00 Uhr mittags", "detail": "Später Check-out? Wählen Sie 0" },
+        "ru": { "key": "Выезд", "value": "12:00", "detail": "Поздний выезд? Наберите 0" }
+      }
+    },
+    {
+      "key": "Amenities",
+      "value": "Pool & Fitness",
+      "detail": "Open 6:00 AM – 10:00 PM",
+      "translations": {
+        "fil": { "key": "Mga pasilidad", "value": "Pool at Fitness", "detail": "Bukas 6:00 AM – 10:00 PM" },
+        "zh": { "key": "设施", "value": "泳池与健身房", "detail": "开放时间 6:00–22:00" },
+        "ja": { "key": "施設", "value": "プール＆フィットネス", "detail": "営業時間 6:00–22:00" },
+        "ko": { "key": "편의시설", "value": "수영장 & 피트니스", "detail": "운영 시간 6:00–22:00" },
+        "hi": { "key": "सुविधाएँ", "value": "पूल और फ़िटनेस", "detail": "खुला 6:00 AM – 10:00 PM" },
+        "es": { "key": "Servicios", "value": "Piscina y gimnasio", "detail": "Abierto de 6:00 a 22:00" },
+        "fr": { "key": "Équipements", "value": "Piscine et fitness", "detail": "Ouvert de 6h à 22h" },
+        "de": { "key": "Ausstattung", "value": "Pool & Fitness", "detail": "Geöffnet 6:00–22:00" },
+        "ru": { "key": "Удобства", "value": "Бассейн и фитнес", "detail": "Открыто 6:00–22:00" }
+      }
+    },
+    {
+      "key": "Room service",
+      "value": "Dial 3",
+      "detail": "Available 24 hours",
+      "translations": {
+        "fil": { "value": "I-dial ang 3", "detail": "Bukas 24 oras" },
+        "zh": { "key": "客房送餐", "value": "拨 3", "detail": "24 小时服务" },
+        "ja": { "key": "ルームサービス", "value": "3 番", "detail": "24時間対応" },
+        "ko": { "key": "룸서비스", "value": "3번", "detail": "24시간 이용 가능" },
+        "hi": { "key": "रूम सर्विस", "value": "3 डायल करें", "detail": "24 घंटे उपलब्ध" },
+        "es": { "key": "Servicio a la habitación", "value": "Marque 3", "detail": "Disponible 24 horas" },
+        "fr": { "key": "Service en chambre", "value": "Composez le 3", "detail": "Disponible 24h/24" },
+        "de": { "key": "Zimmerservice", "value": "Wählen Sie 3", "detail": "Rund um die Uhr" },
+        "ru": { "key": "Обслуживание номеров", "value": "Наберите 3", "detail": "Круглосуточно" }
+      }
+    },
+    {
+      "key": "Front desk",
+      "value": "Dial 0",
+      "detail": "Concierge, taxis, tours",
+      "translations": {
+        "fil": { "value": "I-dial ang 0", "detail": "Concierge, taxi, tour" },
+        "zh": { "key": "前台", "value": "拨 0", "detail": "礼宾、出租车、旅游" },
+        "ja": { "key": "フロント", "value": "0 番", "detail": "コンシェルジュ・タクシー・ツアー" },
+        "ko": { "key": "프런트 데스크", "value": "0번", "detail": "컨시어지, 택시, 투어" },
+        "hi": { "key": "फ्रंट डेस्क", "value": "0 डायल करें", "detail": "कंसीयर्ज, टैक्सी, टूर" },
+        "es": { "key": "Recepción", "value": "Marque 0", "detail": "Conserjería, taxis, excursiones" },
+        "fr": { "key": "Réception", "value": "Composez le 0", "detail": "Conciergerie, taxis, excursions" },
+        "de": { "key": "Rezeption", "value": "Wählen Sie 0", "detail": "Concierge, Taxis, Ausflüge" },
+        "ru": { "key": "Ресепшен", "value": "Наберите 0", "detail": "Консьерж, такси, экскурсии" }
+      }
+    }
   ]
 }

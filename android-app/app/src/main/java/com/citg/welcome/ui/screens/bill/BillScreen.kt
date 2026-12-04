@@ -196,7 +196,7 @@ private fun LineItems(folio: Folio, state: LazyListState, modifier: Modifier) {
 
         // Guest name and "updated" time only. Stay dates are deliberately absent.
         Text(
-            text = listOf(folio.guestName, folio.updatedLabel)
+            text = listOf(folio.guestName, billUpdated(folio))
                 .filter { it.isNotBlank() }
                 .joinToString(" · "),
             style = CitgType.BillMeta,
@@ -229,14 +229,14 @@ private fun LineItems(folio: Folio, state: LazyListState, modifier: Modifier) {
 @Composable
 private fun FolioRow(line: FolioItem) {
     val tint = if (line.isPayment) CitgColors.Payment else CitgColors.Text
-    val description = listOf(line.description, line.category).filter { it.isNotBlank() }.joinToString(" · ")
+    val description = billDescription(line)
 
     Column {
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(text = line.date, style = CitgType.TableCell, color = tint, modifier = Modifier.width(DateColumn))
+            Text(text = billDate(line.date), style = CitgType.TableCell, color = tint, modifier = Modifier.width(DateColumn))
             Text(
                 text = description,
                 style = CitgType.TableCell,

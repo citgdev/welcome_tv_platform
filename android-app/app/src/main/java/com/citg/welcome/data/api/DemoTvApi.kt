@@ -15,6 +15,9 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Response
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * The server, faked inside the app, for the demo build only (`-Pdemo=true`).
@@ -52,7 +55,12 @@ class DemoTvApi(private val context: Context) : TvApi {
 
     override suspend fun folio(body: FolioRequest): Response<Folio> =
         if (body.pin == DEMO_PIN) {
-            Response.success(json.decodeFromString<Folio>(read("folio.json")))
+            // Stamped "now", so the demo bill reads "Updated just now".
+            Response.success(
+                json.decodeFromString<Folio>(read("folio.json")).copy(
+                    updatedAt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US).format(Date()),
+                )
+            )
         } else {
             Response.error(401, "".toResponseBody())
         }

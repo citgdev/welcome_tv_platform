@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Welcome / Vacant -->
+    <!-- The guest's or hotel's name goes between prefix and suffix. -->
+    <string name="greeting_morning">"おはようございます"</string>
+    <string name="greeting_afternoon">"こんにちは"</string>
+    <string name="greeting_evening">"こんばんは"</string>
+    <string name="welcome_guest_prefix">""</string>
+    <string name="welcome_guest_suffix">" 様、ようこそ"</string>
+    <string name="welcome_hotel_prefix">""</string>
+    <string name="welcome_hotel_suffix">" へようこそ"</string>
+    <string name="welcome_message">"ご宿泊いただき、誠にありがとうございます。"</string>
+    <string name="vacant_message">"どうぞおくつろぎください。まず言語をお選びください。"</string>
+
+    <!-- Buttons -->
+    <string name="btn_bill">"ご請求明細"</string>
+    <string name="btn_bill_sub">"ご利用額と残高"</string>
+    <string name="btn_youtube_sub">"動画を見る"</string>
+    <string name="btn_netflix_sub">"ログインして視聴"</string>
+    <string name="btn_info">"ホテル案内"</string>
+    <string name="btn_info_sub">"お食事・施設"</string>
+    <string name="btn_language">"言語"</string>
+    <string name="btn_back">"戻る"</string>
+
+    <!-- PIN -->
+    <!-- Text between *stars* is highlighted in soft red. -->
+    <string name="pin_title">"ご請求明細を表示"</string>
+    <string name="pin_body">"プライバシー保護のため、カードキーケースに\n記載の4桁のPINを入力してください。"</string>
+    <string name="pin_hint">"*数字キー*または下の*キーパッド*で入力  ·  *BACK*でキャンセル"</string>
+    <string name="pin_wrong">"PINが一致しません。もう一度お試しください。"</string>
+    <string name="pin_locked">"フロントまでお問い合わせください。"</string>
+
+    <!-- Bill -->
+    <string name="bill_title">"ご請求明細"</string>
+    <string name="bill_date">"日付"</string>
+    <string name="bill_description">"内容"</string>
+    <string name="bill_amount">"金額"</string>
+    <string name="bill_charges">"ご利用額"</string>
+    <string name="bill_payments">"お支払い済み"</string>
+    <string name="bill_balance">"お支払い残高"</string>
+    <string name="bill_settle">"チェックアウト時にフロントでお支払いください"</string>
+    <string name="bill_scroll">"▲ ▼ でスクロール"</string>
+    <string name="bill_idle">"操作がないと*3分*で閉じます"</string>
+    <string name="bill_updated_now">"たった今更新"</string>
+    <string name="bill_updated_minutes">"%1$d分前に更新"</string>
+    <string name="bill_updated_at">"%1$s に更新"</string>
+    <string name="bill_cat_room">"宿泊"</string>
+    <string name="bill_cat_restaurant">"レストラン"</string>
+    <string name="bill_cat_bar">"バー"</string>
+    <string name="bill_cat_minibar">"ミニバー"</string>
+    <string name="bill_cat_laundry">"ランドリー"</string>
+    <string name="bill_cat_spa">"スパ"</string>
+    <string name="bill_cat_services">"サービス"</string>
+    <string name="bill_cat_tax">"税金"</string>
+    <string name="bill_cat_payment">"お支払い"</string>
+    <string name="bill_cat_other">"その他"</string>
+
+    <!-- Hotel info -->
+    <string name="info_title">"ホテル案内"</string>
+    <string name="info_subtitle">"ご滞在に必要な情報"</string>
+
+    <!-- Language -->
+    <string name="language_title">"言語を選択"</string>
+
+    <!-- Status -->
+    <string name="connecting">"接続中…"</string>
+</resources>

@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.citg.welcome.data.DeviceStore
 import com.citg.welcome.data.model.Folio
+import com.citg.welcome.data.model.TvState
 import com.citg.welcome.data.repo.FolioResult
 import com.citg.welcome.data.repo.RoomUi
 import com.citg.welcome.data.repo.TvRepository
@@ -38,18 +39,26 @@ class TvViewModel(
 
     // The app always opens on the home screen (Welcome or Vacant). There is no
     // setup screen: the box registers itself in the background (TvRepository).
-    private val _ui = MutableStateFlow(UiState(languageCode = deviceStore.languageCode))
+    private val _ui = MutableStateFlow(UiState(languageCode = AppLanguages.find(deviceStore.languageCode).code))
     val ui: StateFlow<UiState> = _ui.asStateFlow()
 
     /** Counts down 3 minutes of no key presses on the PIN and Bill screens. */
     private var idleJob: Job? = null
 
     init {
-        // A guest who checks out while the bill is open must not keep seeing it.
         viewModelScope.launch {
+            var wasOccupied = repository.room.value.state.isOccupied
             repository.room.collect { room ->
+                // A guest who checks out while the bill is open must not keep seeing it.
                 val onGuestScreen = _ui.value.screen == Screen.Pin || _ui.value.screen == Screen.Bill
                 if (onGuestScreen && !room.state.isOccupied) goHome()
+
+                // The next guest starts in English, not in the last guest's
+                // language. Only a real check-out counts: a server that has
+                // gone quiet also shows Vacant, but the guest is still there.
+                val checkedOut = wasOccupied && room.state.state == TvState.VACANT && room.state != TvState.Unknown
+                if (checkedOut) selectLanguage(AppLanguages.DEFAULT)
+                wasOccupied = room.state.isOccupied
             }
         }
     }
@@ -115,16 +124,12 @@ class TvViewModel(
 
     // --- language ---------------------------------------------------------
 
+    /** Switches the app's text at once and remembers it across restarts. */
     fun selectLanguage(code: String) {
-        deviceStore.languageCode = code
-        _ui.update { it.copy(languageCode = code) }
+        val language = AppLanguages.find(code).code
+        deviceStore.languageCode = language
+        _ui.update { it.copy(languageCode = language) }
     }
-
-    fun languageLabel(): String =
-        room.value.content.languages
-            .firstOrNull { it.code == _ui.value.languageCode }
-            ?.label
-            ?: "English"
 
     // --- idle timeout -----------------------------------------------------
 

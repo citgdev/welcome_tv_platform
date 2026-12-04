@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Welcome / Vacant -->
+    <!-- The guest's or hotel's name goes between prefix and suffix. -->
+    <string name="greeting_morning">"Magandang umaga"</string>
+    <string name="greeting_afternoon">"Magandang hapon"</string>
+    <string name="greeting_evening">"Magandang gabi"</string>
+    <string name="welcome_guest_prefix">"Maligayang pagdating, "</string>
+    <string name="welcome_guest_suffix">""</string>
+    <string name="welcome_hotel_prefix">"Maligayang pagdating sa "</string>
+    <string name="welcome_hotel_suffix">""</string>
+    <string name="welcome_message">"Ikinagagalak naming makasama kayo."</string>
+    <string name="vacant_message">"Maging komportable kayo. Piliin ang inyong wika upang magsimula."</string>
+
+    <!-- Buttons -->
+    <string name="btn_bill">"Aking Bill"</string>
+    <string name="btn_bill_sub">"Singil at balanse"</string>
+    <string name="btn_youtube_sub">"Manood ng video"</string>
+    <string name="btn_netflix_sub">"Mag-sign in para manood"</string>
+    <string name="btn_info">"Impormasyon"</string>
+    <string name="btn_info_sub">"Kainan at pasilidad"</string>
+    <string name="btn_language">"Wika"</string>
+    <string name="btn_back">"Bumalik"</string>
+
+    <!-- PIN -->
+    <!-- Text between *stars* is highlighted in soft red. -->
+    <string name="pin_title">"Tingnan ang inyong bill"</string>
+    <string name="pin_body">"Para sa inyong privacy, ilagay ang 4-digit na PIN\nna nakasulat sa lalagyan ng inyong key card."</string>
+    <string name="pin_hint">"Gamitin ang *number keys* o ang *keypad* sa ibaba  ·  *BACK* para kanselahin"</string>
+    <string name="pin_wrong">"Hindi tugma ang PIN. Pakisubukang muli."</string>
+    <string name="pin_locked">"Mangyaring makipag-ugnayan sa front desk."</string>
+
+    <!-- Bill -->
+    <string name="bill_title">"Ang inyong bill"</string>
+    <string name="bill_date">"PETSA"</string>
+    <string name="bill_description">"PAGLALARAWAN"</string>
+    <string name="bill_amount">"HALAGA"</string>
+    <string name="bill_charges">"Mga singil"</string>
+    <string name="bill_payments">"Mga bayad"</string>
+    <string name="bill_balance">"BALANSENG BABAYARAN"</string>
+    <string name="bill_settle">"Bayaran sa front desk sa pag-check-out"</string>
+    <string name="bill_scroll">"▲ ▼ para mag-scroll"</string>
+    <string name="bill_idle">"Magsasara pagkatapos ng *3 minutong* walang galaw"</string>
+    <string name="bill_updated_now">"Na-update ngayon lang"</string>
+    <string name="bill_updated_minutes">"Na-update %1$d min ang nakalipas"</string>
+    <string name="bill_updated_at">"Na-update nang %1$s"</string>
+    <string name="bill_cat_room">"Kuwarto"</string>
+    <string name="bill_cat_restaurant">"Restawran"</string>
+    <string name="bill_cat_bar">"Bar"</string>
+    <string name="bill_cat_minibar">"Minibar"</string>
+    <string name="bill_cat_laundry">"Labada"</string>
+    <string name="bill_cat_spa">"Spa"</string>
+    <string name="bill_cat_services">"Serbisyo"</string>
+    <string name="bill_cat_tax">"Buwis"</string>
+    <string name="bill_cat_payment">"Bayad"</string>
+    <string name="bill_cat_other">"Iba pa"</string>
+
+    <!-- Hotel info -->
+    <string name="info_title">"Impormasyon ng hotel"</string>
+    <string name="info_subtitle">"Lahat ng kailangan ninyo sa inyong pananatili"</string>
+
+    <!-- Language -->
+    <string name="language_title">"Piliin ang inyong wika"</string>
+
+    <!-- Status -->
+    <string name="connecting">"Kumokonekta…"</string>
+</resources>

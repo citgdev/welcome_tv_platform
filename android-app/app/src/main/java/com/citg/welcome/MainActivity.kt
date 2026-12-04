@@ -4,10 +4,12 @@ import android.app.ActivityManager
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
+import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.lifecycle.ViewModelProvider
+import com.citg.welcome.device.BootLaunch
 import com.citg.welcome.service.StatePollingService
 import com.citg.welcome.ui.TvViewModel
 import com.citg.welcome.ui.WelcomeApp
@@ -61,6 +63,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        BootLaunch.inFront = true
         startLockTaskIfOwner()
     }
 
@@ -78,6 +81,21 @@ class MainActivity : ComponentActivity() {
         } catch (e: Exception) {
             Log.w(TAG, "could not enter lock task mode", e)
         }
+    }
+
+    override fun onPause() {
+        BootLaunch.inFront = false
+        super.onPause()
+    }
+
+    /**
+     * A guest is using the remote here: the app stops bringing itself forward
+     * after boot. Not onUserInteraction, which Android also calls when another
+     * app opens over this one, as a box's own launcher does at boot.
+     */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        BootLaunch.guestActive = true
+        return super.dispatchKeyEvent(event)
     }
 
     private fun isInLockTaskMode(): Boolean {

@@ -11,6 +11,7 @@ import android.os.IBinder
 import android.util.Log
 import com.citg.welcome.R
 import com.citg.welcome.WelcomeApplication
+import com.citg.welcome.device.BootLaunch
 import com.citg.welcome.data.repo.TvRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +35,8 @@ class StatePollingService : Service() {
 
     private val job: Job = SupervisorJob()
     private val scope = CoroutineScope(Dispatchers.IO + job)
+
+    private var bootRetries: Job? = null
 
     private val repository: TvRepository
         get() = (application as WelcomeApplication).repository
@@ -86,9 +89,29 @@ class StatePollingService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.getBooleanExtra(EXTRA_AFTER_BOOT, false) == true) bringForwardAfterBoot()
         // Restart if Android kills us: a room with a dead poller shows a stale
         // screen, which is the one thing this app must never do.
         return START_STICKY
+    }
+
+    /** See [BootLaunch]: keeps the welcome screen in front during the first minute after boot. */
+    private fun bringForwardAfterBoot() {
+        // Both boot broadcasts start the service: one round of retries is enough.
+        if (bootRetries?.isActive == true) return
+        bootRetries = scope.launch { retryAfterBoot() }
+    }
+
+    private suspend fun retryAfterBoot() {
+        var waited = 0L
+        for (at in BootLaunch.RETRY_DELAYS_MS) {
+            delay(at - waited)
+            waited = at
+            if (!BootLaunch.needed) return
+            if (BootLaunch.inFront) continue
+            Log.i(TAG, "welcome screen not in front ${at / 1000} s after boot: bringing it forward")
+            BootLaunch.bringToFront(this@StatePollingService)
+        }
     }
 
     override fun onDestroy() {
@@ -131,8 +154,11 @@ class StatePollingService : Service() {
         private const val NOTIFICATION_ID = 1001
         private const val POLL_JITTER_MS = 2_000L
 
-        fun start(context: Context) {
+        private const val EXTRA_AFTER_BOOT = "after_boot"
+
+        fun start(context: Context, afterBoot: Boolean = false) {
             val intent = Intent(context, StatePollingService::class.java)
+                .putExtra(EXTRA_AFTER_BOOT, afterBoot)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(intent)
             } else {

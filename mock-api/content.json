@@ -28,8 +28,10 @@
     { "code": "ru", "label": "Русский" }
   ],
   "wifi": { "ssid": "CrownRegency-Guest", "password": "CRGuest2026", "security": "WPA", "hidden": false },
+  "dining_url": "https://dining.crownregency.online/?hotel=85",
   "info_tiles": [
     {
+      "role": "dining",
       "key": "Dining",
       "value": "Restaurant & Bar",
       "detail": "Breakfast 6:00–10:00 AM\nDinner 6:00–10:00 PM",

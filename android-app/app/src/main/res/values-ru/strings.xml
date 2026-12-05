@@ -15,7 +15,8 @@
 
     <!-- Buttons -->
     <string name="btn_youtube_sub">"Смотреть видео"</string>
-    <string name="btn_netflix_sub">"Войдите, чтобы смотреть"</string>
+    <string name="btn_netflix_sub">"Вход и просмотр"</string>
+    <string name="btn_dining">"Ресторан"</string>
     <string name="btn_info">"Об отеле"</string>
     <string name="btn_info_sub">"Ресторан и услуги"</string>
     <string name="btn_language">"Язык"</string>
@@ -32,7 +33,8 @@
     <string name="wifi_network">"Сеть"</string>
     <string name="wifi_password">"Пароль"</string>
     <string name="wifi_pass_short">"Пароль"</string>
-    <string name="wifi_scan">"Отсканируйте камерой телефона для подключения"</string>
+    <string name="wifi_scan">"Сканируйте для подключения"</string>
+    <string name="dining_scan">"Сканируйте для заказа"</string>
 
     <!-- Language -->
     <string name="language_title">"Выберите язык"</string>

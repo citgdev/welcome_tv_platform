@@ -52,7 +52,22 @@ data class Content(
     @SerialName("info_tiles") val infoTiles: List<InfoTile> = emptyList(),
     /** The guest Wi-Fi, shown with a QR code on Welcome. Null or a blank name hides it. */
     val wifi: Wifi? = null,
+    /**
+     * The branch's online ordering site (e.g. https://dining.crownregency.online/?hotel=85 for CRHT),
+     * shown as a QR code in the Dining pop-up. One per branch, set in the dashboard.
+     */
+    @SerialName("dining_url") val diningUrl: String? = null,
 )
+
+/** The tile behind Welcome's Dining button, or null when the hotel has marked none. */
+val Content.diningTile: InfoTile?
+    get() = infoTiles.firstOrNull { it.role == InfoTile.ROLE_DINING }
+
+/** [Content.diningUrl] when it is a web address a phone can open, else null. */
+val Content.diningOrderUrl: String?
+    get() = diningUrl?.trim()?.takeIf {
+        it.startsWith("https://", ignoreCase = true) || it.startsWith("http://", ignoreCase = true)
+    }
 
 /** The hotel's guest Wi-Fi, set per hotel in the dashboard. */
 @Serializable
@@ -75,14 +90,22 @@ data class Language(
  * One Hotel Info tile. Content is per hotel, set in the dashboard.
  * [translations] holds the tile in other languages, by language code; a field
  * left out there falls back to the one above it.
+ *
+ * [role] marks a tile the app also uses elsewhere: "dining" is the Dining
+ * button on Welcome and its pop-up. Null for an ordinary tile.
  */
 @Serializable
 data class InfoTile(
+    val role: String? = null,
     val key: String = "",
     val value: String = "",
     val detail: String? = null,
     val translations: Map<String, InfoTileText> = emptyMap(),
-)
+) {
+    companion object {
+        const val ROLE_DINING = "dining"
+    }
+}
 
 @Serializable
 data class InfoTileText(

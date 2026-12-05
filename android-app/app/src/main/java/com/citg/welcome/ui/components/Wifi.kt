@@ -4,12 +4,10 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -28,17 +26,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
@@ -48,20 +41,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
 import com.citg.welcome.R
 import com.citg.welcome.data.model.Wifi
 import com.citg.welcome.ui.theme.CitgColors
 import com.citg.welcome.ui.theme.CitgFonts
-import com.citg.welcome.ui.theme.CitgShapes
 import com.citg.welcome.ui.theme.CitgType
-import com.google.zxing.BarcodeFormat
-import com.google.zxing.EncodeHintType
 import com.google.zxing.common.BitMatrix
-import com.google.zxing.qrcode.QRCodeWriter
-import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 
 /*
  * Guest Wi-Fi on Welcome, in two parts:
@@ -69,7 +56,7 @@ import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
  *    readable at a glance without covering the hotel photo;
  *  - WifiQrDialog: what OK on the chip opens, a large QR code a phone camera
  *    turns into "Join network" (iPhone and Android both read the standard
- *    WIFI: format). Back or its Back button closes it.
+ *    WIFI: format). The remote's Back key closes it.
  */
 
 /** True when the hotel has set a guest Wi-Fi to show. */
@@ -152,31 +139,22 @@ private val LinePadding = 12.dp
 private val LineShape = RoundedCornerShape(12.dp)
 
 /**
- * The QR code, large, over a dimmed Welcome. Focus starts on its Back button;
- * the caller also closes it on the remote's Back.
+ * The QR code, large, in a pop-up over the screen ([ModalPopup]). Like the
+ * Dining pop-up it has no Back button: the remote's Back key closes it (the
+ * caller's BackHandler). The card holds focus while it is open, without
+ * showing it, so the remote always has somewhere to be.
  */
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun WifiQrDialog(wifi: Wifi, onClose: () -> Unit, modifier: Modifier = Modifier) {
-    val qr = remember(wifi) { runCatching { wifiQr(wifi) }.getOrNull() }
-    val close = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { close.requestFocus() } }
+fun WifiQrDialog(visible: Boolean, wifi: Wifi, modifier: Modifier = Modifier) {
+    ModalPopup(visible = visible, modifier = modifier) {
+        val qr = remember(wifi) { runCatching { wifiQr(wifi) }.getOrNull() }
+        val holder = remember { FocusRequester() }
+        LaunchedEffect(Unit) { runCatching { holder.requestFocus() } }
 
-    Box(
-        modifier = modifier
-            .background(Color.Black.copy(alpha = 0.6f))
-            // The remote stays inside the pop-up: arrows never reach the
-            // screen behind it.
-            .focusProperties { exit = { FocusRequester.Cancel } }
-            .focusGroup(),
-        contentAlignment = Alignment.Center,
-    ) {
         Row(
             modifier = Modifier
-                .clip(CitgShapes.Card)
-                .background(CitgColors.Charcoal.copy(alpha = 0.97f))
-                .border(1.dp, CitgColors.Border, CitgShapes.Card)
-                .padding(28.dp),
+                .focusRequester(holder)
+                .focusable(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(32.dp),
         ) {
@@ -185,22 +163,20 @@ fun WifiQrDialog(wifi: Wifi, onClose: () -> Unit, modifier: Modifier = Modifier)
             Column(modifier = Modifier.widthIn(min = 240.dp, max = 380.dp)) {
                 Text(
                     text = stringResource(R.string.wifi_title).uppercase(),
-                    style = Eyebrow,
+                    style = CitgType.PanelEyebrow,
                     color = CitgColors.SoftRed,
                 )
                 Text(
                     text = stringResource(R.string.wifi_scan),
-                    style = DialogTitle,
+                    style = Header,
                     color = CitgColors.Text,
-                    modifier = Modifier.padding(top = 8.dp, bottom = 20.dp),
+                    modifier = Modifier.padding(top = 8.dp, bottom = 32.dp),
                 )
                 Field(label = stringResource(R.string.wifi_network), value = wifi.ssid)
                 if (!wifi.isOpen()) {
                     Spacer(modifier = Modifier.height(12.dp))
                     Field(label = stringResource(R.string.wifi_password), value = wifi.password)
                 }
-                Spacer(modifier = Modifier.height(24.dp))
-                BackButton(onClick = onClose, focusRequester = close)
             }
         }
     }
@@ -235,31 +211,6 @@ private fun WifiIcon(color: Color, iconSize: Dp = 20.dp) {
     }
 }
 
-/** Black modules on white with a quiet zone, which phone cameras need. */
-@Composable
-private fun QrCode(matrix: BitMatrix, size: Dp) {
-    Box(
-        modifier = Modifier
-            .size(size)
-            .clip(RoundedCornerShape(14.dp))
-            .background(Color.White)
-            .padding(size / 16)
-            .drawWithCache {
-                val cell = this.size.width / matrix.width
-                val path = Path()
-                for (y in 0 until matrix.height) {
-                    for (x in 0 until matrix.width) {
-                        if (matrix[x, y]) {
-                            // A hair wider than a cell, so no seams show between modules.
-                            path.addRect(Rect(x * cell, y * cell, (x + 1) * cell + 0.5f, (y + 1) * cell + 0.5f))
-                        }
-                    }
-                }
-                onDrawBehind { drawPath(path, Color.Black) }
-            }
-    )
-}
-
 private fun Wifi.isOpen(): Boolean = security.equals("nopass", ignoreCase = true) || password.isEmpty()
 
 /** The standard Wi-Fi QR text: WIFI:T:WPA;S:name;P:password;; */
@@ -276,12 +227,7 @@ private fun wifiQr(wifi: Wifi): BitMatrix {
         if (wifi.hidden) append(";H:true")
         append(";;")
     }
-    val hints = mapOf(
-        EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M,
-        EncodeHintType.CHARACTER_SET to "UTF-8",
-        EncodeHintType.MARGIN to 0,
-    )
-    return QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 0, 0, hints)
+    return qrMatrix(text)
 }
 
 /** \ ; , : and " are escaped with a backslash in the WIFI: format. */
@@ -292,22 +238,11 @@ private fun escape(value: String): String = buildString {
     }
 }
 
-private val Eyebrow = TextStyle(
-    fontFamily = CitgFonts.Inter,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 12.sp,
-    letterSpacing = 0.18.em,
-)
-
 /** The date's style (size, shadow), a little bolder. */
 private val LineValue = CitgType.ClockDate.copy(fontWeight = FontWeight.SemiBold)
 
-private val DialogTitle = TextStyle(
-    fontFamily = CitgFonts.Playfair,
-    fontWeight = FontWeight.Medium,
-    fontSize = 26.sp,
-    lineHeight = 34.sp,
-)
+/** "Scan to connect": the pop-up's heading, clearly larger than the network and password under it. */
+private val Header = CitgType.PanelTitle.copy(fontSize = 34.sp, lineHeight = 42.sp)
 
 private val FieldLabel = TextStyle(
     fontFamily = CitgFonts.Inter,
@@ -318,6 +253,6 @@ private val FieldLabel = TextStyle(
 private val FieldValue = TextStyle(
     fontFamily = CitgFonts.Inter,
     fontWeight = FontWeight.SemiBold,
-    fontSize = 24.sp,
-    lineHeight = 30.sp,   // FitText scales the line height with the size, so it must be set
+    fontSize = 22.sp,
+    lineHeight = 28.sp,   // FitText scales the line height with the size, so it must be set
 )

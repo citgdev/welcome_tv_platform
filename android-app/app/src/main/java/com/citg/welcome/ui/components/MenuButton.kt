@@ -2,6 +2,7 @@ package com.citg.welcome.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,6 +26,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -41,8 +44,9 @@ import com.citg.welcome.ui.theme.CitgType
  * glow: a plain red fill reads clearly on every box. Unfocused buttons stay
  * quiet so the focused one reads from across the room.
  *
- * [glyph] is a text mark (₱, ▶, N, i, 文, ←) rather than an icon asset, as in
- * the approved screens.
+ * [glyph] is a text mark (▶, N, i, 文, ←), as in the approved screens. Dining
+ * has no text mark, so it passes an [icon] (a vector drawable) instead, tinted
+ * the same way.
  */
 @Composable
 fun MenuButton(
@@ -51,6 +55,7 @@ fun MenuButton(
     modifier: Modifier = Modifier,
     sub: String? = null,
     glyph: String? = null,
+    icon: Painter? = null,
     glyphColor: Color = CitgColors.Text,
     height: Dp = 84.dp,
     focusRequester: FocusRequester? = null,
@@ -84,7 +89,7 @@ fun MenuButton(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        if (glyph != null) {
+        if (glyph != null || icon != null) {
             Box(
                 modifier = Modifier
                     .size(42.dp)
@@ -92,11 +97,21 @@ fun MenuButton(
                     .background(CitgColors.Text.copy(alpha = if (focused) 0.18f else 0.08f)),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    text = glyph,
-                    style = CitgType.ButtonGlyph,
-                    color = if (focused) CitgColors.Text else glyphColor,
-                )
+                val tint = if (focused) CitgColors.Text else glyphColor
+                if (icon != null) {
+                    Image(
+                        painter = icon,
+                        contentDescription = null,
+                        colorFilter = ColorFilter.tint(tint),
+                        modifier = Modifier.size(22.dp),
+                    )
+                } else if (glyph != null) {
+                    Text(
+                        text = glyph,
+                        style = CitgType.ButtonGlyph,
+                        color = tint,
+                    )
+                }
             }
         }
 

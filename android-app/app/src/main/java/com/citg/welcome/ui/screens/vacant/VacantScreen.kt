@@ -325,10 +325,10 @@ fun VacantScreen(
             },
         )
 
-        if (wifiQrOpen && wifi != null) {
+        if (wifi != null) {
             WifiQrDialog(
+                visible = wifiQrOpen,
                 wifi = wifi,
-                onClose = { closeWifiQr() },
                 modifier = Modifier.fillMaxSize(),
             )
         }

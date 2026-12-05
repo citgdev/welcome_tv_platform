@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -34,8 +35,10 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import com.citg.welcome.R
 import com.citg.welcome.data.model.Content
+import com.citg.welcome.data.model.InfoTile
 import com.citg.welcome.ui.AppLanguage
 import com.citg.welcome.ui.components.Clock
+import com.citg.welcome.ui.components.DiningDialog
 import com.citg.welcome.ui.components.FitText
 import com.citg.welcome.ui.components.HotelBackdropBand
 import com.citg.welcome.ui.components.LanguageMenuOverlay
@@ -63,6 +66,10 @@ fun WelcomeScreen(
     onYouTube: () -> Unit,
     onNetflix: () -> Unit,
     onInfo: () -> Unit,
+    /** The hotel's Dining tile (hours), or null. */
+    diningTile: InfoTile?,
+    /** The branch's ordering site, shown as a QR code, or null. */
+    diningUrl: String?,
     languages: List<AppLanguage>,
     currentLanguage: String,
     onSelectLanguage: (String) -> Unit,
@@ -109,12 +116,29 @@ fun WelcomeScreen(
         }
     }
 
-    val overlayOpen = languageMenuOpen || wifiQrOpen
+    // Dining opens a pop-up like the Wi-Fi one (DiningDialog); Back closes it
+    // and focus goes back to the Dining button, the first in the row.
+    val showDining = diningTile != null || diningUrl != null
+    var diningOpen by remember { mutableStateOf(false) }
+    var focusDiningButton by remember { mutableStateOf(false) }
+    fun closeDining() {
+        focusDiningButton = true
+        diningOpen = false
+    }
+    BackHandler(enabled = diningOpen) { closeDining() }
+    LaunchedEffect(diningOpen) {
+        if (!diningOpen && focusDiningButton) {
+            runCatching { firstButton.requestFocus() }
+            focusDiningButton = false
+        }
+    }
+
+    val overlayOpen = languageMenuOpen || wifiQrOpen || diningOpen
     val buttonFocus = Modifier.focusProperties { canFocus = !overlayOpen }
 
     // Focus must land somewhere the moment the screen appears (plan section 4):
     // the first button in the row, which is Language only when it's alone.
-    val languageFirst = !youTubeAvailable && !netflixAvailable && !infoAvailable
+    val languageFirst = !showDining && !youTubeAvailable && !netflixAvailable && !infoAvailable
     LaunchedEffect(Unit) {
         runCatching { (if (languageFirst) languageButton else firstButton).requestFocus() }
     }
@@ -205,6 +229,20 @@ fun WelcomeScreen(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 var first = true
+                if (showDining) {
+                    // First, where My Bill was: the hotel's own restaurant
+                    // before the streaming apps. Its line is the tile's value.
+                    MenuButton(
+                        label = stringResource(R.string.btn_dining),
+                        sub = diningTile?.value?.takeIf { it.isNotBlank() },
+                        icon = painterResource(R.drawable.ic_dining),
+                        glyphColor = CitgColors.SoftRed,
+                        onClick = { diningOpen = true },
+                        focusRequester = firstButton,
+                        modifier = Modifier.weight(1f).then(buttonFocus),
+                    )
+                    first = false
+                }
                 if (youTubeAvailable) {
                     MenuButton(
                         label = stringResource(R.string.btn_youtube),
@@ -212,7 +250,7 @@ fun WelcomeScreen(
                         glyph = "▶",
                         glyphColor = CitgColors.SoftRed,
                         onClick = onYouTube,
-                        focusRequester = firstButton,
+                        focusRequester = if (first) firstButton else null,
                         modifier = Modifier.weight(1f).then(buttonFocus),
                     )
                     first = false
@@ -250,10 +288,17 @@ fun WelcomeScreen(
             }
         }
 
-        if (wifiQrOpen && wifi != null) {
+        DiningDialog(
+            visible = diningOpen && showDining,
+            tile = diningTile,
+            orderUrl = diningUrl,
+            modifier = Modifier.fillMaxSize(),
+        )
+
+        if (wifi != null) {
             WifiQrDialog(
+                visible = wifiQrOpen,
                 wifi = wifi,
-                onClose = { closeWifiQr() },
                 modifier = Modifier.fillMaxSize(),
             )
         }

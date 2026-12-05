@@ -16,6 +16,7 @@
     <!-- Buttons -->
     <string name="btn_youtube_sub">"動画を見る"</string>
     <string name="btn_netflix_sub">"ログインして視聴"</string>
+    <string name="btn_dining">"お食事"</string>
     <string name="btn_info">"ホテル案内"</string>
     <string name="btn_info_sub">"お食事・施設"</string>
     <string name="btn_language">"言語"</string>
@@ -32,7 +33,8 @@
     <string name="wifi_network">"ネットワーク名"</string>
     <string name="wifi_password">"パスワード"</string>
     <string name="wifi_pass_short">"パスワード"</string>
-    <string name="wifi_scan">"スマートフォンのカメラで読み取って接続"</string>
+    <string name="wifi_scan">"読み取って接続"</string>
+    <string name="dining_scan">"読み取ってご注文"</string>
 
     <!-- Language -->
     <string name="language_title">"言語を選択"</string>

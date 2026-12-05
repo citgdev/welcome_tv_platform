@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS tv_property (
     logo_url        VARCHAR(512)    NULL,
     photo_url       VARCHAR(512)    NULL,
     welcome_message VARCHAR(512)    NOT NULL DEFAULT '',
+    dining_url      VARCHAR(512)    NULL COMMENT 'online ordering site, QR in the Dining pop-up',
     hotelogix_ref   VARCHAR(64)     NULL COMMENT 'property id on the Hotelogix side',
     created_at      TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
@@ -84,6 +85,7 @@ CREATE TABLE IF NOT EXISTS tv_info_tile (
     tile_key        VARCHAR(48)     NOT NULL COMMENT 'Dining, Wi-Fi, Check-out...',
     tile_value      VARCHAR(128)    NOT NULL,
     tile_detail     VARCHAR(255)    NULL,
+    tile_role       VARCHAR(16)     NULL COMMENT 'dining = also the Welcome Dining button; one per property',
     PRIMARY KEY (id),
     KEY ix_tv_info_property (property_id, sort_order),
     CONSTRAINT fk_tv_info_property FOREIGN KEY (property_id)

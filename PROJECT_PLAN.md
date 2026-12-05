@@ -13,6 +13,8 @@ A small Android box behind each room TV (plugged into HDMI) runs a native app th
 - shows a **personalised welcome** while the room is occupied,
 - opens the **YouTube** and **Netflix** apps already installed on the box,
 - shows **Hotel Info** (dining, pool & gym, spa, check-out, room service, front desk),
+- has a **Dining** button on Welcome: a pop-up with the restaurant hours and a QR code to order
+  from the branch's online ordering site on the guest's phone,
 - returns to a **standard Vacant screen** at checkout, clearing all guest data and streaming sign-ins.
 
 The hotel TVs are **non-smart**; they only display the box's HDMI picture.
@@ -70,13 +72,15 @@ Vacant ──guest checks in──► Welcome ──Hotel Info──► Hotel In
 Welcome ──YouTube / Netflix──► installed app ──Home──► Welcome
 ```
 The **server** decides Vacant vs Welcome. The remote only moves between Welcome, Hotel Info,
-Language, YouTube and Netflix.
+Language, YouTube and Netflix; Dining, Wi-Fi and Language open over Welcome without leaving it. Changing screen is a short fade (0.32 s, with a
+slight slide for Hotel Info); check-in, check-out and outages fade more slowly (0.6 s).
 
 ### Screens
 | Screen | When | Shows | Buttons |
 |---|---|---|---|
-| Welcome | Occupied | Logo corner, clock + date, "Good evening" (time-of-day), "Welcome, *[guest name]*", red accent line, "We're delighted to have you with us.", hotel photo, Wi-Fi under the date (network name and password; OK on it shows a QR code to join) | YouTube, Netflix, Hotel Info, Language |
+| Welcome | Occupied | Logo corner, clock + date, "Good evening" (time-of-day), "Welcome, *[guest name]*", red accent line, "We're delighted to have you with us.", hotel photo, Wi-Fi under the date (network name and password; OK on it shows a QR code to join) | Dining, YouTube, Netflix, Hotel Info, Language |
 | Vacant | Vacant or status unknown | Logo corner, clock + date, "Welcome to *Crown Regency*", language chips, hotel photo | YouTube, Netflix, Hotel Info |
+| Dining pop-up | Dining on Welcome | Opens over Welcome like the Wi-Fi pop-up (fades in; the remote's Back key closes it and focus returns to Dining — no on-screen Back button). Left: a QR code to the branch's online ordering site (`dining_url`, e.g. dining.crownregency.online/?hotel=85 for CRHT), "Scan to order" and the address under it; the guest orders and pays on their own phone. Right: the hotel's Dining tile (marked `"role": "dining"`) — its label, its value, each line of its details. Either side may be missing; the Dining button is hidden when both are | Remote's Back |
 | Hotel Info | From Welcome/Vacant | 6 tiles: Dining, Pool & Gym, Spa, Check-out, Room service, Front desk (content per hotel from dashboard). No Wi-Fi tile: Welcome already shows it, with its QR code | Back |
 | Language list | Guest presses Language on Welcome | Opens over Welcome (no new screen), above the Language button: "Choose your language" (shown in the language under focus), each language by its own name plus its name in the current language, the one in use ticked. OK switches the whole app at once and closes the list; Back closes it unchanged. Goes back to English at check-out | — |
 
@@ -113,7 +117,7 @@ only.
 | Corners | Buttons 16 px, cards 18–24 px |
 | Focused button | Red fill, white text, raised 6 px, red glow |
 | Welcome text block | Sits low, just above the button row |
-| Wi-Fi | Two short lines under the clock's date, right-aligned, in the date's size: white Wi-Fi icon + network name, then "Pass" + password (name and password semibold). No box. Up from the buttons focuses it (a red pill appears behind it); Down goes to Language; OK opens a pop-up over Welcome with a large QR code a phone camera reads to join, plus the network and password. Back closes it |
+| Wi-Fi | Two short lines under the clock's date, right-aligned, in the date's size: white Wi-Fi icon + network name, then "Pass" + password (name and password semibold). No box. Up from the buttons focuses it (a red pill appears behind it); Down goes to Language; OK opens a pop-up over Welcome with a large QR code a phone camera reads to join, plus "Scan to connect" and the network and password. The remote's Back key closes it (no on-screen Back button) |
 
 Layout rules:
 - Design at 1920×1080; it must also work at 1280×720.
@@ -147,7 +151,10 @@ room from the token; the app never sends a room number.
 - Languages in `/content`: `languages` lists the codes the guest can pick, in order (empty = all the
   app has). `welcome_messages` holds the welcome line per language code, and each Hotel Info tile can
   carry `translations: { "<code>": { key, value, detail } }`; anything missing falls back to the
-  English text. See `mock-api/content.json`.
+  English text. A tile with `"role": "dining"` is also Welcome's Dining button (label from the
+  app, the tile's value under it) and its pop-up. `dining_url` is the branch's online ordering site
+  (one per branch: CRHT Cebu and CRHT Makati each have their own; the dining system tells them apart with `?hotel=`, e.g. `https://dining.crownregency.online/?hotel=85` for CRHT), shown as a QR code on the
+  Dining pop-up; only `http(s)://` addresses are used. See `mock-api/content.json`.
 - Guest Wi-Fi in `/content`: `wifi: { ssid, password, security, hidden }`, set per hotel in the
   dashboard. `security` is `WPA` (WPA/WPA2/WPA3), `WEP` or `nopass`. The app builds the standard
   `WIFI:T:WPA;S:…;P:…;;` QR code from it; no `wifi` or a blank `ssid` hides the line.
@@ -339,6 +346,7 @@ Windows note: if PowerShell blocks `claude`/npm scripts, use `claude.cmd`, or ru
 - [ ] Check-in in Hotelogix shows Welcome with the right name within 60 s
 - [ ] Checkout returns to Vacant within 60 s and removes the name
 - [ ] YouTube and Netflix sign-ins cleared after checkout
+- [ ] Dining on Welcome opens the pop-up with the hours; its QR code, scanned with a phone, opens the branch's ordering site; a change in the dashboard shows on the TV
 - [ ] Room move: old room → Vacant, new room → Welcome
 - [ ] Server unplugged → standard screen within ~30 s, with the hotel photo, Hotel Info and Wi-Fi, no guest name
 - [ ] Server unplugged, then box restarted → standard screen with the saved photo and Hotel Info (not a bare screen)

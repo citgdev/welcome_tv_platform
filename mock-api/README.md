@@ -52,6 +52,8 @@ next 10-second poll. No restart needed.
 | Create an empty file `DOWN` in this folder (`New-Item DOWN`) | get 503 for every request, as if the CITG server were down: the standard screen within ~30 s, with the saved photo, Hotel Info and Wi-Fi |
 | Delete `DOWN` | return to Welcome on the next poll |
 | Restart the box while `DOWN` exists | open on the standard screen with the saved content, not a bare one |
+| Remove `"role": "dining"` from the first tile in `content.json` | hide the Dining button on Welcome on the next content refresh |
+| Remove `"dining_url"` from `content.json` | drop the QR code from the Dining pop-up |
 | Set `"clear_apps": true` | wipe streaming sign-ins, then POST `/cleared` (watch the log) |
 
 `POST /register` accepts any code and hands back a token, so the setup screen

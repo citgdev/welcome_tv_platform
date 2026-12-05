@@ -15,7 +15,8 @@
 
     <!-- Buttons -->
     <string name="btn_youtube_sub">"Videos ansehen"</string>
-    <string name="btn_netflix_sub">"Anmelden und streamen"</string>
+    <string name="btn_netflix_sub">"Anmelden &amp; sehen"</string>
+    <string name="btn_dining">"Restaurant"</string>
     <string name="btn_info">"Hotel-Infos"</string>
     <string name="btn_info_sub">"Essen &amp; Ausstattung"</string>
     <string name="btn_language">"Sprache"</string>
@@ -32,7 +33,8 @@
     <string name="wifi_network">"Netzwerk"</string>
     <string name="wifi_password">"Passwort"</string>
     <string name="wifi_pass_short">"Passwort"</string>
-    <string name="wifi_scan">"Mit der Handykamera scannen und verbinden"</string>
+    <string name="wifi_scan">"Scannen und verbinden"</string>
+    <string name="dining_scan">"Scannen und bestellen"</string>
 
     <!-- Language -->
     <string name="language_title">"Sprache wählen"</string>

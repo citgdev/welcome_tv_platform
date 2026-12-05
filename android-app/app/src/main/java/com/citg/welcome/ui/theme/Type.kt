@@ -162,6 +162,31 @@ object CitgType {
         fontSize = 22.sp,
     )
 
+    /** Small red label over a QR panel — "WI-FI", "ORDER". */
+    val PanelEyebrow = TextStyle(
+        fontFamily = CitgFonts.Inter,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 12.sp,
+        letterSpacing = 0.18.em,
+    )
+
+    /** The line next to a QR code — "Scan with your phone camera to connect". */
+    val PanelTitle = TextStyle(
+        fontFamily = CitgFonts.Playfair,
+        fontWeight = FontWeight.Medium,
+        fontSize = 26.sp,
+        lineHeight = 34.sp,
+    )
+
+    /** Dining pop-up — one line of the tile's details ("Breakfast 6:00–10:00 AM"). */
+    val DiningLine = TextStyle(
+        fontFamily = CitgFonts.Inter,
+        fontWeight = FontWeight.Normal,
+        fontSize = 18.sp,
+        lineHeight = 26.sp,
+        lineHeightStyle = CssLineHeight,
+    )
+
     /** .tile .d */
     val TileDetail = TextStyle(
         fontFamily = CitgFonts.Inter,

@@ -16,6 +16,7 @@
     <!-- Buttons -->
     <string name="btn_youtube_sub">"观看视频"</string>
     <string name="btn_netflix_sub">"登录后观看"</string>
+    <string name="btn_dining">"餐饮"</string>
     <string name="btn_info">"酒店信息"</string>
     <string name="btn_info_sub">"餐饮与设施"</string>
     <string name="btn_language">"语言"</string>
@@ -32,7 +33,8 @@
     <string name="wifi_network">"网络名称"</string>
     <string name="wifi_password">"密码"</string>
     <string name="wifi_pass_short">"密码"</string>
-    <string name="wifi_scan">"用手机相机扫码即可连接"</string>
+    <string name="wifi_scan">"扫码连接"</string>
+    <string name="dining_scan">"扫码点餐"</string>
 
     <!-- Language -->
     <string name="language_title">"选择语言"</string>

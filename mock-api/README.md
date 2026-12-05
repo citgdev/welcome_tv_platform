@@ -14,8 +14,7 @@ modules.
 
 > Don't use `npx serve -l 8080` (an earlier draft of the plan suggested it).
 > `serve` only answers GET, and it would not match the extension-less paths
-> (`/state`, `/folio`). `server.js` handles the POST endpoints and the status
-> codes the PIN screen depends on.
+> (`/state`). `server.js` handles the POST endpoints and the outage switch.
 
 ## Point the app at it
 
@@ -39,7 +38,6 @@ on private networks.
 | `state.json` | `GET /state` |
 | `content.json` | `GET /content` |
 | `guest.json` | `GET /guest` |
-| `folio.json` | `POST /folio` |
 
 They are re-read on every request, so edit one and the TV picks it up on the
 next 10-second poll. No restart needed.
@@ -54,11 +52,7 @@ next 10-second poll. No restart needed.
 | Create an empty file `DOWN` in this folder (`New-Item DOWN`) | get 503 for every request, as if the CITG server were down: the standard screen within ~30 s, with the saved photo, Hotel Info and Wi-Fi |
 | Delete `DOWN` | return to Welcome on the next poll |
 | Restart the box while `DOWN` exists | open on the standard screen with the saved content, not a bare one |
-| PIN `1234` | open the bill |
-| Any other PIN | say the PIN didn't match |
-| Five wrong PINs | show "Please contact the front desk" (429) |
 | Set `"clear_apps": true` | wipe streaming sign-ins, then POST `/cleared` (watch the log) |
-| Leave the bill open 3 minutes | return to Welcome by itself |
 
 `POST /register` accepts any code and hands back a token, so the setup screen
 can be exercised without the dashboard.

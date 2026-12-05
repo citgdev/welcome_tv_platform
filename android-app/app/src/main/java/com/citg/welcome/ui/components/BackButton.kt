@@ -31,7 +31,7 @@ import com.citg.welcome.ui.theme.CitgShapes
 import com.citg.welcome.ui.theme.CitgType
 
 /**
- * Back on the PIN, Bill and Hotel Info screens: the ← mark and the word "Back",
+ * Back on the Hotel Info screen: the ← mark and the word "Back",
  * with no box around them.
  *
  * Focus shows on the mark alone: it turns brand red and lifts a little, so a

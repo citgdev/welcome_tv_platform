@@ -2,8 +2,6 @@ package com.citg.welcome.data.api
 
 import com.citg.welcome.data.model.ClearedRequest
 import com.citg.welcome.data.model.Content
-import com.citg.welcome.data.model.Folio
-import com.citg.welcome.data.model.FolioRequest
 import com.citg.welcome.data.model.Guest
 import com.citg.welcome.data.model.Heartbeat
 import com.citg.welcome.data.model.RegisterRequest
@@ -37,13 +35,6 @@ interface TvApi {
     /** When the room is occupied and `version` changes. */
     @GET("guest")
     suspend fun guest(): Guest
-
-    /**
-     * Raw [Response] so the caller can tell a wrong PIN (401) from a lockout
-     * (429) without an exception.
-     */
-    @POST("folio")
-    suspend fun folio(@Body body: FolioRequest): Response<Folio>
 
     /** Every 60 s, for the dashboard's online/offline view. */
     @POST("heartbeat")

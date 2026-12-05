@@ -1,8 +1,7 @@
 # CITG Guest Welcome TV Platform
 
 A small Android box behind each Crown Regency room TV shows a personalised welcome while
-the room is occupied, the guest's bill behind a 4-digit PIN, and a standard hotel screen
-once they check out.
+the room is occupied, and a standard hotel screen once they check out.
 
 ```
 Hotelogix PMS API  ->  CITG server (dining server + DB, tv_ tables)
@@ -38,8 +37,8 @@ emulator. The debug build already points at `http://10.0.2.2:8080/`, which is th
 server as seen from the emulator. For a real box, put your laptop's LAN IP in
 `android-app/app/build.gradle.kts` and connect with `adb connect <box-ip>:5555`.
 
-The bill PIN in the mock data is **1234**. `mock-api/README.md` lists the things worth
-testing — check-out, the server going away, the 3-minute idle timeout.
+`mock-api/README.md` lists the things worth testing — check-out, the server going away,
+the outage switch.
 
 Once the SDK is installed the terminal build works too:
 

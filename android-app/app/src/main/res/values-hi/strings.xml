@@ -14,8 +14,6 @@
     <string name="vacant_message">"आराम से रहिए। शुरू करने के लिए अपनी भाषा चुनें।"</string>
 
     <!-- Buttons -->
-    <string name="btn_bill">"मेरा बिल"</string>
-    <string name="btn_bill_sub">"शुल्क और बकाया"</string>
     <string name="btn_youtube_sub">"वीडियो देखें"</string>
     <string name="btn_netflix_sub">"साइन इन करके देखें"</string>
     <string name="btn_info">"होटल जानकारी"</string>
@@ -23,39 +21,7 @@
     <string name="btn_language">"भाषा"</string>
     <string name="btn_back">"वापस"</string>
 
-    <!-- PIN -->
     <!-- Text between *stars* is highlighted in soft red. -->
-    <string name="pin_title">"अपना बिल देखें"</string>
-    <string name="pin_body">"आपकी गोपनीयता के लिए, की-कार्ड कवर पर छपा\n4 अंकों का PIN डालें।"</string>
-    <string name="pin_hint">"*नंबर बटन* या नीचे का *कीपैड* इस्तेमाल करें  ·  रद्द करने के लिए *BACK*"</string>
-    <string name="pin_wrong">"PIN मेल नहीं खाया। कृपया फिर से कोशिश करें।"</string>
-    <string name="pin_locked">"कृपया फ्रंट डेस्क से संपर्क करें।"</string>
-    <string name="pin_offline">"अभी आपका बिल नहीं दिखाया जा सकता। कृपया थोड़ी देर बाद फिर कोशिश करें या फ्रंट डेस्क से संपर्क करें।"</string>
-
-    <!-- Bill -->
-    <string name="bill_title">"आपका बिल"</string>
-    <string name="bill_date">"तारीख"</string>
-    <string name="bill_description">"विवरण"</string>
-    <string name="bill_amount">"राशि"</string>
-    <string name="bill_charges">"शुल्क"</string>
-    <string name="bill_payments">"भुगतान"</string>
-    <string name="bill_balance">"बकाया राशि"</string>
-    <string name="bill_settle">"चेक-आउट पर फ्रंट डेस्क पर भुगतान करें"</string>
-    <string name="bill_scroll">"▲ ▼ स्क्रॉल करें"</string>
-    <string name="bill_idle">"*3 मिनट* तक कुछ न करने पर बंद हो जाएगा"</string>
-    <string name="bill_updated_now">"अभी अपडेट हुआ"</string>
-    <string name="bill_updated_minutes">"%1$d मिनट पहले अपडेट हुआ"</string>
-    <string name="bill_updated_at">"%1$s पर अपडेट हुआ"</string>
-    <string name="bill_cat_room">"आवास"</string>
-    <string name="bill_cat_restaurant">"रेस्टोरेंट"</string>
-    <string name="bill_cat_bar">"बार"</string>
-    <string name="bill_cat_minibar">"मिनीबार"</string>
-    <string name="bill_cat_laundry">"लॉन्ड्री"</string>
-    <string name="bill_cat_spa">"स्पा"</string>
-    <string name="bill_cat_services">"सेवाएँ"</string>
-    <string name="bill_cat_tax">"कर"</string>
-    <string name="bill_cat_payment">"भुगतान"</string>
-    <string name="bill_cat_other">"अन्य"</string>
 
     <!-- Hotel info -->
     <string name="info_title">"होटल की जानकारी"</string>

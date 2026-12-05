@@ -44,7 +44,6 @@ Full contract: `openapi.yaml`. Summary:
 | GET | `/api/tv/state` | `occupied` / `vacant`, a version number, and `clear_apps` |
 | GET | `/api/tv/content` | Hotel name, logo, photo, messages, info tiles |
 | GET | `/api/tv/guest` | Guest name and stay dates (occupied rooms only) |
-| POST | `/api/tv/folio` | PIN in, bill out. 401 wrong PIN, 429 locked |
 | POST | `/api/tv/heartbeat` | Online/offline for the dashboard |
 | POST | `/api/tv/cleared` | Box confirms guest data and sign-ins were wiped |
 
@@ -61,13 +60,6 @@ which keeps the polling cheap.
 3. The box wipes the guest name and the YouTube / Netflix sign-ins, then calls `/cleared`.
 4. The server sets `clear_apps` back to false.
 
-### PIN lockout
-
-5 wrong PINs within 10 minutes → `429` for that room until the window passes. Count
-attempts server-side, in `tv_pin_attempts`; never trust the box to enforce it.
-
 ## Still to confirm with Hotelogix
 
 - Does it offer check-in / check-out **webhooks**, or must the server poll? How often?
-- Does its API expose the **folio** — line items, payments, balance?
-- How does the guest get their PIN: printed on the key-card sleeve, or told at the desk?

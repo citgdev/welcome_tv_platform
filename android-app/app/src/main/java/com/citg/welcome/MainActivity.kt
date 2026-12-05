@@ -54,7 +54,7 @@ class MainActivity : ComponentActivity() {
     /**
      * Home pressed while the app is already open. It is the box's home screen
      * (singleTask), so Android hands the Home press to this activity: return to
-     * Welcome/Vacant, which also closes the PIN screen or an open bill.
+     * Welcome/Vacant, which also closes Hotel Info.
      */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

@@ -8,8 +8,17 @@ import android.content.Intent
 import android.net.Uri
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -20,8 +29,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
@@ -31,9 +43,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.citg.welcome.BuildConfig
 import com.citg.welcome.device.StreamingAppCleaner
-import com.citg.welcome.ui.screens.bill.BillScreen
 import com.citg.welcome.ui.screens.info.InfoScreen
-import com.citg.welcome.ui.screens.pin.PinScreen
 import com.citg.welcome.ui.screens.vacant.VacantScreen
 import com.citg.welcome.ui.screens.welcome.WelcomeScreen
 import com.citg.welcome.ui.theme.CitgColors
@@ -47,6 +57,8 @@ import com.citg.welcome.ui.theme.CitgType
  * Welcome vs Vacant is never a local choice: it follows the server's state, so
  * a box that cannot reach the server falls to Vacant and shows no guest data.
  */
+// focusProperties.enter is still marked experimental in this Compose version.
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun WelcomeApp(
     viewModel: TvViewModel,
@@ -92,8 +104,7 @@ fun WelcomeApp(
     // Keep the soft keyboard out of the key path: the app has no text fields.
     // With a phone-style keyboard selected (Gboard on the emulator, and possibly
     // on some boxes) the keyboard takes the arrow and OK keys before the app sees
-    // them, so the remote could not move between or press the buttons. Number
-    // keys still reach the PIN screen either way.
+    // them, so the remote could not move between or press the buttons.
     val window = (LocalView.current.context as? Activity)?.window
     LaunchedEffect(window) {
         window?.addFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM)
@@ -112,14 +123,33 @@ fun WelcomeApp(
     val infoAvailable = content.infoTiles.isNotEmpty()
 
     ProvideAppLanguage(ui.languageCode) { CitgTheme { Box(modifier = Modifier.fillMaxSize()) {
-        when (ui.screen) {
-            Screen.Home -> {
-                val guest = room.guest
-                if (room.state.isOccupied && guest != null) {
-                    WelcomeScreen(
+        val guest = room.guest
+        val page = when {
+            ui.screen == Screen.Info -> Page.Info
+            room.state.isOccupied && guest != null -> Page.Welcome(guest.name)
+            else -> Page.Vacant
+        }
+        AnimatedContent(
+            targetState = page,
+            transitionSpec = { pageTransition(initialState, targetState) },
+            // A new guest name or the outage screen redraws the page in place;
+            // only a change of page animates.
+            contentKey = { it::class },
+            label = "page",
+        ) { shown ->
+            // The page on its way out can't take focus, so a quick press of
+            // the remote during the change can't land on it.
+            val leaving = transition.targetState != EnterExitState.Visible
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .focusProperties { if (leaving) enter = { FocusRequester.Cancel } }
+                    .focusGroup(),
+            ) {
+                when (shown) {
+                    is Page.Welcome -> WelcomeScreen(
                         content = content,
-                        guestName = guest.name,
-                        onBill = viewModel::openBill,
+                        guestName = shown.guestName,
                         onYouTube = onYouTube,
                         onNetflix = onNetflix,
                         onInfo = viewModel::openInfo,
@@ -131,8 +161,8 @@ fun WelcomeApp(
                         languageLabel = AppLanguages.find(ui.languageCode).nativeName,
                         infoAvailable = infoAvailable,
                     )
-                } else {
-                    VacantScreen(
+
+                    Page.Vacant -> VacantScreen(
                         content = content,
                         selectedLanguage = ui.languageCode,
                         onSelectLanguage = viewModel::selectLanguage,
@@ -148,37 +178,13 @@ fun WelcomeApp(
                         standard = room.offline,
                         languageLabel = AppLanguages.find(ui.languageCode).nativeName,
                     )
-                }
-            }
 
-            Screen.Pin -> PinScreen(
-                content = content,
-                pin = ui.pin,
-                error = ui.pinError,
-                onDigit = viewModel::onPinDigit,
-                onDelete = viewModel::onPinDelete,
-                onCancel = viewModel::goHome,
-            )
-
-            Screen.Bill -> {
-                val folio = ui.folio
-                if (folio != null) {
-                    BillScreen(
+                    Page.Info -> InfoScreen(
                         content = content,
-                        folio = folio,
                         onBack = viewModel::goHome,
                     )
-                } else {
-                    // Shouldn't happen, but a Bill screen with no bill must not
-                    // sit there blank: bounce back rather than render nothing.
-                    LaunchedEffect(Unit) { viewModel.goHome() }
                 }
             }
-
-            Screen.Info -> InfoScreen(
-                content = content,
-                onBack = viewModel::goHome,
-            )
         }
 
         notice?.let { shown ->
@@ -203,6 +209,43 @@ fun WelcomeApp(
         }
     } } }
 }
+
+/** The page on the TV. Welcome keeps its guest's name so it can still be drawn while it fades out. */
+private sealed interface Page {
+    data class Welcome(val guestName: String) : Page
+    data object Vacant : Page
+    data object Info : Page
+}
+
+/**
+ * The new page fades in on top while the old one stays put under it (every
+ * page has its own solid background, so the picture never dips to black).
+ *  - Hotel Info rises in a little; Back brings Welcome/Vacant down into place.
+ *  - Check-in, check-out and outages (Welcome <-> Vacant) are a slower plain
+ *    fade: nobody pressed anything, so the change should be calm.
+ */
+private fun pageTransition(from: Page, to: Page): ContentTransform {
+    val ease = LinearOutSlowInEasing
+    val enter = when {
+        to is Page.Info -> fadeIn(tween(PAGE_MS, easing = ease)) +
+            slideInVertically(tween(PAGE_MS, easing = ease)) { it / 24 }
+        from is Page.Info -> fadeIn(tween(PAGE_MS, easing = ease)) +
+            slideInVertically(tween(PAGE_MS, easing = ease)) { -it / 24 }
+        else -> fadeIn(tween(STATE_MS))
+    }
+    val length = if (to is Page.Info || from is Page.Info) PAGE_MS else STATE_MS
+    // Hidden under the new page by then; gone once the new one is opaque.
+    val exit = fadeOut(tween(durationMillis = 1, delayMillis = length))
+    return ContentTransform(
+        targetContentEnter = enter,
+        initialContentExit = exit,
+        targetContentZIndex = 1f,
+        sizeTransform = null,
+    )
+}
+
+private const val PAGE_MS = 320
+private const val STATE_MS = 600
 
 /** One "YouTube isn't available right now" note; a new one each press, so it stays up 5 s from the last press. */
 private class StreamingNotice(val appName: String)

@@ -14,8 +14,6 @@
     <string name="vacant_message">"Чувствуйте себя как дома. Выберите язык, чтобы начать."</string>
 
     <!-- Buttons -->
-    <string name="btn_bill">"Мой счёт"</string>
-    <string name="btn_bill_sub">"Расходы и баланс"</string>
     <string name="btn_youtube_sub">"Смотреть видео"</string>
     <string name="btn_netflix_sub">"Войдите, чтобы смотреть"</string>
     <string name="btn_info">"Об отеле"</string>
@@ -23,39 +21,7 @@
     <string name="btn_language">"Язык"</string>
     <string name="btn_back">"Назад"</string>
 
-    <!-- PIN -->
     <!-- Text between *stars* is highlighted in soft red. -->
-    <string name="pin_title">"Просмотр счёта"</string>
-    <string name="pin_body">"Для вашей конфиденциальности введите 4-значный PIN-код,\nнапечатанный на конверте ключ-карты."</string>
-    <string name="pin_hint">"Используйте *цифровые кнопки* или *клавиатуру* ниже  ·  *BACK* — отмена"</string>
-    <string name="pin_wrong">"PIN-код не подошёл. Попробуйте ещё раз."</string>
-    <string name="pin_locked">"Пожалуйста, обратитесь на ресепшен."</string>
-    <string name="pin_offline">"Сейчас не удаётся показать ваш счёт. Попробуйте позже или обратитесь на стойку регистрации."</string>
-
-    <!-- Bill -->
-    <string name="bill_title">"Ваш счёт"</string>
-    <string name="bill_date">"ДАТА"</string>
-    <string name="bill_description">"ОПИСАНИЕ"</string>
-    <string name="bill_amount">"СУММА"</string>
-    <string name="bill_charges">"Расходы"</string>
-    <string name="bill_payments">"Оплаты"</string>
-    <string name="bill_balance">"К ОПЛАТЕ"</string>
-    <string name="bill_settle">"Оплатите на ресепшене при выезде"</string>
-    <string name="bill_scroll">"▲ ▼ для прокрутки"</string>
-    <string name="bill_idle">"Закроется через *3 минуты* бездействия"</string>
-    <string name="bill_updated_now">"Обновлено только что"</string>
-    <string name="bill_updated_minutes">"Обновлено %1$d мин. назад"</string>
-    <string name="bill_updated_at">"Обновлено в %1$s"</string>
-    <string name="bill_cat_room">"Проживание"</string>
-    <string name="bill_cat_restaurant">"Ресторан"</string>
-    <string name="bill_cat_bar">"Бар"</string>
-    <string name="bill_cat_minibar">"Мини-бар"</string>
-    <string name="bill_cat_laundry">"Прачечная"</string>
-    <string name="bill_cat_spa">"Спа"</string>
-    <string name="bill_cat_services">"Услуги"</string>
-    <string name="bill_cat_tax">"Налоги"</string>
-    <string name="bill_cat_payment">"Оплата"</string>
-    <string name="bill_cat_other">"Прочее"</string>
 
     <!-- Hotel info -->
     <string name="info_title">"Информация об отеле"</string>

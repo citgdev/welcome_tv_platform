@@ -24,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -39,7 +38,7 @@ import com.citg.welcome.ui.AppLanguage
 import com.citg.welcome.ui.components.Clock
 import com.citg.welcome.ui.components.FitText
 import com.citg.welcome.ui.components.HotelBackdropBand
-import com.citg.welcome.ui.components.LanguageMenu
+import com.citg.welcome.ui.components.LanguageMenuOverlay
 import com.citg.welcome.ui.components.LogoCorner
 import com.citg.welcome.ui.components.MenuButton
 import com.citg.welcome.ui.components.WifiLine
@@ -61,7 +60,6 @@ import java.util.Calendar
 fun WelcomeScreen(
     content: Content,
     guestName: String,
-    onBill: () -> Unit,
     onYouTube: () -> Unit,
     onNetflix: () -> Unit,
     onInfo: () -> Unit,
@@ -114,8 +112,12 @@ fun WelcomeScreen(
     val overlayOpen = languageMenuOpen || wifiQrOpen
     val buttonFocus = Modifier.focusProperties { canFocus = !overlayOpen }
 
-    // Focus must land somewhere the moment the screen appears (plan section 4).
-    LaunchedEffect(Unit) { runCatching { firstButton.requestFocus() } }
+    // Focus must land somewhere the moment the screen appears (plan section 4):
+    // the first button in the row, which is Language only when it's alone.
+    val languageFirst = !youTubeAvailable && !netflixAvailable && !infoAvailable
+    LaunchedEffect(Unit) {
+        runCatching { (if (languageFirst) languageButton else firstButton).requestFocus() }
+    }
 
     val greeting = stringResource(
         greetingFor(remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) })
@@ -197,19 +199,12 @@ fun WelcomeScreen(
 
             Spacer(modifier = Modifier.height(77.dp))
 
-            // .nav — five equal buttons, 14 apart, 84 tall.
+            // .nav — equal buttons, 14 apart, 84 tall.
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                MenuButton(
-                    label = stringResource(R.string.btn_bill),
-                    sub = stringResource(R.string.btn_bill_sub),
-                    glyph = "₱",
-                    onClick = onBill,
-                    focusRequester = firstButton,
-                    modifier = Modifier.weight(1f).then(buttonFocus),
-                )
+                var first = true
                 if (youTubeAvailable) {
                     MenuButton(
                         label = stringResource(R.string.btn_youtube),
@@ -217,8 +212,10 @@ fun WelcomeScreen(
                         glyph = "▶",
                         glyphColor = CitgColors.SoftRed,
                         onClick = onYouTube,
+                        focusRequester = firstButton,
                         modifier = Modifier.weight(1f).then(buttonFocus),
                     )
+                    first = false
                 }
                 if (netflixAvailable) {
                     MenuButton(
@@ -227,8 +224,10 @@ fun WelcomeScreen(
                         glyph = "N",
                         glyphColor = CitgColors.Red,
                         onClick = onNetflix,
+                        focusRequester = if (first) firstButton else null,
                         modifier = Modifier.weight(1f).then(buttonFocus),
                     )
+                    first = false
                 }
                 if (infoAvailable) {
                     MenuButton(
@@ -236,6 +235,7 @@ fun WelcomeScreen(
                         sub = stringResource(R.string.btn_info_sub),
                         glyph = "i",
                         onClick = onInfo,
+                        focusRequester = if (first) firstButton else null,
                         modifier = Modifier.weight(1f).then(buttonFocus),
                     )
                 }
@@ -258,28 +258,15 @@ fun WelcomeScreen(
             )
         }
 
-        if (languageMenuOpen) {
-            // Dims Welcome so the list stands out, but leaves it readable: the
-            // guest sees it switch language the moment they pick.
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.45f))
-            )
-            LanguageMenu(
-                languages = languages,
-                currentCode = currentLanguage,
-                onChoose = { code ->
-                    onSelectLanguage(code)
-                    closeLanguageMenu()
-                },
-                // Right-aligned with the button row, its bottom 14 above the
-                // Language button (row: 84 tall, 44 from the bottom).
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = CitgLayout.SafeHorizontal, bottom = 142.dp),
-            )
-        }
+        LanguageMenuOverlay(
+            visible = languageMenuOpen,
+            languages = languages,
+            currentCode = currentLanguage,
+            onChoose = { code ->
+                onSelectLanguage(code)
+                closeLanguageMenu()
+            },
+        )
     }
 }
 

@@ -129,45 +129,6 @@ paths:
                   check_out: { type: string, format: date }
         "404": { description: Room is vacant }
 
-  /folio:
-    post:
-      summary: The guest's bill, behind the 4-digit PIN
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [pin]
-              properties:
-                pin: { type: string, pattern: "^[0-9]{4}$" }
-      responses:
-        "200":
-          description: The bill. Never cached on the box.
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  guest_name: { type: string }
-                  stay_label: { type: string, example: 30 Nov - 3 Dec 2026 }
-                  updated_label: { type: string, example: Updated just now }
-                  lines:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        date: { type: string, example: 1 Dec }
-                        description: { type: string, example: Room - Deluxe King }
-                        category: { type: string, example: Accommodation }
-                        amount: { type: number, format: double }
-                        is_payment: { type: boolean, default: false }
-                  charges: { type: number, format: double }
-                  payments: { type: number, format: double }
-                  balance: { type: number, format: double }
-        "401": { description: Wrong PIN }
-        "429": { description: Locked after 5 wrong PINs in 10 minutes }
-
   /heartbeat:
     post:
       summary: Online/offline and health for the dashboard

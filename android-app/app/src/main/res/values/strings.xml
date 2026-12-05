@@ -20,8 +20,6 @@
     <string name="vacant_message">"Make yourself at home. Choose your language to begin."</string>
 
     <!-- Buttons -->
-    <string name="btn_bill">"My Bill"</string>
-    <string name="btn_bill_sub">"Charges &amp; balance"</string>
     <string name="btn_youtube_sub">"Watch videos"</string>
     <string name="btn_netflix_sub">"Sign in to stream"</string>
     <string name="btn_info">"Hotel Info"</string>
@@ -29,39 +27,7 @@
     <string name="btn_language">"Language"</string>
     <string name="btn_back">"Back"</string>
 
-    <!-- PIN -->
     <!-- Text between *stars* is highlighted in soft red. -->
-    <string name="pin_title">"View your bill"</string>
-    <string name="pin_body">"For your privacy, enter the 4-digit PIN\nprinted on your key-card sleeve."</string>
-    <string name="pin_hint">"Use the *number keys* or the *keypad* below  ·  *BACK* to cancel"</string>
-    <string name="pin_wrong">"That PIN didn't match. Please try again."</string>
-    <string name="pin_locked">"Please contact the front desk."</string>
-    <string name="pin_offline">"Your bill can't be shown right now. Please try again later or ask the front desk."</string>
-
-    <!-- Bill -->
-    <string name="bill_title">"Your bill"</string>
-    <string name="bill_date">"DATE"</string>
-    <string name="bill_description">"DESCRIPTION"</string>
-    <string name="bill_amount">"AMOUNT"</string>
-    <string name="bill_charges">"Charges"</string>
-    <string name="bill_payments">"Payments"</string>
-    <string name="bill_balance">"BALANCE DUE"</string>
-    <string name="bill_settle">"Settle at the front desk on check-out"</string>
-    <string name="bill_scroll">"▲ ▼ to scroll"</string>
-    <string name="bill_idle">"Closes after *3 minutes* idle"</string>
-    <string name="bill_updated_now">"Updated just now"</string>
-    <string name="bill_updated_minutes">"Updated %1$d min ago"</string>
-    <string name="bill_updated_at">"Updated at %1$s"</string>
-    <string name="bill_cat_room">"Accommodation"</string>
-    <string name="bill_cat_restaurant">"Restaurant"</string>
-    <string name="bill_cat_bar">"Bar"</string>
-    <string name="bill_cat_minibar">"Minibar"</string>
-    <string name="bill_cat_laundry">"Laundry"</string>
-    <string name="bill_cat_spa">"Spa"</string>
-    <string name="bill_cat_services">"Services"</string>
-    <string name="bill_cat_tax">"Tax"</string>
-    <string name="bill_cat_payment">"Payment"</string>
-    <string name="bill_cat_other">"Other"</string>
 
     <!-- Hotel info -->
     <string name="info_title">"Hotel information"</string>

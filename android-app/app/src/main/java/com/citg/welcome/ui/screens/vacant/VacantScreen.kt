@@ -46,7 +46,7 @@ import com.citg.welcome.ui.AppLanguages
 import com.citg.welcome.ui.components.Clock
 import com.citg.welcome.ui.components.FitText
 import com.citg.welcome.ui.components.HotelBackdropBand
-import com.citg.welcome.ui.components.LanguageMenu
+import com.citg.welcome.ui.components.LanguageMenuOverlay
 import com.citg.welcome.ui.components.LogoCorner
 import com.citg.welcome.ui.components.MenuButton
 import com.citg.welcome.ui.components.WifiLine
@@ -218,8 +218,7 @@ fun VacantScreen(
             }
 
             if (standard) {
-                // Welcome's gap and button row, without My Bill: the app can't
-                // confirm who is in the room.
+                // Welcome's gap and button row.
                 Spacer(modifier = Modifier.height(77.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -316,25 +315,15 @@ fun VacantScreen(
             }
         }
 
-        if (languageMenuOpen) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.45f))
-            )
-            LanguageMenu(
-                languages = languages,
-                currentCode = selectedLanguage,
-                onChoose = { code ->
-                    onSelectLanguage(code)
-                    closeLanguageMenu()
-                },
-                // Over the Language button, as on Welcome.
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = CitgLayout.SafeHorizontal, bottom = 142.dp),
-            )
-        }
+        LanguageMenuOverlay(
+            visible = languageMenuOpen,
+            languages = languages,
+            currentCode = selectedLanguage,
+            onChoose = { code ->
+                onSelectLanguage(code)
+                closeLanguageMenu()
+            },
+        )
 
         if (wifiQrOpen && wifi != null) {
             WifiQrDialog(

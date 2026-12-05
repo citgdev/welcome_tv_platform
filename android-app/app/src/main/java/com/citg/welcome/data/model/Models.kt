@@ -104,33 +104,6 @@ data class Guest(
     @SerialName("check_out") val checkOut: String? = null,
 )
 
-/**
- * POST /folio — the bill, behind the 4-digit PIN.
- *
- * Never written to disk and never kept after the Bill screen closes.
- */
-@Serializable
-data class Folio(
-    @SerialName("guest_name") val guestName: String = "",
-    @SerialName("stay_label") val stayLabel: String = "",
-    @SerialName("updated_label") val updatedLabel: String = "",
-    /** When the bill was last fetched from Hotelogix, ISO 8601 with offset. The app writes "Updated …" from it. */
-    @SerialName("updated_at") val updatedAt: String? = null,
-    val lines: List<FolioItem> = emptyList(),
-    val charges: Double = 0.0,
-    val payments: Double = 0.0,
-    val balance: Double = 0.0,
-)
-
-@Serializable
-data class FolioItem(
-    val date: String = "",
-    val description: String = "",
-    val category: String = "",
-    val amount: Double = 0.0,
-    @SerialName("is_payment") val isPayment: Boolean = false,
-)
-
 /** POST /register — swaps a one-time setup code for this box's token. */
 @Serializable
 data class RegisterRequest(@SerialName("setup_code") val setupCode: String)
@@ -140,10 +113,6 @@ data class RegisterResponse(
     @SerialName("device_token") val deviceToken: String = "",
     @SerialName("hotel_code") val hotelCode: String = "",
 )
-
-/** POST /folio request body. */
-@Serializable
-data class FolioRequest(val pin: String)
 
 /** POST /heartbeat — health only, never guest data. */
 @Serializable

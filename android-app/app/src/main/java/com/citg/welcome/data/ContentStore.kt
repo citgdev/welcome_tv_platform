@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit
  * (plan section 7, "Outages").
  *
  * Only hotel content is kept: name, logo, photo, welcome text, Hotel Info,
- * Wi-Fi and languages. Never the guest's name or the bill (plan section 8).
+ * Wi-Fi and languages. Never the guest's name (plan section 8).
  *
  * The logo and photo are downloaded next to it, so they show with no network.
  * A file is fetched again only when its URL changes: when a hotel replaces an

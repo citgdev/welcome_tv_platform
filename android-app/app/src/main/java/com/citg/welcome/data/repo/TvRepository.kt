@@ -7,8 +7,6 @@ import com.citg.welcome.data.DeviceStore
 import com.citg.welcome.data.api.TvApi
 import com.citg.welcome.data.model.ClearedRequest
 import com.citg.welcome.data.model.Content
-import com.citg.welcome.data.model.Folio
-import com.citg.welcome.data.model.FolioRequest
 import com.citg.welcome.data.model.Guest
 import com.citg.welcome.data.model.Heartbeat
 import com.citg.welcome.data.model.RegisterRequest
@@ -28,19 +26,11 @@ data class RoomUi(
     val offline: Boolean = false,
 )
 
-/** Outcome of a PIN attempt (plan section 4, "Bill PIN rules"). */
-sealed interface FolioResult {
-    data class Ok(val folio: Folio) : FolioResult
-    data object WrongPin : FolioResult      // 401
-    data object Locked : FolioResult        // 429 — 5 wrong in 10 minutes
-    data object Offline : FolioResult
-}
-
 /**
  * Single source of truth for what this room's TV should show.
  *
- * Holds guest data in memory only. Nothing here is written to disk: the bill is
- * returned to the caller and never cached (plan section 8).
+ * Holds guest data in memory only: the guest's name is never written to disk
+ * (plan section 8).
  */
 class TvRepository(
     private val api: TvApi,
@@ -163,22 +153,6 @@ class TvRepository(
     private fun fallBackToVacant() {
         loadedVersion = -1L   // re-fetch everything once the server is back
         _room.update { it.copy(state = TvState.Unknown, guest = null, offline = true) }
-    }
-
-    /** The bill. Returned to the caller and never stored. */
-    suspend fun folio(pin: String): FolioResult = try {
-        val response = api.folio(FolioRequest(pin))
-        when {
-            response.isSuccessful -> response.body()
-                ?.let { FolioResult.Ok(it) }
-                ?: FolioResult.Offline
-            response.code() == 401 -> FolioResult.WrongPin
-            response.code() == 429 -> FolioResult.Locked
-            else -> FolioResult.Offline
-        }
-    } catch (e: Exception) {
-        Log.w(TAG, "folio failed: ${e.javaClass.simpleName}")
-        FolioResult.Offline
     }
 
     suspend fun sendHeartbeat() {

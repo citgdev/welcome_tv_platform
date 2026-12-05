@@ -9,9 +9,8 @@ import androidx.tv.material3.darkColorScheme
 /** Corner radii from screens.html (plan section 5: buttons 16, cards 18–24). */
 object CitgShapes {
     val Button = RoundedCornerShape(16.dp)      // .btn
-    val Card = RoundedCornerShape(22.dp)        // .card (PIN, bill, summary)
+    val Card = RoundedCornerShape(22.dp)        // .card (Wi-Fi QR pop-up)
     val SmallCard = RoundedCornerShape(18.dp)   // .tile, .due
-    val PinBox = RoundedCornerShape(14.dp)      // .boxes div
     val Chip = RoundedCornerShape(30.dp)        // .langs div
     val Glyph = RoundedCornerShape(12.dp)       // .btn .ic
 }

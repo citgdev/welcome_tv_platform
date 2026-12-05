@@ -21,9 +21,6 @@
  *     delete the file and the TV recovers on its next poll.
  *   - Set "clear_apps": true -> the box wipes streaming sign-ins and POSTs
  *     /cleared, which this server logs.
- *
- * The PIN is 1234. Any other 4 digits returns 401; six wrong tries in a row
- * returns 429, so you can exercise the lockout message.
  */
 
 const http = require('http');
@@ -31,11 +28,6 @@ const fs = require('fs');
 const path = require('path');
 
 const PORT = Number(process.argv[2]) || 8080;
-const CORRECT_PIN = '1234';
-const MAX_ATTEMPTS = 5;
-
-let wrongAttempts = 0;
-
 function readJson(name) {
   const file = path.join(__dirname, `${name}.json`);
   return JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -150,21 +142,6 @@ const server = http.createServer(async (req, res) => {
         return send(res, 200, readJson('guest'));
       }
 
-      case 'POST /folio': {
-        const body = await readBody(req);
-        if (wrongAttempts >= MAX_ATTEMPTS) {
-          return send(res, 429, { error: 'locked' });
-        }
-        if (body.pin !== CORRECT_PIN) {
-          wrongAttempts += 1;
-          console.log(`   wrong PIN (${wrongAttempts}/${MAX_ATTEMPTS})`);
-          return send(res, 401, { error: 'wrong pin' });
-        }
-        wrongAttempts = 0;
-        // Stamped "now", so the app shows "Updated just now".
-        return send(res, 200, { ...readJson('folio'), updated_at: new Date().toISOString().replace(/\.\d{3}Z$/, '+00:00') });
-      }
-
       case 'POST /heartbeat': {
         const body = await readBody(req);
         console.log('   heartbeat', JSON.stringify(body));
@@ -188,5 +165,5 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`Mock CITG TV API on http://0.0.0.0:${PORT}/`);
-  console.log(`PIN is ${CORRECT_PIN}. Edit the .json files to change responses.`);
+  console.log('Edit the .json files to change responses.');
 });

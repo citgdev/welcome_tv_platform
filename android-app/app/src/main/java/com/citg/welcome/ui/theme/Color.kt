@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.Color
  * The approved palette (plan section 5).
  *
  * Red is reserved for one thing at a time: the focused button, the focused
- * tile, the current PIN box, the accent line and the balance-due box. Using it
+ * tile and the accent line. Using it
  * anywhere else breaks the "what is selected" cue on a 3-metre-away screen.
  */
 object CitgColors {
@@ -20,12 +20,6 @@ object CitgColors {
     val Text = Color(0xFFFFFFFF)
     val TextSecondary = Color(0xFFC9C9CC)
     val TextHint = Color(0xFF8D8D93)
-
-    /** Payment lines on the bill (--good). */
-    val Payment = Color(0xFF8FD6A6)
-
-    /** Hairline between bill rows: white 6%. */
-    val RowLine = Color(0x0FFFFFFF)
 
     /** Tiles on Hotel Info: #1C1C1F at 78%. */
     val Tile = Color(0xC71C1C1F)

@@ -26,3 +26,6 @@ mock-api/DOWN
 .env
 .env.local
 **/secrets.properties
+
+# Brainstorm mockups (local only)
+.superpowers/

@@ -11,14 +11,13 @@ https://claude.ai/artifact/S9WENC2wWGzhpgAMxmSjqf
 A small Android box behind each room TV (plugged into HDMI) runs a native app that:
 
 - shows a **personalised welcome** while the room is occupied,
-- shows the guest's **bill (folio)** behind a **4-digit PIN**,
 - opens the **YouTube** and **Netflix** apps already installed on the box,
 - shows **Hotel Info** (dining, pool & gym, spa, check-out, room service, front desk),
 - returns to a **standard Vacant screen** at checkout, clearing all guest data and streaming sign-ins.
 
 The hotel TVs are **non-smart**; they only display the box's HDMI picture.
 
-**Not in version 1:** other streaming apps, paying the bill on the TV, room service ordering,
+**Not in version 1:** the guest's bill (folio) on the TV (removed Dec 2026: no longer needed), other streaming apps, room service ordering,
 live TV channels, any direct box → Hotelogix connection.
 
 ---
@@ -33,7 +32,7 @@ Hotelogix PMS API ──► CITG server (dining system's existing server + DB, n
 ```
 
 - **Hotelogix API** is called by the **server only**. Hotelogix credentials never go on a box.
-  - Get check-ins, checkouts, room moves, guest names and folio.
+  - Get check-ins, checkouts, room moves and guest names.
   - Use webhooks if Hotelogix offers them; otherwise poll.
   - If the dining system already connects to Hotelogix, reuse that connection.
 - **Server and DB:** same cloud server and database as the CITG dining system.
@@ -65,60 +64,50 @@ Final rollout box: choose after the one-room pilot. If Netflix is offered, it mu
 
 ### Screen flow
 ```
-Vacant ──guest checks in──► Welcome ──My Bill──► Bill PIN ──correct PIN──► Bill
-   ▲                           │  ▲                  │                       │
-   └─checkout / no server 30s──┘  └──Back or 3 min idle┴───────────────────────┘
+Vacant ──guest checks in──► Welcome ──Hotel Info──► Hotel Info
+   ▲                           │  ▲                   │
+   └─checkout / no server 30s──┘  └────Back or Home───┘
 Welcome ──YouTube / Netflix──► installed app ──Home──► Welcome
 ```
-The **server** decides Vacant vs Welcome. The remote only moves between Welcome, PIN, Bill,
-Hotel Info, Language, YouTube and Netflix.
+The **server** decides Vacant vs Welcome. The remote only moves between Welcome, Hotel Info,
+Language, YouTube and Netflix.
 
 ### Screens
 | Screen | When | Shows | Buttons |
 |---|---|---|---|
-| Welcome | Occupied | Logo corner, clock + date, "Good evening" (time-of-day), "Welcome, *[guest name]*", red accent line, "We're delighted to have you with us.", hotel photo, Wi-Fi under the date (network name and password; OK on it shows a QR code to join) | My Bill, YouTube, Netflix, Hotel Info, Language |
+| Welcome | Occupied | Logo corner, clock + date, "Good evening" (time-of-day), "Welcome, *[guest name]*", red accent line, "We're delighted to have you with us.", hotel photo, Wi-Fi under the date (network name and password; OK on it shows a QR code to join) | YouTube, Netflix, Hotel Info, Language |
 | Vacant | Vacant or status unknown | Logo corner, clock + date, "Welcome to *Crown Regency*", language chips, hotel photo | YouTube, Netflix, Hotel Info |
-| Bill PIN | Guest presses My Bill | "View your bill", 4 PIN boxes, number-keys hint | Back cancels |
-| Bill (folio) | Correct PIN | Guest name, "updated" time, line items (date, description, category, amount), payments, summary (charges, payments), **balance due** in red box, "Settle at the front desk on check-out" | Back |
 | Hotel Info | From Welcome/Vacant | 6 tiles: Dining, Pool & Gym, Spa, Check-out, Room service, Front desk (content per hotel from dashboard). No Wi-Fi tile: Welcome already shows it, with its QR code | Back |
 | Language list | Guest presses Language on Welcome | Opens over Welcome (no new screen), above the Language button: "Choose your language" (shown in the language under focus), each language by its own name plus its name in the current language, the one in use ticked. OK switches the whole app at once and closes the list; Back closes it unchanged. Goes back to English at check-out | — |
 
-**Do not show** the room number, stay dates or "Dial 0" lines on Welcome, PIN or Bill.
+**Do not show** the room number, stay dates or "Dial 0" lines on Welcome.
 
 ### Remote keys
 | Key | Action |
 |---|---|
 | ◀ ▶ | Move between buttons |
-| ▲ ▼ | Move between rows; scroll the bill |
+| ▲ ▼ | Move between rows |
 | OK / Enter | Open focused item |
-| 0–9 | PIN digits |
 | Back / Esc | Back one screen (does nothing on Welcome/Vacant) |
 | Home | Back to Welcome/Vacant (app is the home screen) |
 
 Focus starts on the first button of each screen and must never be lost.
 
-### Bill PIN rules
-- 4 digits.
-- 5 wrong attempts in 10 minutes → server returns 429 → show "Please contact the front desk".
-- The bill is never cached on the box.
-- PIN and Bill screens return to Welcome after **3 minutes idle**.
-- **Open:** how the guest gets the PIN. Suggested: server generates it at check-in, and the front desk prints it on the key-card sleeve.
-
 ---
 
 ## 5. Visual design (approved)
 
-Reference files: `docs/design/cr-1-welcome.png` … `cr-5-hotel-info.png`, and the HTML source
-`docs/design/screens.html`. The `.png` files are sample data only.
+Reference file: `docs/design/screens.html` (1 Welcome, 2 Vacant, 3 Hotel Info), sample data
+only.
 
 | Element | Value |
 |---|---|
 | Background | Charcoal `#0E0E10`; cards `#1C1C1F` at 80% opacity; borders white 13% |
-| Brand red | `#D2232A`: focused button, focused tile, balance-due box, accent line, current PIN box, room-free UI accents |
+| Brand red | `#D2232A`: focused button, focused tile, accent line, room-free UI accents |
 | Soft red (small labels on dark) | `#FF6A6F` |
 | Text | `#FFFFFF`; secondary `#C9C9CC`; hints `#8D8D93` |
 | Logo corner | White at **90% opacity**, top-left, angled bottom edge (250×184 at 1280×720; 200×148 on sub-screens). Logo = transparent PNG. |
-| Hotel photo | Top band on Welcome/Vacant/Hotel Info, darkened and fading into charcoal; blurred full-screen behind PIN and Bill |
+| Hotel photo | Top band on Welcome/Vacant/Hotel Info, darkened and fading into charcoal |
 | Headings | **Playfair Display** (guest name and "Crown Regency" in italic) |
 | Body | **Inter** |
 | Corners | Buttons 16 px, cards 18–24 px |
@@ -150,13 +139,11 @@ room from the token; the app never sends a room number.
 | `GET /api/tv/state` | `occupied`/`vacant` + `version` + `clear_apps` | Every 10 s |
 | `GET /api/tv/content` | Hotel name, logo URL, photo URL, colours, messages per language, Hotel Info tiles | Start-up and when `version` changes |
 | `GET /api/tv/guest` | Guest name, stay dates | When occupied and `version` changes |
-| `POST /api/tv/folio` | Send PIN → line items, payments, balance | When guest enters PIN |
 | `POST /api/tv/heartbeat` | App version, IP, uptime, last error (no guest data) | Every 60 s |
 | `POST /api/tv/cleared` | Confirms the checkout wipe finished, so the server can reset `clear_apps` | After a checkout wipe |
 
 - `version` increases whenever anything for that room changes.
 - `clear_apps: true` (set at checkout) → app clears guest data and YouTube/Netflix data, then confirms with `POST /api/tv/cleared`.
-- Wrong PIN → `401`; too many attempts → `429`.
 - Languages in `/content`: `languages` lists the codes the guest can pick, in order (empty = all the
   app has). `welcome_messages` holds the welcome line per language code, and each Hotel Info tile can
   carry `translations: { "<code>": { key, value, detail } }`; anything missing falls back to the
@@ -164,11 +151,6 @@ room from the token; the app never sends a room number.
 - Guest Wi-Fi in `/content`: `wifi: { ssid, password, security, hidden }`, set per hotel in the
   dashboard. `security` is `WPA` (WPA/WPA2/WPA3), `WEP` or `nopass`. The app builds the standard
   `WIFI:T:WPA;S:…;P:…;;` QR code from it; no `wifi` or a blank `ssid` hides the line.
-- `/folio` sends data, not English words, so the bill follows the guest's language: each line's
-  `date` as `YYYY-MM-DD`, `category` as a code (`room`, `restaurant`, `bar`, `minibar`, `laundry`,
-  `spa`, `services`, `tax`, `payment`, `other`), and `updated_at` (ISO 8601 with offset) for the
-  "Updated …" line. Item names (`description`) are shown as Hotelogix has them. Older text values
-  ("30 Nov", "Accommodation", `updated_label`) still show as sent. See `mock-api/folio.json`.
 
 Mock responses for development are in `mock-api/`.
 
@@ -184,17 +166,15 @@ Mock responses for development are in `mock-api/`.
 - **Outages (standard screens):** the screens never look broken when the server can't be reached.
   - Hotel content comes in three layers: live from the server; the last good copy saved on the
     box (hotel name, logo, photo, welcome text, Hotel Info, Wi-Fi, languages; never the guest's
-    name or bill); and the app's built-in standard content (Crown Regency name, logo and photo,
+    name); and the app's built-in standard content (Crown Regency name, logo and photo,
     the app's own text) for a box that has never reached the server.
   - The logo and photo are downloaded to the box. One is fetched again only when its URL changes,
     so the dashboard must give a replaced image a new URL.
   - Server down for ~30 s: the **standard screen** is the Vacant layout with the saved content,
-    plus the Wi-Fi under the date (the guest may still be in the room). No guest name, no My Bill.
+    plus the Wi-Fi under the date (the guest may still be in the room). No guest name.
     It picks the language as Welcome does (Language button and list) instead of Vacant's chips, with
     Welcome's full-width button row: YouTube, Netflix, Hotel Info, Language.
     Back to Welcome within ~10 s of the server answering.
-  - A bill or PIN screen open when it drops closes with the guest's name. A PIN tried during the
-    outage shows "Your bill can't be shown right now. Please try again later or ask the front desk."
   - No network at all: YouTube and Netflix show "… isn't available right now" instead of opening.
   - Hotel Info is hidden while there are no tiles (a box on the built-in content).
   - The clock and date are hidden while the box's time is before 1 Jan 2026 (a box with no clock
@@ -204,7 +184,7 @@ Mock responses for development are in `mock-api/`.
     when the server comes back.
   - To test: create an empty `mock-api/DOWN` file (every request gets 503); delete it to recover.
 - **Checkout:**
-  1. Remove name and bill data.
+  1. Remove the guest's name.
   2. Clear the YouTube and Netflix apps' data (needs device owner).
   3. Confirm to the server.
 - **Streaming apps:** open the installed app.
@@ -219,7 +199,7 @@ Mock responses for development are in `mock-api/`.
 ## 8. Security and privacy
 - HTTPS only; reject invalid certificates.
 - One token per box; revocable in the dashboard.
-- Guest data on the box: name and stay dates, in memory only. The bill is never stored.
+- Guest data on the box: name and stay dates, in memory only.
 - Turn off ADB on installed boxes.
 - Logs contain no guest data.
 - Follow the Philippine Data Privacy Act.
@@ -255,12 +235,12 @@ WebView is slow and can't lock the box.
 welcome_tv_platform/
 ├── android-app/          Android Studio project (package com.citg.welcome)
 │   └── app/src/main/java/com/citg/welcome/
-│       ├── data/api        Retrofit interface (/state, /content, /guest, /folio, /heartbeat)
-│       ├── data/model      TvState, Content, Guest, Folio, FolioItem
+│       ├── data/api        Retrofit interface (/state, /content, /guest, /heartbeat)
+│       ├── data/model      TvState, Content, Guest
 │       ├── data/repo       TvRepository
 │       ├── ui/theme        colours, fonts, shapes (section 5)
 │       ├── ui/components   MenuButton, LogoCorner, Clock, InfoTile
-│       ├── ui/screens      welcome/, vacant/, pin/, bill/, info/
+│       ├── ui/screens      welcome/, vacant/, info/
 │       ├── service         StatePollingService
 │       ├── device          AdminReceiver, BootReceiver, StreamingAppCleaner
 │       └── MainActivity.kt
@@ -292,13 +272,12 @@ welcome_tv_platform/
 
 ### Build order
 1. Theme (colours, fonts, logo corner)
-2. Static screens with fake data (Welcome, Vacant, PIN, Bill, Hotel Info)
+2. Static screens with fake data (Welcome, Vacant, Hotel Info)
 3. Remote navigation and focus on every screen
 4. API client + polling against `mock-api` (auto-switch Welcome ↔ Vacant)
-5. PIN + bill + 3-minute idle timeout
-6. YouTube / Netflix buttons
-7. Boot start, home app, offline → Vacant fallback
-8. Device owner: lock-down, clear streaming apps at checkout, silent update (on a factory-reset box)
+5. YouTube / Netflix buttons
+6. Boot start, home app, offline → Vacant fallback
+7. Device owner: lock-down, clear streaming apps at checkout, silent update (on a factory-reset box)
 
 ---
 
@@ -361,13 +340,9 @@ Windows note: if PowerShell blocks `claude`/npm scripts, use `claude.cmd`, or ru
 - [ ] Checkout returns to Vacant within 60 s and removes the name
 - [ ] YouTube and Netflix sign-ins cleared after checkout
 - [ ] Room move: old room → Vacant, new room → Welcome
-- [ ] Correct PIN shows the bill and it matches the Hotelogix folio
-- [ ] 5 wrong PINs locks and shows the front-desk message
-- [ ] PIN/Bill screens return to Welcome after 3 min idle
 - [ ] Server unplugged → standard screen within ~30 s, with the hotel photo, Hotel Info and Wi-Fi, no guest name
 - [ ] Server unplugged, then box restarted → standard screen with the saved photo and Hotel Info (not a bare screen)
 - [ ] Server back → Welcome with the guest's name within ~10 s
-- [ ] PIN entered while the server is down → "Your bill can't be shown right now…"
 - [ ] Network cable out → YouTube/Netflix show "isn't available right now"; no wrong date on the clock after a power cut
 - [ ] Power cut → app back by itself within 90 s, 5/5 times
 - [ ] Everything works with the box remote; TV remote works where the TV supports CEC
@@ -378,9 +353,8 @@ Windows note: if PowerShell blocks `claude`/npm scripts, use `claude.cmd`, or ru
 ---
 
 ## 13. Open questions
-- Hotelogix API: access and credentials per hotel? Webhooks or polling (how often)? Is the folio exposed (items, payments, balance)?
+- Hotelogix API: access and credentials per hotel? Webhooks or polling (how often)?
 - Dining backend language and framework (decides the `server-api` stack).
-- How the bill PIN is created and handed to the guest.
 - ~~Which languages version 1 needs.~~ The app ships English, Filipino, Chinese (Simplified),
   Japanese, Korean, Hindi, Spanish, French, German and Russian; each hotel picks which to offer.
   Translations are machine-quality: have a native speaker check each before rollout.

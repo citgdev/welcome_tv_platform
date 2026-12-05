@@ -68,7 +68,6 @@ CREATE TABLE IF NOT EXISTS tv_room_state (
     guest_name      VARCHAR(128)    NULL,
     check_in        DATE            NULL,
     check_out       DATE            NULL,
-    folio_pin_hash  CHAR(60)        NULL COMMENT 'bcrypt; never the PIN itself',
     clear_apps      TINYINT(1)      NOT NULL DEFAULT 0,
     updated_at      TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP
                                     ON UPDATE CURRENT_TIMESTAMP,
@@ -89,20 +88,6 @@ CREATE TABLE IF NOT EXISTS tv_info_tile (
     KEY ix_tv_info_property (property_id, sort_order),
     CONSTRAINT fk_tv_info_property FOREIGN KEY (property_id)
         REFERENCES tv_property (id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- PIN lockout -----------------------------------------------------------
--- 5 failures in 10 minutes locks the bill for that room. Counted here, never
--- on the box.
-CREATE TABLE IF NOT EXISTS tv_pin_attempt (
-    id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    room_id         INT UNSIGNED    NOT NULL,
-    succeeded       TINYINT(1)      NOT NULL,
-    attempted_at    TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
-    KEY ix_tv_pin_room_time (room_id, attempted_at),
-    CONSTRAINT fk_tv_pin_room FOREIGN KEY (room_id)
-        REFERENCES tv_room (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Audit -----------------------------------------------------------------

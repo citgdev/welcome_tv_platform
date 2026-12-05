@@ -14,8 +14,6 @@
     <string name="vacant_message">"Fühlen Sie sich wie zu Hause. Wählen Sie Ihre Sprache, um zu beginnen."</string>
 
     <!-- Buttons -->
-    <string name="btn_bill">"Meine Rechnung"</string>
-    <string name="btn_bill_sub">"Posten und Saldo"</string>
     <string name="btn_youtube_sub">"Videos ansehen"</string>
     <string name="btn_netflix_sub">"Anmelden und streamen"</string>
     <string name="btn_info">"Hotel-Infos"</string>
@@ -23,39 +21,7 @@
     <string name="btn_language">"Sprache"</string>
     <string name="btn_back">"Zurück"</string>
 
-    <!-- PIN -->
     <!-- Text between *stars* is highlighted in soft red. -->
-    <string name="pin_title">"Rechnung anzeigen"</string>
-    <string name="pin_body">"Zum Schutz Ihrer Privatsphäre geben Sie bitte die 4-stellige PIN\nvon der Hülle Ihrer Schlüsselkarte ein."</string>
-    <string name="pin_hint">"*Zifferntasten* oder das *Tastenfeld* unten verwenden  ·  *BACK* zum Abbrechen"</string>
-    <string name="pin_wrong">"Die PIN stimmt nicht. Bitte versuchen Sie es erneut."</string>
-    <string name="pin_locked">"Bitte wenden Sie sich an die Rezeption."</string>
-    <string name="pin_offline">"Ihre Rechnung kann gerade nicht angezeigt werden. Bitte versuchen Sie es später erneut oder wenden Sie sich an die Rezeption."</string>
-
-    <!-- Bill -->
-    <string name="bill_title">"Ihre Rechnung"</string>
-    <string name="bill_date">"DATUM"</string>
-    <string name="bill_description">"BESCHREIBUNG"</string>
-    <string name="bill_amount">"BETRAG"</string>
-    <string name="bill_charges">"Posten"</string>
-    <string name="bill_payments">"Zahlungen"</string>
-    <string name="bill_balance">"OFFENER BETRAG"</string>
-    <string name="bill_settle">"Bitte beim Check-out an der Rezeption begleichen"</string>
-    <string name="bill_scroll">"▲ ▼ zum Blättern"</string>
-    <string name="bill_idle">"Schließt nach *3 Minuten* ohne Eingabe"</string>
-    <string name="bill_updated_now">"Gerade aktualisiert"</string>
-    <string name="bill_updated_minutes">"Vor %1$d Min. aktualisiert"</string>
-    <string name="bill_updated_at">"Aktualisiert um %1$s"</string>
-    <string name="bill_cat_room">"Unterkunft"</string>
-    <string name="bill_cat_restaurant">"Restaurant"</string>
-    <string name="bill_cat_bar">"Bar"</string>
-    <string name="bill_cat_minibar">"Minibar"</string>
-    <string name="bill_cat_laundry">"Wäscherei"</string>
-    <string name="bill_cat_spa">"Spa"</string>
-    <string name="bill_cat_services">"Service"</string>
-    <string name="bill_cat_tax">"Steuern"</string>
-    <string name="bill_cat_payment">"Zahlung"</string>
-    <string name="bill_cat_other">"Sonstiges"</string>
 
     <!-- Hotel info -->
     <string name="info_title">"Hotelinformationen"</string>

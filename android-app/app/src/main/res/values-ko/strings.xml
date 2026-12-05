@@ -14,8 +14,6 @@
     <string name="vacant_message">"편히 쉬세요. 언어를 선택해 시작하세요."</string>
 
     <!-- Buttons -->
-    <string name="btn_bill">"내 청구서"</string>
-    <string name="btn_bill_sub">"요금 및 잔액"</string>
     <string name="btn_youtube_sub">"동영상 보기"</string>
     <string name="btn_netflix_sub">"로그인 후 시청"</string>
     <string name="btn_info">"호텔 안내"</string>
@@ -23,39 +21,7 @@
     <string name="btn_language">"언어"</string>
     <string name="btn_back">"뒤로"</string>
 
-    <!-- PIN -->
     <!-- Text between *stars* is highlighted in soft red. -->
-    <string name="pin_title">"청구서 보기"</string>
-    <string name="pin_body">"개인정보 보호를 위해 키 카드 홀더에 적힌\n4자리 PIN을 입력하세요."</string>
-    <string name="pin_hint">"*숫자 키* 또는 아래 *키패드* 사용  ·  *BACK*으로 취소"</string>
-    <string name="pin_wrong">"PIN이 일치하지 않습니다. 다시 시도해 주세요."</string>
-    <string name="pin_locked">"프런트 데스크에 문의해 주세요."</string>
-    <string name="pin_offline">"지금은 청구서를 표시할 수 없습니다. 잠시 후 다시 시도하시거나 프런트 데스크에 문의해 주세요."</string>
-
-    <!-- Bill -->
-    <string name="bill_title">"청구서"</string>
-    <string name="bill_date">"날짜"</string>
-    <string name="bill_description">"내역"</string>
-    <string name="bill_amount">"금액"</string>
-    <string name="bill_charges">"요금"</string>
-    <string name="bill_payments">"결제"</string>
-    <string name="bill_balance">"결제할 잔액"</string>
-    <string name="bill_settle">"체크아웃 시 프런트 데스크에서 정산해 주세요"</string>
-    <string name="bill_scroll">"▲ ▼ 스크롤"</string>
-    <string name="bill_idle">"*3분* 동안 조작이 없으면 닫힙니다"</string>
-    <string name="bill_updated_now">"방금 업데이트됨"</string>
-    <string name="bill_updated_minutes">"%1$d분 전 업데이트"</string>
-    <string name="bill_updated_at">"%1$s 업데이트"</string>
-    <string name="bill_cat_room">"숙박"</string>
-    <string name="bill_cat_restaurant">"레스토랑"</string>
-    <string name="bill_cat_bar">"바"</string>
-    <string name="bill_cat_minibar">"미니바"</string>
-    <string name="bill_cat_laundry">"세탁"</string>
-    <string name="bill_cat_spa">"스파"</string>
-    <string name="bill_cat_services">"서비스"</string>
-    <string name="bill_cat_tax">"세금"</string>
-    <string name="bill_cat_payment">"결제"</string>
-    <string name="bill_cat_other">"기타"</string>
 
     <!-- Hotel info -->
     <string name="info_title">"호텔 안내"</string>

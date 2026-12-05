@@ -43,7 +43,7 @@ object Network {
             .addInterceptor(auth)
             .apply {
                 if (BuildConfig.DEBUG) {
-                    // BASIC, not BODY: never log a guest name or a bill.
+                    // BASIC, not BODY: never log a guest name.
                     addInterceptor(
                         HttpLoggingInterceptor().apply {
                             level = HttpLoggingInterceptor.Level.BASIC

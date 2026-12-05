@@ -1,16 +1,27 @@
 package com.citg.welcome.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,8 +38,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -42,7 +56,55 @@ import com.citg.welcome.ui.AppLanguage
 import com.citg.welcome.ui.rememberResourcesFor
 import com.citg.welcome.ui.theme.CitgColors
 import com.citg.welcome.ui.theme.CitgFonts
+import com.citg.welcome.ui.theme.CitgLayout
 import com.citg.welcome.ui.theme.CitgType
+
+/**
+ * The language list with the dim behind it, as Welcome and Vacant show it:
+ * right-aligned with the button row, its bottom 14 above the Language button
+ * (row: 84 tall, 44 from the bottom).
+ *
+ * Opening, the dim fades in and the list grows up out of the Language button;
+ * closing, both fade back the other way, a little quicker. While it fades out
+ * the list can't take focus, so focus goes straight back to the button.
+ */
+@Composable
+fun BoxScope.LanguageMenuOverlay(
+    visible: Boolean,
+    languages: List<AppLanguage>,
+    currentCode: String,
+    onChoose: (String) -> Unit,
+) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(tween(OPEN_MS)),
+        exit = fadeOut(tween(CLOSE_MS)),
+        modifier = Modifier.matchParentSize(),
+    ) {
+        // Dims the screen so the list stands out, but leaves it readable: the
+        // guest sees it switch language the moment they pick.
+        Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)))
+    }
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(tween(OPEN_MS, easing = LinearOutSlowInEasing)) +
+            scaleIn(tween(OPEN_MS, easing = LinearOutSlowInEasing), initialScale = 0.94f, transformOrigin = GrowFrom) +
+            slideInVertically(tween(OPEN_MS, easing = LinearOutSlowInEasing)) { it / 12 },
+        exit = fadeOut(tween(CLOSE_MS, easing = FastOutLinearInEasing)) +
+            scaleOut(tween(CLOSE_MS, easing = FastOutLinearInEasing), targetScale = 0.96f, transformOrigin = GrowFrom) +
+            slideOutVertically(tween(CLOSE_MS, easing = FastOutLinearInEasing)) { it / 20 },
+        modifier = Modifier
+            .align(Alignment.BottomEnd)
+            .padding(end = CitgLayout.SafeHorizontal, bottom = 142.dp),
+    ) {
+        LanguageMenu(
+            languages = languages,
+            currentCode = currentCode,
+            onChoose = onChoose,
+            focusable = visible,
+        )
+    }
+}
 
 /**
  * The language list that opens over the Welcome screen, just above its
@@ -62,6 +124,7 @@ fun LanguageMenu(
     currentCode: String,
     onChoose: (String) -> Unit,
     modifier: Modifier = Modifier,
+    focusable: Boolean = true,
 ) {
     val current = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { current.requestFocus() } }
@@ -104,7 +167,7 @@ fun LanguageMenu(
                             onFocused = { focusedCode = language.code },
                             onClick = { onChoose(language.code) },
                             focusRequester = if (isCurrent) current else null,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).focusProperties { canFocus = focusable },
                         )
                     }
                     repeat(COLUMNS - row.size) { Spacer(modifier = Modifier.weight(1f)) }
@@ -194,6 +257,10 @@ private fun LanguageItem(
 }
 
 private const val COLUMNS = 2
+private const val OPEN_MS = 240
+private const val CLOSE_MS = 170
+// Bottom right: the corner nearest the Language button.
+private val GrowFrom = TransformOrigin(1f, 1f)
 private val MenuWidth = 470.dp
 private val MenuShape = RoundedCornerShape(20.dp)
 private val ItemShape = RoundedCornerShape(12.dp)

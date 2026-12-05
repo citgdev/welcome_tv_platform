@@ -133,78 +133,11 @@ object CitgType {
 
     // ---- Sub-screens -------------------------------------------------------
 
-    /** h2 — "View your bill", "Your bill", "Hotel information". */
+    /** h2 — "Hotel information". */
     val Title = TextStyle(
         fontFamily = CitgFonts.Playfair,
         fontWeight = FontWeight.Medium,
         fontSize = 40.sp,
-    )
-
-    /** .pin p */
-    val PinBody = TextStyle(
-        fontFamily = CitgFonts.Inter,
-        fontWeight = FontWeight.Normal,
-        fontSize = 17.sp,
-        lineHeight = 25.5.sp,
-        lineHeightStyle = CssLineHeight,
-    )
-
-    /** .boxes div — the dot in a filled PIN box. */
-    val PinDot = TextStyle(
-        fontFamily = CitgFonts.Inter,
-        fontWeight = FontWeight.Normal,
-        fontSize = 40.sp,
-    )
-
-    /** .keys, .hint — small grey help lines. */
-    val Hint = TextStyle(
-        fontFamily = CitgFonts.Inter,
-        fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-    )
-
-    /** .meta — guest name and "updated" line on the bill. */
-    val BillMeta = TextStyle(
-        fontFamily = CitgFonts.Inter,
-        fontWeight = FontWeight.Normal,
-        fontSize = 15.sp,
-    )
-
-    /** th — DATE / DESCRIPTION / AMOUNT. */
-    val TableHead = TextStyle(
-        fontFamily = CitgFonts.Inter,
-        fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        letterSpacing = 0.1.em,
-    )
-
-    /** td, .sum .row */
-    val TableCell = TextStyle(
-        fontFamily = CitgFonts.Inter,
-        fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-    )
-
-    /** .due span — "BALANCE DUE". */
-    val DueLabel = TextStyle(
-        fontFamily = CitgFonts.Inter,
-        fontWeight = FontWeight.Normal,
-        fontSize = 13.sp,
-        letterSpacing = 0.14.em,
-    )
-
-    /** .due b — the balance-due figure. */
-    val Amount = TextStyle(
-        fontFamily = CitgFonts.Playfair,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 42.sp,
-    )
-
-    /** .due small */
-    val DueNote = TextStyle(
-        fontFamily = CitgFonts.Inter,
-        fontWeight = FontWeight.Normal,
-        fontSize = 13.sp,
     )
 
     /** .info-title p */

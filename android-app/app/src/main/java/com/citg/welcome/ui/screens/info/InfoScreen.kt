@@ -35,7 +35,7 @@ import com.citg.welcome.ui.theme.CitgType
  * content is per hotel and comes from the dashboard, so nothing here is
  * hard-coded.
  *
- * A Back button sits bottom-left, where the Bill screen has its own, for
+ * A Back button sits bottom-left, for
  * touchscreens and guests who don't think of the remote's Back key (which also
  * works). Focus starts on the first tile, or on Back if the hotel has no tiles.
  */
@@ -119,7 +119,7 @@ fun InfoScreen(
             }
         }
 
-        // Same place as the Bill screen's Back (bottom-left, 30 from the bottom).
+        // Bottom-left, 30 from the bottom.
         BackButton(
             onClick = onBack,
             focusRequester = backButton,

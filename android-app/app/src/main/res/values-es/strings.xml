@@ -14,8 +14,6 @@
     <string name="vacant_message">"Siéntase como en casa. Elija su idioma para empezar."</string>
 
     <!-- Buttons -->
-    <string name="btn_bill">"Mi cuenta"</string>
-    <string name="btn_bill_sub">"Cargos y saldo"</string>
     <string name="btn_youtube_sub">"Ver videos"</string>
     <string name="btn_netflix_sub">"Inicie sesión para ver"</string>
     <string name="btn_info">"Info del hotel"</string>
@@ -23,39 +21,7 @@
     <string name="btn_language">"Idioma"</string>
     <string name="btn_back">"Atrás"</string>
 
-    <!-- PIN -->
     <!-- Text between *stars* is highlighted in soft red. -->
-    <string name="pin_title">"Ver su cuenta"</string>
-    <string name="pin_body">"Por su privacidad, introduzca el PIN de 4 dígitos\nimpreso en el sobre de su tarjeta llave."</string>
-    <string name="pin_hint">"Use las *teclas numéricas* o el *teclado* de abajo  ·  *BACK* para cancelar"</string>
-    <string name="pin_wrong">"El PIN no coincide. Inténtelo de nuevo."</string>
-    <string name="pin_locked">"Por favor, contacte con recepción."</string>
-    <string name="pin_offline">"No es posible mostrar su cuenta en este momento. Inténtelo más tarde o consulte en recepción."</string>
-
-    <!-- Bill -->
-    <string name="bill_title">"Su cuenta"</string>
-    <string name="bill_date">"FECHA"</string>
-    <string name="bill_description">"CONCEPTO"</string>
-    <string name="bill_amount">"IMPORTE"</string>
-    <string name="bill_charges">"Cargos"</string>
-    <string name="bill_payments">"Pagos"</string>
-    <string name="bill_balance">"SALDO PENDIENTE"</string>
-    <string name="bill_settle">"Pague en recepción al hacer el check-out"</string>
-    <string name="bill_scroll">"▲ ▼ para desplazarse"</string>
-    <string name="bill_idle">"Se cierra tras *3 minutos* sin actividad"</string>
-    <string name="bill_updated_now">"Actualizado hace un momento"</string>
-    <string name="bill_updated_minutes">"Actualizado hace %1$d min"</string>
-    <string name="bill_updated_at">"Actualizado a las %1$s"</string>
-    <string name="bill_cat_room">"Alojamiento"</string>
-    <string name="bill_cat_restaurant">"Restaurante"</string>
-    <string name="bill_cat_bar">"Bar"</string>
-    <string name="bill_cat_minibar">"Minibar"</string>
-    <string name="bill_cat_laundry">"Lavandería"</string>
-    <string name="bill_cat_spa">"Spa"</string>
-    <string name="bill_cat_services">"Servicios"</string>
-    <string name="bill_cat_tax">"Impuestos"</string>
-    <string name="bill_cat_payment">"Pago"</string>
-    <string name="bill_cat_other">"Otros"</string>
 
     <!-- Hotel info -->
     <string name="info_title">"Información del hotel"</string>

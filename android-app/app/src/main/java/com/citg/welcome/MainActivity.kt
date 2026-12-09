@@ -32,6 +32,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val app = application as WelcomeApplication
+        saveHotelId(intent)
 
         // A welcome screen that goes to sleep is a black TV in a guest's room.
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -58,7 +59,18 @@ class MainActivity : ComponentActivity() {
      */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        saveHotelId(intent)
         if (intent.hasCategory(Intent.CATEGORY_HOME)) viewModel.goHome()
+    }
+
+    /**
+     * The hotel this box belongs to, given once at setup by
+     * tools/setup-box.ps1 (`am start ... --ei hotel_id 85`). Kept on the box;
+     * later starts (boot, Home) carry no ID and change nothing.
+     */
+    private fun saveHotelId(intent: Intent?) {
+        val id = intent?.getIntExtra(EXTRA_HOTEL_ID, 0) ?: 0
+        if (id > 0) (application as WelcomeApplication).deviceStore.setHotelId(id)
     }
 
     override fun onResume() {
@@ -105,5 +117,6 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val TAG = "MainActivity"
+        const val EXTRA_HOTEL_ID = "hotel_id"
     }
 }

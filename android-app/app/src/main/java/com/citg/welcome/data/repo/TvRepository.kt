@@ -1,6 +1,8 @@
 package com.citg.welcome.data.repo
 
 import android.util.Log
+import java.net.Inet4Address
+import java.net.NetworkInterface
 import com.citg.welcome.BuildConfig
 import com.citg.welcome.data.ContentStore
 import com.citg.welcome.data.DeviceStore
@@ -15,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import retrofit2.HttpException
 
 /** What the screens render. Guest is null whenever the room is not confirmed occupied. */
 data class RoomUi(
@@ -56,19 +59,29 @@ class TvRepository(
 
     /**
      * The box registers itself; there is no setup-code screen. It sends
-     * `BOX-<its Android ID>` as the setup code, so the server (or the CITG
-     * dashboard) can tell which box it is and assign it to a room. Until that
-     * succeeds the TV shows Vacant, and the next poll tries again.
+     * `BOX-<its Android ID>` as the setup code and the hotel ID it was set up
+     * with, so the server lists it in that hotel's TV Boxes page, where staff
+     * assign it to a room. Until that succeeds the TV shows Vacant, and the
+     * next poll tries again. A box with no hotel ID (set up without
+     * `-HotelId`) doesn't register at all. The demo has no setup: it uses
+     * the demo hotel.
      */
-    private suspend fun registerSelf(): Boolean = register("BOX-${deviceStore.boxId}")
+    private suspend fun registerSelf(): Boolean {
+        val hotelId = deviceStore.hotelId() ?: if (BuildConfig.DEMO) DEMO_HOTEL_ID else null
+        if (hotelId == null) {
+            Log.w(TAG, "no hotel id: set the box up with setup-box.ps1 -HotelId")
+            return false
+        }
+        return register("BOX-${deviceStore.boxId}", hotelId)
+    }
 
-    /** Swaps a setup code for this box's token. Returns true when the box is now provisioned. */
-    private suspend fun register(setupCode: String): Boolean = try {
-        val response = api.register(RegisterRequest(setupCode.trim().uppercase()))
+    /** Swaps the box's ID for its token. Returns true when the box is now provisioned. */
+    private suspend fun register(setupCode: String, hotelId: Int): Boolean = try {
+        val response = api.register(RegisterRequest(setupCode.trim().uppercase(), hotelId))
         if (response.deviceToken.isBlank()) {
             false
         } else {
-            deviceStore.saveRegistration(response.deviceToken, response.hotelCode)
+            deviceStore.saveRegistration(response.deviceToken)
             _room.update { it.copy(registered = true) }
             loadedVersion = -1L
             true
@@ -96,6 +109,13 @@ class TvRepository(
                 lastError = null
             }
         } catch (e: Exception) {
+            if (e is HttpException && e.code() == HTTP_UNAUTHORIZED) {
+                // The server no longer knows this token: staff removed the box
+                // on TV Boxes. Drop it and register again on the next poll, so
+                // the box shows up there as a new box.
+                Log.w(TAG, "token refused (401): registering again")
+                deviceStore.clearRegistration()
+            }
             consecutiveFailures++
             lastError = e.javaClass.simpleName
             Log.w(TAG, "state failed ($consecutiveFailures): ${e.javaClass.simpleName}")
@@ -163,6 +183,7 @@ class TvRepository(
                     appVersion = BuildConfig.VERSION_NAME,
                     uptimeSeconds = (System.currentTimeMillis() - startedAt) / 1000,
                     lastError = lastError,
+                    ip = localIpAddress(),
                 )
             )
         } catch (e: Exception) {
@@ -182,9 +203,31 @@ class TvRepository(
     companion object {
         private const val TAG = "TvRepository"
 
+        private const val HTTP_UNAUTHORIZED = 401
+
+        /** The demo build's hotel: CRHT, as in mock-api/content.json. */
+        private const val DEMO_HOTEL_ID = 85
+
         /** Plan section 7. */
         const val POLL_INTERVAL_MS = 10_000L
         const val HEARTBEAT_INTERVAL_MS = 60_000L
         const val FAILURES_BEFORE_VACANT = 3
     }
+}
+
+/**
+ * This box's IPv4 address on the hotel network (wired or Wi-Fi), or null when
+ * it has none. Private addresses (192.168.x, 10.x, 172.16-31.x) come first.
+ */
+private fun localIpAddress(): String? = try {
+    NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
+        .filter { it.isUp && !it.isLoopback && !it.isVirtual }
+        .flatMap { it.inetAddresses.toList() }
+        .filterIsInstance<Inet4Address>()
+        .filter { !it.isLoopbackAddress && !it.isLinkLocalAddress }
+        .sortedByDescending { it.isSiteLocalAddress }
+        .firstOrNull()
+        ?.hostAddress
+} catch (e: Exception) {
+    null
 }

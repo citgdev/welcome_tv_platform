@@ -17,8 +17,8 @@ import retrofit2.Response
  * The server, faked inside the app, for the demo build only (`-Pdemo=true`).
  *
  * Answers every call from the sample files in mock-api/, which the demo build
- * packs into the APK under assets/demo/, with the hotel photo and logo next to
- * them. Nothing goes over the network, so the demo shows every screen on any
+ * packs into the APK under assets/demo/. The logo and photo are the ones
+ * built into every build, picked by the sample's `hotel_id`. Nothing goes over the network, so the demo shows every screen on any
  * phone or box.
  */
 class DemoTvApi(private val context: Context) : TvApi {
@@ -34,23 +34,15 @@ class DemoTvApi(private val context: Context) : TvApi {
     }
 
     override suspend fun register(body: RegisterRequest) =
-        RegisterResponse(deviceToken = "demo", hotelCode = "DEMO")
+        RegisterResponse(deviceToken = "demo")
 
     override suspend fun state(): TvState = json.decodeFromString(read("state.json"))
 
-    override suspend fun content(): Content =
-        json.decodeFromString<Content>(read("content.json")).copy(
-            logoUrl = "$ASSETS/logo.png",
-            photoUrl = "$ASSETS/hotel.webp",
-        )
+    override suspend fun content(): Content = json.decodeFromString(read("content.json"))
 
     override suspend fun guest(): Guest = json.decodeFromString(read("guest.json"))
 
     override suspend fun heartbeat(body: Heartbeat): Response<Unit> = Response.success(Unit)
 
     override suspend fun cleared(body: ClearedRequest): Response<Unit> = Response.success(Unit)
-
-    private companion object {
-        const val ASSETS = "file:///android_asset/demo"
-    }
 }

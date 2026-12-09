@@ -14,21 +14,25 @@
     4. turns off the box's own launcher, so the app opens at every boot,
     5. lets the app open itself after boot (needed on Android 10+),
     6. optionally makes the app device owner (guest rooms),
-    7. opens the app, ready for the room setup code.
+    7. opens the app with its hotel ID, so it adds itself to that hotel's
+       TV Boxes page in the dashboard.
 
   Running it again on the same box is safe.
 
 .EXAMPLE
-  .\tools\setup-box.ps1 -Ip 192.168.14.7
+  .\tools\setup-box.ps1 -Ip 192.168.14.7 -HotelId 85
 
 .EXAMPLE
   .\tools\setup-box.ps1 -Ip 192.168.14.7 -Demo
 
 .EXAMPLE
-  .\tools\setup-box.ps1 -Ip 192.168.14.7 -DeviceOwner
+  .\tools\setup-box.ps1 -Ip 192.168.14.7 -HotelId 85 -DeviceOwner
 #>
 param(
     [Parameter(Mandatory = $true)] [string] $Ip,
+    # The hotel the box belongs to: the branch's ID in the dining system
+    # (85 = Crown Regency Hotel & Towers). Needed for every box except the demo.
+    [int] $HotelId = 0,
     # adb port, if you already know it. Found automatically when left out.
     [int] $Port = 0,
     # Install the demo build (dist\CITG-Welcome-TV-DEMO.apk) instead of the normal one.
@@ -42,6 +46,9 @@ param(
 )
 
 $ErrorActionPreference = "Continue"
+if (-not $Demo -and $HotelId -le 0) {
+    throw "Give the box's hotel ID, e.g. -HotelId 85 for Crown Regency Hotel & Towers."
+}
 $root = Split-Path -Parent $PSScriptRoot
 
 if ($Demo) {
@@ -214,6 +221,12 @@ if (-not $others) {
         else { Write-Warn "Could not turn off ${pkg}: $($r -join ' ')" }
     }
 }
+# Home is how a guest gets back from YouTube or Netflix. Pick the app as the
+# home outright, so a box with both the demo and the real app asks nobody.
+$r = Invoke-Adb -s $target shell cmd package set-home-activity "$package/com.citg.welcome.MainActivity"
+if ($r -match "Success") { Write-Ok "Home opens the app." }
+else { Write-Warn "Could not make the app the home: $($r -join ' '). On the box: press Home, pick the app, then Always." }
+if ($KeepBoxLauncher -and $others) { Write-Warn "With the box launcher on, Home may open it instead of the app." }
 
 # ---------------------------------------------------------------- 5. open after boot
 
@@ -238,12 +251,18 @@ if ($DeviceOwner) {
 # ---------------------------------------------------------------- 7. open
 
 Write-Step "Opening the app"
-$null = Invoke-Adb -s $target shell am start -n $activity
+if ($HotelId -gt 0) {
+    # The app keeps the hotel ID and registers under that hotel.
+    $null = Invoke-Adb -s $target shell am start -n $activity --ei hotel_id $HotelId
+    Write-Ok "Hotel ID $HotelId given to the app."
+} else {
+    $null = Invoke-Adb -s $target shell am start -n $activity
+}
 Write-Ok "Done with the PC part for $model ($serial) at $target."
 
 Write-Host ""
 Write-Host "Now on the box:" -ForegroundColor Cyan
-Write-Host "  1. Enter the room setup code."
+Write-Host "  1. In the dashboard's TV Boxes page, find the box by IP $Ip (hotel $HotelId) and pick its room."
 Write-Host "  2. Turn off sleep / screen saver in Settings, if the box has them."
 Write-Host "  3. Power-cut test: pull the cable, wait 10 s, plug in. The app must come up by itself."
 Write-Host "  4. Turn off USB debugging and Internet Adb in Developer options."

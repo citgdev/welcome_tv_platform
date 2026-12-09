@@ -11,7 +11,6 @@ object CitgShapes {
     val Button = RoundedCornerShape(16.dp)      // .btn
     val Card = RoundedCornerShape(22.dp)        // .card (Wi-Fi QR pop-up)
     val SmallCard = RoundedCornerShape(18.dp)   // .tile, .due
-    val Chip = RoundedCornerShape(30.dp)        // .langs div
     val Glyph = RoundedCornerShape(12.dp)       // .btn .ic
 }
 

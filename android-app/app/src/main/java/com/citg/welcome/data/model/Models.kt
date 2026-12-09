@@ -39,6 +39,12 @@ data class TvState(
  */
 @Serializable
 data class Content(
+    /**
+     * The hotel's ID, the branch's ID in the dining system (e.g. 85 for
+     * Crown Regency Hotel & Towers): picks the branch's photo built into the
+     * app. Null or unknown means the standard photo.
+     */
+    @SerialName("hotel_id") val hotelId: Int? = null,
     @SerialName("hotel_name") val hotelName: String = "Crown Regency",
     /** Eyebrow above the Vacant headline, e.g. "Crown Regency Hotels & Resorts". */
     @SerialName("brand_name") val brandName: String = "Crown Regency Hotels & Resorts",
@@ -53,10 +59,16 @@ data class Content(
     /** The guest Wi-Fi, shown with a QR code on Welcome. Null or a blank name hides it. */
     val wifi: Wifi? = null,
     /**
-     * The branch's online ordering site (e.g. https://dining.crownregency.online/?hotel=85 for CRHT),
+     * The branch's online ordering site (e.g. https://dining.crownregency.online/?hotel=85 for CRHT, hotel ID 85),
      * shown as a QR code in the Dining pop-up. One per branch, set in the dashboard.
      */
     @SerialName("dining_url") val diningUrl: String? = null,
+    /**
+     * The hotel's own birthday message (English, set on Hotel Content), shown
+     * under the birthday greeting to a guest using English. Null or blank, and
+     * in every other language: the app's built-in message.
+     */
+    @SerialName("birthday_message") val birthdayMessage: String? = null,
 )
 
 /** The tile behind Welcome's Dining button, or null when the hotel has marked none. */
@@ -125,16 +137,46 @@ data class Guest(
     val name: String = "",
     @SerialName("check_in") val checkIn: String? = null,
     @SerialName("check_out") val checkOut: String? = null,
+    /**
+     * True on the guest's birthday (from Hotelogix's date of birth), or on the
+     * day staff switched on the birthday greeting for the room (Rooms).
+     */
+    val birthday: Boolean = false,
+    /** The name staff typed to greet on the birthday; null or blank greets [name]. */
+    @SerialName("birthday_name") val birthdayName: String? = null,
+    /** The hotel's birthday title and message (Hotel Content), sent on the birthday only. English. */
+    @SerialName("birthday_greeting") val birthdayGreeting: GuestMessage? = null,
+    /** The hotel's Welcome message while it shows (its hours after check-in), English. */
+    val welcome: GuestMessage? = null,
+    /** The hotel's Check-out Reminder in its last hours before check-out, English. */
+    val reminder: GuestMessage? = null,
 )
 
-/** POST /register — swaps a one-time setup code for this box's token. */
+/**
+ * A message the hotel wrote on Hotel Content (M_WelcomeMessage), as staff
+ * typed it: "{GuestName}" is where the app puts the guest's name. English only:
+ * other languages show the app's own text.
+ */
 @Serializable
-data class RegisterRequest(@SerialName("setup_code") val setupCode: String)
+data class GuestMessage(
+    val title: String = "",
+    val message: String = "",
+)
+
+/**
+ * POST /register — the box adds itself and gets its token. It sends its own
+ * ID and the hotel it was set up for, so it appears in that hotel's TV Boxes
+ * page, where staff pick its room.
+ */
+@Serializable
+data class RegisterRequest(
+    @SerialName("setup_code") val setupCode: String,
+    @SerialName("hotel_id") val hotelId: Int,
+)
 
 @Serializable
 data class RegisterResponse(
     @SerialName("device_token") val deviceToken: String = "",
-    @SerialName("hotel_code") val hotelCode: String = "",
 )
 
 /** POST /heartbeat — health only, never guest data. */
@@ -143,6 +185,12 @@ data class Heartbeat(
     @SerialName("app_version") val appVersion: String,
     @SerialName("uptime_seconds") val uptimeSeconds: Long,
     @SerialName("last_error") val lastError: String? = null,
+    /**
+     * The box's own address on the hotel network (e.g. 192.168.14.31), so
+     * the dashboard can tell boxes apart. The server can't see it: every box
+     * reaches it through the hotel's one public address.
+     */
+    @SerialName("ip") val ip: String? = null,
 )
 
 /** POST /cleared — confirms the check-out wipe finished. */

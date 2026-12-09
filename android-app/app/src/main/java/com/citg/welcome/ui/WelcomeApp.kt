@@ -43,9 +43,11 @@ import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.citg.welcome.BuildConfig
 import com.citg.welcome.device.StreamingAppCleaner
+import com.citg.welcome.data.model.GuestMessage
 import com.citg.welcome.data.model.diningOrderUrl
 import com.citg.welcome.data.model.diningTile
 import com.citg.welcome.ui.screens.info.InfoScreen
+import com.citg.welcome.ui.screens.info.parseCheckOut
 import com.citg.welcome.ui.screens.vacant.VacantScreen
 import com.citg.welcome.ui.screens.welcome.WelcomeScreen
 import com.citg.welcome.ui.theme.CitgColors
@@ -122,13 +124,17 @@ fun WelcomeApp(
         )
     }
 
-    val infoAvailable = content.infoTiles.isNotEmpty()
+    // The guest's Check-out tile alone is enough for Hotel Info.
+    val infoAvailable = content.infoTiles.isNotEmpty() ||
+        room.guest?.checkOut?.let(::parseCheckOut) != null
 
     ProvideAppLanguage(ui.languageCode) { CitgTheme { Box(modifier = Modifier.fillMaxSize()) {
         val guest = room.guest
         val page = when {
             ui.screen == Screen.Info -> Page.Info
-            room.state.isOccupied && guest != null -> Page.Welcome(guest.name)
+            room.state.isOccupied && guest != null ->
+                Page.Welcome(guest.name, guest.birthday, guest.birthdayName, guest.welcome, guest.reminder,
+                    guest.birthdayGreeting)
             else -> Page.Vacant
         }
         AnimatedContent(
@@ -164,6 +170,11 @@ fun WelcomeApp(
                         netflixAvailable = netflixAvailable,
                         languageLabel = AppLanguages.find(ui.languageCode).nativeName,
                         infoAvailable = infoAvailable,
+                        birthday = shown.birthday,
+                        birthdayName = shown.birthdayName,
+                        hotelWelcome = shown.welcome,
+                        checkoutReminder = shown.reminder,
+                        birthdayGreeting = shown.birthdayGreeting,
                     )
 
                     Page.Vacant -> VacantScreen(
@@ -179,12 +190,12 @@ fun WelcomeApp(
                         // The standard screen during an outage: a guest may
                         // still be in the room, so the Wi-Fi stays on it.
                         wifi = if (room.offline) content.wifi else null,
-                        standard = room.offline,
                         languageLabel = AppLanguages.find(ui.languageCode).nativeName,
                     )
 
                     Page.Info -> InfoScreen(
                         content = content,
+                        checkOut = room.guest?.checkOut,
                         onBack = viewModel::goHome,
                     )
                 }
@@ -202,7 +213,7 @@ fun WelcomeApp(
                 color = CitgColors.Text,
                 modifier = Modifier
                     // Top centre, between the logo and the clock: clear of the
-                    // buttons and language chips on every screen.
+                    // buttons on every screen.
                     .align(Alignment.TopCenter)
                     .padding(top = 48.dp)
                     .clip(CitgShapes.Button)
@@ -214,9 +225,19 @@ fun WelcomeApp(
     } } }
 }
 
-/** The page on the TV. Welcome keeps its guest's name so it can still be drawn while it fades out. */
+/**
+ * The page on the TV. Welcome keeps its guest's name (and birthday) so it can
+ * still be drawn while it fades out.
+ */
 private sealed interface Page {
-    data class Welcome(val guestName: String) : Page
+    data class Welcome(
+        val guestName: String,
+        val birthday: Boolean = false,
+        val birthdayName: String? = null,
+        val welcome: GuestMessage? = null,
+        val reminder: GuestMessage? = null,
+        val birthdayGreeting: GuestMessage? = null,
+    ) : Page
     data object Vacant : Page
     data object Info : Page
 }

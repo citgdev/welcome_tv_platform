@@ -1,20 +1,7 @@
 {
+  "hotel_id": 85,
   "hotel_name": "Crown Regency",
   "brand_name": "Crown Regency Hotels & Resorts",
-  "logo_url": null,
-  "photo_url": null,
-  "welcome_message": "We're delighted to have you with us.",
-  "welcome_messages": {
-    "fil": "Ikinagagalak naming makasama kayo.",
-    "zh": "很高兴您选择入住我们酒店。",
-    "ja": "ご宿泊いただき、誠にありがとうございます。",
-    "ko": "함께해 주셔서 기쁩니다.",
-    "hi": "आपकी मेज़बानी करके हमें बहुत खुशी है।",
-    "es": "Es un placer tenerle con nosotros.",
-    "fr": "Nous sommes ravis de vous accueillir.",
-    "de": "Schön, dass Sie bei uns sind.",
-    "ru": "Мы рады видеть вас у нас."
-  },
   "languages": [
     { "code": "en", "label": "English" },
     { "code": "fil", "label": "Filipino" },
@@ -77,22 +64,6 @@
         "fr": { "key": "Spa", "value": "Massages et bien-être", "detail": "Ouvert de 10h à 22h" },
         "de": { "key": "Spa", "value": "Massage & Wellness", "detail": "Geöffnet 10:00–22:00 Uhr" },
         "ru": { "key": "Спа", "value": "Массаж и велнес", "detail": "Открыто 10:00–22:00" }
-      }
-    },
-    {
-      "key": "Check-out",
-      "value": "12:00 noon",
-      "detail": "Late check-out? Dial 0",
-      "translations": {
-        "fil": { "value": "12:00 ng tanghali", "detail": "Late check-out? I-dial ang 0" },
-        "zh": { "key": "退房", "value": "中午 12:00", "detail": "需要延迟退房？请拨 0" },
-        "ja": { "key": "チェックアウト", "value": "正午 12:00", "detail": "レイトチェックアウトは 0 番へ" },
-        "ko": { "key": "체크아웃", "value": "정오 12:00", "detail": "레이트 체크아웃은 0번" },
-        "hi": { "key": "चेक-आउट", "value": "दोपहर 12:00", "detail": "देर से चेक-आउट? 0 डायल करें" },
-        "es": { "key": "Salida", "value": "12:00 del mediodía", "detail": "¿Salida tardía? Marque 0" },
-        "fr": { "key": "Départ", "value": "12h00 (midi)", "detail": "Départ tardif ? Composez le 0" },
-        "de": { "key": "Check-out", "value": "12:00 Uhr mittags", "detail": "Später Check-out? Wählen Sie 0" },
-        "ru": { "key": "Выезд", "value": "12:00", "detail": "Поздний выезд? Наберите 0" }
       }
     },
     {

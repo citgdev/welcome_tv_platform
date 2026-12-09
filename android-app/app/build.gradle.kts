@@ -6,8 +6,8 @@ plugins {
 }
 
 // Demo build: `gradlew assembleDebug -Pdemo=true`. The sample data in mock-api/
-// and the photo and logo in assets/ are packed into the APK, and the app reads
-// them instead of calling a server, so it shows every screen on any phone or
+// is packed into the APK, and the app reads it instead of calling a server
+// (the logo and photos are built into every build), so it shows every screen on any phone or
 // box with no network. It installs as a separate app ("CITG Welcome Demo").
 // For showing the design only: never put a demo APK in a guest room.
 val demoBuild = (project.findProperty("demo") as String?)?.toBoolean() == true
@@ -15,8 +15,6 @@ val demoAssetsDir = layout.buildDirectory.dir("generated/demoAssets")
 val copyDemoAssets by tasks.registering(Copy::class) {
     into(demoAssetsDir.map { it.dir("demo") })
     from(rootProject.file("../mock-api")) { include("*.json") }
-    from(rootProject.file("../assets/logo/logo.png"))
-    from(rootProject.file("../assets/photos/hotel.webp"))
 }
 
 android {
@@ -61,7 +59,16 @@ android {
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            buildConfigField("String", "API_BASE_URL", "\"https://citg.example.com/api/tv/\"")
+            // The TV API the boxes use (HTTPS only in release). Give it at build
+            // time, so moving the boxes to another API server needs no code change:
+            //   gradlew assembleRelease -PreleaseApiBaseUrl=https://tv-api.example.com/api/tv/
+            // (Its own name, not apiBaseUrl: Gradle reads this block for debug
+            // builds too, whose apiBaseUrl is plain http on the LAN.)
+            val apiBaseUrl = (project.findProperty("releaseApiBaseUrl") as String?) ?: "https://citg.example.com/api/tv/"
+            require(apiBaseUrl.startsWith("https://") && apiBaseUrl.endsWith("/")) {
+                "releaseApiBaseUrl must start with https:// and end with /"
+            }
+            buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
         }
     }
 

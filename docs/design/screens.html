@@ -41,6 +41,17 @@ h1 em{font-style:italic;color:#fff}
 .rule{display:inline-block;width:56px;height:3px;border-radius:2px;background:var(--red);margin:18px 0 14px}
 .msg{font-size:18px;line-height:1.55;color:var(--soft);max-width:660px}
 
+/* Dining on Welcome (2026-12-09): a QR code to the ordering site opposite the
+   message, its label under it, the bottom in line with the message's; it
+   replaced the Dining button */
+.dqr{position:absolute;right:64px;top:300px;width:150px}
+.dqr .t{text-align:center;margin-top:14px}
+.dqr .t b{display:block;font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#E8585E}
+.dqr .t span{display:block;font-family:"Playfair Display",serif;font-weight:500;font-size:22px;margin-top:4px}
+.dqr .t small{display:block;font-size:12.5px;color:var(--soft);margin-top:6px}
+.dqr .q{width:150px;height:150px;border-radius:7px;background:#fff;padding:9px;
+  background-image:repeating-conic-gradient(#111 0 25%,#fff 0 50%);background-size:22px 22px;background-clip:content-box}
+
 .nav{position:absolute;left:64px;right:64px;bottom:44px;display:flex;gap:14px}
 .btn{flex:1;height:84px;border-radius:16px;background:var(--surface);border:1px solid var(--line);
   display:flex;align-items:center;gap:14px;padding:0 20px;font-size:18px;font-weight:500}
@@ -50,9 +61,6 @@ h1 em{font-style:italic;color:#fff}
 .btn.focus small{color:rgba(255,255,255,.82)}
 .btn.focus .ic{background:rgba(255,255,255,.18)}
 
-.langs{display:flex;gap:10px;margin-top:22px}
-.langs div{padding:9px 18px;border-radius:30px;border:1px solid var(--line);font-size:15px;color:var(--soft)}
-.langs div.on{border-color:var(--red);color:#fff;background:rgba(210,35,42,.3)}
 
 .info-title{position:absolute;left:64px;top:178px}
 .info-title h2{font-family:"Playfair Display",serif;font-weight:500;font-size:40px}
@@ -80,10 +88,13 @@ h1 em{font-style:italic;color:#fff}
     <div class="rule"></div>
     <p class="msg">We're delighted to have you with us.</p>
   </div>
+  <div class="dqr">
+    <div class="q"></div>
+    <div class="t"><b>Dining</b><span>Scan to order</span><small>Restaurant &amp; Bar</small></div>
+  </div>
   <div class="nav">
-    <div class="btn focus"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M11,9H9V2H7v7H5V2H3v7c0,2.12 1.66,3.84 3.75,3.97V22h2.5v-9.03C11.34,12.84 13,11.12 13,9V2h-2V9zM16,6v8h2.5v8H21V2C18.24,2 16,4.24 16,6z"/></svg></span><div>Dining<small>Restaurant &amp; Bar</small></div></div>
+    <div class="btn focus"><span class="ic">N</span><div>Netflix<small>Sign in to stream</small></div></div>
     <div class="btn"><span class="ic">▶</span><div>YouTube<small>Watch videos</small></div></div>
-    <div class="btn"><span class="ic">N</span><div>Netflix<small>Sign in to stream</small></div></div>
     <div class="btn"><span class="ic">i</span><div>Hotel Info<small>Dining &amp; amenities</small></div></div>
     <div class="btn"><span class="ic">文</span><div>Language<small>English</small></div></div>
   </div>
@@ -99,12 +110,13 @@ h1 em{font-style:italic;color:#fff}
     <h1>Welcome to <em>Crown Regency</em></h1>
     <div class="rule"></div>
     <p class="msg">Make yourself at home.</p>
-    <div class="langs"><div class="on">English</div><div>Filipino</div><div>中文</div><div>한국어</div><div>日本語</div></div>
   </div>
-  <div class="nav" style="right:auto;width:700px">
+  <!-- Changed 2026-12-07: the language chips became Welcome's Language button. -->
+  <div class="nav">
     <div class="btn focus"><span class="ic">▶</span><div>YouTube<small>Watch videos</small></div></div>
     <div class="btn"><span class="ic">N</span><div>Netflix<small>Sign in to stream</small></div></div>
     <div class="btn"><span class="ic">i</span><div>Hotel Info<small>Dining &amp; amenities</small></div></div>
+    <div class="btn"><span class="ic">文</span><div>Language<small>English</small></div></div>
   </div>
 </div>
 
@@ -118,7 +130,7 @@ h1 em{font-style:italic;color:#fff}
     <div class="tile focus"><div class="k">Dining</div><div class="v">Restaurant &amp; Bar</div><div class="d">Breakfast 6:00–10:00 AM<br>Dinner 6:00–10:00 PM</div></div>
     <div class="tile"><div class="k">Pool &amp; Gym</div><div class="v">6:00 AM – 10:00 PM</div><div class="d">Towels at the pool deck</div></div>
     <div class="tile"><div class="k">Spa</div><div class="v">Massage &amp; wellness</div><div class="d">Open 10:00 AM – 10:00 PM</div></div>
-    <div class="tile"><div class="k">Check-out</div><div class="v">12:00 noon</div><div class="d">Late check-out? Dial 0</div></div>
+    <div class="tile"><div class="k">Check-out</div><div class="v">Monday, 7 December</div><div class="d">12:00 PM</div></div>
     <div class="tile"><div class="k">Room service</div><div class="v">Dial 3</div><div class="d">Available 24 hours</div></div>
     <div class="tile"><div class="k">Front desk</div><div class="v">Dial 0</div><div class="d">Concierge, taxis, tours</div></div>
   </div>

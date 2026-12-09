@@ -20,9 +20,12 @@ paths:
       summary: Exchange a one-time setup code for this box's device token
       description: >
         The TV app has no setup-code screen: on first start it registers itself,
-        sending `BOX-<Android ID>` (upper case) as setup_code, and retries every
-        10 s until it gets a token. The server must accept that form and let the
-        dashboard assign the box to a room; until then the box shows Vacant.
+        sending `BOX-<Android ID>` (upper case) as setup_code and the hotel_id it
+        was set up with, and retries every 10 s until it gets a token. The server
+        must accept that form, list the box in that hotel's TV Boxes page, and let
+        the dashboard assign it to one of that hotel's rooms; until then the box
+        shows Vacant. A box that registers again with another hotel_id has been
+        moved: it goes back to unassigned, in the new hotel.
       security: []
       requestBody:
         required: true
@@ -30,11 +33,19 @@ paths:
           application/json:
             schema:
               type: object
-              required: [setup_code]
+              required: [setup_code, hotel_id]
               properties:
                 setup_code:
                   type: string
-                  example: CRHT-1205-7Q4K
+                  example: BOX-3F2A9C0D1E7B4A65
+                hotel_id:
+                  type: integer
+                  example: 85
+                  description: >
+                    The hotel the box belongs to: the branch's ID in the dining system
+                    (M_Branch.BranchID, the same number as ?hotel= in its ordering link;
+                    85 = Crown Regency Hotel & Towers). Given at setup
+                    (tools/setup-box.ps1 -HotelId).
       responses:
         "200":
           description: Registered
@@ -45,7 +56,7 @@ paths:
                 required: [device_token]
                 properties:
                   device_token: { type: string }
-                  hotel_code: { type: string, example: CRHT }
+        "400": { description: No hotel_id, or no hotel with that ID }
         "404": { description: Unknown or already-used setup code }
 
   /state:
@@ -73,11 +84,19 @@ paths:
                     description: >
                       Set at check-out. The box wipes guest data and the
                       YouTube / Netflix sign-ins, then calls /cleared.
-        "401": { description: Unknown or revoked device token }
+        "401":
+          description: >
+            Unknown or revoked device token (staff removed the box on TV Boxes, or it
+            registered again). The app drops its token and registers again on the next
+            poll, so it shows up on TV Boxes as a new box.
 
   /content:
     get:
       summary: Branding and copy for this hotel
+      description: >
+        No logo or welcome message: the app has them built in (the Crown Regency logo and the
+        welcome line in all its languages). The background photo is photo_url when the hotel
+        uploaded one on Hotel Content; otherwise the app's built-in photo, picked by hotel_id.
       responses:
         "200":
           description: Content
@@ -86,22 +105,43 @@ paths:
               schema:
                 type: object
                 properties:
+                  hotel_id:
+                    type: integer
+                    example: 85
+                    description: >
+                      The hotel's ID (tv_property.id, the branch's ID in the dining system). The
+                      app picks the branch's built-in photo by it (Makati has its own); any other
+                      hotel gets the standard photo. The logo is the same for every branch.
+                  photo_url:
+                    type: string
+                    format: uri
+                    description: >
+                      The background photo uploaded on Hotel Content: a WebP, 1920 px wide at
+                      most, on the server address the box called. Left out when the hotel has
+                      none: the app shows its built-in photo. A new upload always gets a new URL,
+                      so the box downloads it again only when the URL changes, and keeps the last
+                      one for when the server can't be reached.
+                    example: http://192.168.14.26:5050/assets/tv/photos/85-3f2a9c1d.webp
                   hotel_name: { type: string, example: Crown Regency }
                   brand_name:
                     type: string
                     description: Full brand line shown above the Vacant headline; falls back to hotel_name.
                     example: Crown Regency Hotels & Resorts
-                  logo_url: { type: string, format: uri }
-                  photo_url: { type: string, format: uri }
-                  welcome_message:
-                    type: string
-                    example: We're delighted to have you with us.
                   dining_url:
                     type: string
                     format: uri
                     nullable: true
-                    description: The branch's online ordering site, shown as a QR code in the Dining pop-up. One per branch; null hides the QR code.
+                    description: The branch's online ordering site, shown as a QR code on Welcome, opposite the message. One per branch; null hides the QR code.
                     example: https://dining.crownregency.online/?hotel=85
+                  birthday_message:
+                    type: string
+                    nullable: true
+                    description: >
+                      The hotel's birthday message (English, Hotel Content; M_WelcomeMessage
+                      type MTB), switched on. Kept for app builds before 2026-12-09: newer
+                      builds use /guest birthday_greeting. Absent = the app's built-in message,
+                      which every other language always gets.
+                    example: Wishing you a wonderful birthday with us.
                   languages:
                     type: array
                     items:
@@ -118,7 +158,7 @@ paths:
                           type: string
                           nullable: true
                           enum: [dining]
-                          description: dining = also Welcome's Dining button and its pop-up. Null for an ordinary tile.
+                          description: dining = also labels Welcome's Dining QR code (its key and value beside it). Null for an ordinary tile.
                         key: { type: string, example: Dining }
                         value: { type: string, example: Restaurant & Bar }
                         detail: { type: string, example: Breakfast 6-10 AM }
@@ -136,8 +176,65 @@ paths:
                 required: [name]
                 properties:
                   name: { type: string, example: Maria Santos }
-                  check_in: { type: string, format: date }
-                  check_out: { type: string, format: date }
+                  check_in:
+                    type: string
+                    example: 2026-12-03T14:00
+                    description: From Hotelogix, hotel time with no zone, `YYYY-MM-DD` or `YYYY-MM-DDTHH:mm`.
+                  check_out:
+                    type: string
+                    example: 2026-12-07T12:00
+                    description: >
+                      From Hotelogix, hotel time with no zone, `YYYY-MM-DD` or `YYYY-MM-DDTHH:mm`.
+                      The TV shows it as the guest's Check-out tile on Hotel Info (never on
+                      Welcome); without a time it shows the date only.
+                  birthday:
+                    type: boolean
+                    description: >
+                      True on the guest's birthday (month and day of Hotelogix's date of
+                      birth), unless staff switched it off on Rooms, or on the day staff
+                      switched on "Birthday Today" for the room; the Welcome screen then greets "Happy Birthday, name" with
+                      confetti. Absent or false otherwise. /state reports version + 1 on that
+                      day, so the TV switches on and off at midnight by itself.
+                  birthday_name:
+                    type: string
+                    description: Sent only with birthday, when staff typed a name to greet; otherwise the TV greets `name`.
+                    example: Maria
+                  birthday_greeting:
+                    type: object
+                    description: >
+                      Sent only with birthday, when the hotel switched on its Birthday Message
+                      (Hotel Content; M_WelcomeMessage type MTB). As staff typed it: the TV puts
+                      birthday_name (else name) where {GuestName} is, in italics in the title.
+                      English only; other languages get the app's own birthday text.
+                    properties:
+                      title:
+                        type: string
+                        example: "Happy Birthday, {GuestName}!"
+                      message:
+                        type: string
+                        example: Everyone at Crown Regency wishes you a wonderful day, {GuestName}.
+                  welcome:
+                    type: object
+                    description: >
+                      The hotel's Welcome message (Hotel Content, M_WelcomeMessage type MTW), sent
+                      only while it shows: from check-in for its hours (no hours = the whole stay).
+                      English; the TV shows it to guests using English. `{GuestName}` is where the
+                      TV puts the guest's name (in italics in the title). Never contains the room
+                      number or stay dates: the back office refuses {RoomNo} / {CheckOutDate}.
+                    properties:
+                      title: { type: string, example: "Welcome, {GuestName}" }
+                      message: { type: string, example: We are delighted to have you with us. Enjoy your stay! }
+                  reminder:
+                    type: object
+                    description: >
+                      The hotel's Check-out Reminder (type MTR), sent only in its hours before
+                      check-out (a date-only check-out ends with that day). Its title replaces the
+                      small line above the name, its message the text under the red line. /state
+                      reports version + 2 while `welcome` shows and + 4 while `reminder` does, so the
+                      TV fetches /guest again when either starts or ends.
+                    properties:
+                      title: { type: string, example: Check-out Reminder }
+                      message: { type: string, example: "Dear {GuestName}, your check-out is coming up." }
         "404": { description: Room is vacant }
 
   /heartbeat:
@@ -156,6 +253,14 @@ paths:
                   type: string
                   nullable: true
                   description: Never contains guest data.
+                ip:
+                  type: string
+                  nullable: true
+                  example: 192.168.14.31
+                  description: >
+                    The box's own address on the hotel network. The dashboard shows it so staff can
+                    tell boxes apart and assign each to its room. The address the request comes from
+                    is the hotel's public one, shared by every box, so it can't be used for this.
       responses:
         "204": { description: Recorded }
 

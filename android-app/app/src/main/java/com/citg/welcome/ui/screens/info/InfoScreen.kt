@@ -35,6 +35,9 @@ import com.citg.welcome.ui.theme.CitgType
  * content is per hotel and comes from the dashboard, so nothing here is
  * hard-coded.
  *
+ * The guest's own Check-out tile (from [checkOut], the stay's check-out from
+ * Hotelogix) goes in fourth place; with no guest there is none.
+ *
  * A Back button sits bottom-left, for
  * touchscreens and guests who don't think of the remote's Back key (which also
  * works). Focus starts on the first tile, or on Back if the hotel has no tiles.
@@ -42,13 +45,16 @@ import com.citg.welcome.ui.theme.CitgType
 @Composable
 fun InfoScreen(
     content: Content,
+    checkOut: String?,
     onBack: () -> Unit,
 ) {
+    val checkOutTile = rememberCheckOutTile(checkOut)
+    val tiles = remember(content.infoTiles, checkOutTile) { withCheckOut(content.infoTiles, checkOutTile) }
     val firstTile = remember { FocusRequester() }
     val backButton = remember { FocusRequester() }
-    LaunchedEffect(content.infoTiles.isEmpty()) {
+    LaunchedEffect(tiles.isEmpty()) {
         runCatching {
-            if (content.infoTiles.isEmpty()) backButton.requestFocus() else firstTile.requestFocus()
+            if (tiles.isEmpty()) backButton.requestFocus() else firstTile.requestFocus()
         }
     }
 
@@ -57,7 +63,7 @@ fun InfoScreen(
             .fillMaxSize()
             .background(CitgColors.Charcoal)
     ) {
-        HotelBackdropBand(content.photoUrl, height = 300.dp)
+        HotelBackdropBand(content.photoUrl, content.hotelId, height = 300.dp)
 
         LogoCorner(
             logoUrl = content.logoUrl,
@@ -94,7 +100,7 @@ fun InfoScreen(
                 .padding(start = CitgLayout.SafeHorizontal, end = CitgLayout.SafeHorizontal, top = 270.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            val rows = content.infoTiles.chunked(3)
+            val rows = tiles.chunked(3)
             rows.forEachIndexed { rowIndex, row ->
                 // Down from any tile on the last row goes to Back, which sits
                 // under the first column only.

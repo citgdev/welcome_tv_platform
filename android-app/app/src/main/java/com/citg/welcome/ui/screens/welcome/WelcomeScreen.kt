@@ -24,21 +24,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import com.citg.welcome.R
 import com.citg.welcome.data.model.Content
+import com.citg.welcome.data.model.GuestMessage
 import com.citg.welcome.data.model.InfoTile
 import com.citg.welcome.ui.AppLanguage
 import com.citg.welcome.ui.components.Clock
-import com.citg.welcome.ui.components.DiningDialog
+import com.citg.welcome.ui.components.Confetti
+import com.citg.welcome.ui.components.DiningQr
 import com.citg.welcome.ui.components.FitText
 import com.citg.welcome.ui.components.HotelBackdropBand
 import com.citg.welcome.ui.components.LanguageMenuOverlay
@@ -58,6 +60,21 @@ import java.util.Calendar
  * design pixels from screens.html.
  *
  * No room number, no stay dates, no "Dial 0" line — see CLAUDE.md.
+ *
+ * On the guest's birthday ([birthday], switched on by staff for the day) the
+ * small line says "Welcome", the big line "Happy Birthday, name" and the
+ * message is the hotel's birthday message, with confetti falling behind the
+ * text (docs/superpowers/specs/2026-12-04-birthday-screen-design.md).
+ *
+ * The hotel's own Welcome message ([hotelWelcome], its first hours after
+ * check-in) gives the big line and the message, and its Check-out Reminder
+ * ([checkoutReminder], the last hours before check-out) the small line and
+ * the message. Both are English: in another language the reminder shows the
+ * app's own text, and the welcome the app's usual one. A birthday keeps its
+ * greeting; the reminder still takes the small line and the message.
+ *
+ * Dining is a QR code to the ordering site opposite the message (DiningQr),
+ * not a button: Netflix took the Dining button's place (head dev, 2026-12-09).
  */
 @Composable
 fun WelcomeScreen(
@@ -66,9 +83,9 @@ fun WelcomeScreen(
     onYouTube: () -> Unit,
     onNetflix: () -> Unit,
     onInfo: () -> Unit,
-    /** The hotel's Dining tile (hours), or null. */
+    /** The hotel's Dining tile (its label and hours, beside the QR code), or null. */
     diningTile: InfoTile?,
-    /** The branch's ordering site, shown as a QR code, or null. */
+    /** The branch's ordering site, shown as a QR code opposite the message, or null. */
     diningUrl: String?,
     languages: List<AppLanguage>,
     currentLanguage: String,
@@ -78,6 +95,16 @@ fun WelcomeScreen(
     languageLabel: String,
     /** False when the hotel has no Hotel Info tiles (a box on the standard content). */
     infoAvailable: Boolean = true,
+    /** Today is the guest's birthday: greet them and show the confetti. */
+    birthday: Boolean = false,
+    /** The name staff typed to greet on the birthday; null or blank greets [guestName]. */
+    birthdayName: String? = null,
+    /** The hotel's Welcome message, while it shows; null = the app's own welcome. */
+    hotelWelcome: GuestMessage? = null,
+    /** The hotel's Check-out Reminder, in its last hours before check-out. */
+    checkoutReminder: GuestMessage? = null,
+    /** The hotel's birthday title and message, on the birthday; null = the app's own. */
+    birthdayGreeting: GuestMessage? = null,
 ) {
     val firstButton = remember { FocusRequester() }
     val languageButton = remember { FocusRequester() }
@@ -116,43 +143,72 @@ fun WelcomeScreen(
         }
     }
 
-    // Dining opens a pop-up like the Wi-Fi one (DiningDialog); Back closes it
-    // and focus goes back to the Dining button, the first in the row.
-    val showDining = diningTile != null || diningUrl != null
-    var diningOpen by remember { mutableStateOf(false) }
-    var focusDiningButton by remember { mutableStateOf(false) }
-    fun closeDining() {
-        focusDiningButton = true
-        diningOpen = false
-    }
-    BackHandler(enabled = diningOpen) { closeDining() }
-    LaunchedEffect(diningOpen) {
-        if (!diningOpen && focusDiningButton) {
-            runCatching { firstButton.requestFocus() }
-            focusDiningButton = false
-        }
-    }
-
-    val overlayOpen = languageMenuOpen || wifiQrOpen || diningOpen
+    val overlayOpen = languageMenuOpen || wifiQrOpen
     val buttonFocus = Modifier.focusProperties { canFocus = !overlayOpen }
 
     // Focus must land somewhere the moment the screen appears (plan section 4):
     // the first button in the row, which is Language only when it's alone.
-    val languageFirst = !showDining && !youTubeAvailable && !netflixAvailable && !infoAvailable
+    val languageFirst = !youTubeAvailable && !netflixAvailable && !infoAvailable
     LaunchedEffect(Unit) {
         runCatching { (if (languageFirst) languageButton else firstButton).requestFocus() }
     }
 
-    val greeting = stringResource(
-        greetingFor(remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) })
-    )
+    // The hotel writes its messages in English only.
+    val english = currentLanguage == "en"
+    val welcomeTitle = hotelWelcome?.title?.trim()?.takeIf { english && it.isNotEmpty() }
+    val welcomeText = hotelWelcome?.message?.trim()?.takeIf { english && it.isNotEmpty() }
+    val birthdayGuest = birthdayName?.trim()?.takeIf { it.isNotEmpty() } ?: guestName
+    val birthdayTitle = birthdayGreeting?.title?.trim()?.takeIf { birthday && english && it.isNotEmpty() }
+    val birthdayText = birthdayGreeting?.message?.trim()?.takeIf { birthday && english && it.isNotEmpty() }
+
+    val greeting = when {
+        checkoutReminder != null ->
+            checkoutReminder.title.trim().takeIf { english && it.isNotEmpty() }
+                ?: stringResource(R.string.checkout_reminder_title)
+        birthday -> stringResource(R.string.birthday_eyebrow)
+        else -> stringResource(greetingFor(remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }))
+    }
+    val headline = if (birthdayTitle != null) {
+        hotelHeadline(birthdayTitle, birthdayGuest)
+    } else if (birthday) {
+        welcomeHeadline(
+            prefix = stringResource(R.string.birthday_guest_prefix),
+            guestName = birthdayGuest,
+            suffix = stringResource(R.string.birthday_guest_suffix),
+        )
+    } else if (welcomeTitle != null) {
+        hotelHeadline(welcomeTitle, guestName)
+    } else {
+        welcomeHeadline(
+            prefix = stringResource(R.string.welcome_guest_prefix),
+            guestName = guestName,
+            suffix = stringResource(R.string.welcome_guest_suffix),
+        )
+    }
+    // The hotel writes its birthday message in English only: other languages
+    // get the app's own message in the guest's language.
+    val message = when {
+        checkoutReminder != null ->
+            checkoutReminder.message.trim().takeIf { english && it.isNotEmpty() }?.let { withName(it, guestName) }
+                ?: stringResource(R.string.checkout_reminder_message)
+        birthdayText != null -> withName(birthdayText, birthdayGuest)
+        birthday ->
+            content.birthdayMessage?.trim()?.takeIf { it.isNotEmpty() && english }?.let { withName(it, birthdayGuest) }
+                ?: stringResource(R.string.birthday_message)
+        welcomeText != null -> withName(welcomeText, guestName)
+        else -> content.welcomeMessage.ifBlank { stringResource(R.string.welcome_message) }
+    }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(CitgColors.Charcoal)
     ) {
-        HotelBackdropBand(content.photoUrl)
+        HotelBackdropBand(content.photoUrl, content.hotelId)
+
+        // Over the photo, under the logo, the text and the buttons: it never
+        // covers a focused button's glow.
+        if (birthday) Confetti(modifier = Modifier.fillMaxSize())
 
         LogoCorner(logoUrl = content.logoUrl, modifier = Modifier.align(Alignment.TopStart))
 
@@ -187,6 +243,13 @@ fun WelcomeScreen(
                 .fillMaxWidth()
                 .padding(start = CitgLayout.SafeHorizontal, end = CitgLayout.SafeHorizontal, bottom = 44.dp)
         ) {
+            // The welcome text on the left; Dining's QR code opposite it, its
+            // bottom in line with the message's.
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+            Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = greeting.uppercase(),
                 style = CitgType.Eyebrow,
@@ -194,13 +257,13 @@ fun WelcomeScreen(
             )
 
             FitText(
-                text = welcomeHeadline(
-                    prefix = stringResource(R.string.welcome_guest_prefix),
-                    guestName = guestName,
-                    suffix = stringResource(R.string.welcome_guest_suffix),
-                ),
+                text = headline,
                 style = CitgType.Headline,
                 color = CitgColors.Text,
+                // Below the usual half size: a long name with a long greeting
+                // (Japanese "… 様、お誕生日おめでとうございます", German
+                // "Alles Gute zum Geburtstag, …") was cut off at half size.
+                minScale = 0.35f,
                 modifier = Modifier
                     .padding(top = 10.dp)
                     .widthIn(max = 900.dp),
@@ -215,11 +278,23 @@ fun WelcomeScreen(
             )
 
             Text(
-                text = content.welcomeMessage.ifBlank { stringResource(R.string.welcome_message) },
+                text = message,
                 style = CitgType.Message,
                 color = CitgColors.TextSecondary,
+                // The hotel's text can be up to 300 characters: never let it
+                // push the guest's name up into the photo.
+                maxLines = 4,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.widthIn(max = 660.dp),
             )
+            }
+
+            DiningQr(
+                orderUrl = diningUrl,
+                tile = diningTile,
+                modifier = Modifier.padding(start = 40.dp),
+            )
+            }
 
             Spacer(modifier = Modifier.height(77.dp))
 
@@ -229,15 +304,14 @@ fun WelcomeScreen(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 var first = true
-                if (showDining) {
-                    // First, where My Bill was: the hotel's own restaurant
-                    // before the streaming apps. Its line is the tile's value.
+                // First, where Dining was (and My Bill before it).
+                if (netflixAvailable) {
                     MenuButton(
-                        label = stringResource(R.string.btn_dining),
-                        sub = diningTile?.value?.takeIf { it.isNotBlank() },
-                        icon = painterResource(R.drawable.ic_dining),
-                        glyphColor = CitgColors.SoftRed,
-                        onClick = { diningOpen = true },
+                        label = stringResource(R.string.btn_netflix),
+                        sub = stringResource(R.string.btn_netflix_sub),
+                        glyph = "N",
+                        glyphColor = CitgColors.Red,
+                        onClick = onNetflix,
                         focusRequester = firstButton,
                         modifier = Modifier.weight(1f).then(buttonFocus),
                     )
@@ -250,18 +324,6 @@ fun WelcomeScreen(
                         glyph = "▶",
                         glyphColor = CitgColors.SoftRed,
                         onClick = onYouTube,
-                        focusRequester = if (first) firstButton else null,
-                        modifier = Modifier.weight(1f).then(buttonFocus),
-                    )
-                    first = false
-                }
-                if (netflixAvailable) {
-                    MenuButton(
-                        label = stringResource(R.string.btn_netflix),
-                        sub = stringResource(R.string.btn_netflix_sub),
-                        glyph = "N",
-                        glyphColor = CitgColors.Red,
-                        onClick = onNetflix,
                         focusRequester = if (first) firstButton else null,
                         modifier = Modifier.weight(1f).then(buttonFocus),
                     )
@@ -288,13 +350,6 @@ fun WelcomeScreen(
             }
         }
 
-        DiningDialog(
-            visible = diningOpen && showDining,
-            tile = diningTile,
-            orderUrl = diningUrl,
-            modifier = Modifier.fillMaxSize(),
-        )
-
         if (wifi != null) {
             WifiQrDialog(
                 visible = wifiQrOpen,
@@ -315,9 +370,30 @@ fun WelcomeScreen(
     }
 }
 
+/** Where the hotel's text says {GuestName} (any spacing inside the braces). */
+private val GuestNamePlaceholder = Regex("""\{\s*GuestName\s*\}""")
+
+private fun withName(text: String, guestName: String): String =
+    text.replace(GuestNamePlaceholder, Regex.escapeReplacement(guestName))
+
 /**
- * "Welcome, " upright, the guest's name italic — as approved. Some languages
- * put the greeting after the name (Japanese "… 様、ようこそ"), hence [suffix].
+ * The hotel's title, e.g. "Welcome, {GuestName}": the name in italics where
+ * {GuestName} is, as in the app's own headline. No {GuestName}: the title as
+ * it is.
+ */
+private fun hotelHeadline(title: String, guestName: String): AnnotatedString {
+    val match = GuestNamePlaceholder.find(title) ?: return AnnotatedString(title)
+    return welcomeHeadline(
+        prefix = title.substring(0, match.range.first),
+        guestName = guestName,
+        suffix = withName(title.substring(match.range.last + 1), guestName),
+    )
+}
+
+/**
+ * "Welcome, " (or "Happy Birthday, ") upright, the guest's name italic — as
+ * approved. Some languages put the greeting after the name (Japanese
+ * "… 様、ようこそ"), hence [suffix].
  */
 private fun welcomeHeadline(prefix: String, guestName: String, suffix: String): AnnotatedString =
     buildAnnotatedString {

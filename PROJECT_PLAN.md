@@ -13,7 +13,7 @@ A small Android box behind each room TV (plugged into HDMI) runs a native app th
 - shows a **personalised welcome** while the room is occupied,
 - opens the **YouTube** and **Netflix** apps already installed on the box,
 - shows **Hotel Info** (dining, pool & gym, spa, check-out, room service, front desk),
-- has a **Dining** button on Welcome: a pop-up with the restaurant hours and a QR code to order
+- shows a **Dining** QR code on Welcome, opposite the message, with the restaurant hours: guests scan it to order
   from the branch's online ordering site on the guest's phone,
 - returns to a **standard Vacant screen** at checkout, clearing all guest data and streaming sign-ins.
 
@@ -27,19 +27,36 @@ live TV channels, any direct box → Hotelogix connection.
 ## 2. Architecture
 
 ```
-Hotelogix PMS API ──► CITG server (dining system's existing server + DB, new tv_ tables)
+Hotelogix PMS API ──► CITG server (dining system's server, hotel_system DB)
                          │  /api/tv/*  (HTTPS, JSON, device token)
                          ▼
                Android box (Kotlin app) ──HDMI──► room TV
 ```
 
 - **Hotelogix API** is called by the **server only**. Hotelogix credentials never go on a box.
-  - Get check-ins, checkouts, room moves and guest names.
+  - Hotelogix gives only: hotel ID, hotel name, guest name, room number and check-in/check-out
+    (date and time) (confirmed 2026-12-07). So:
+    - the hotel name on the TV is Hotelogix's, read-only on Hotel Content once it has arrived;
+    - date of birth: **updated 2026-12-09**, Hotelogix's guest record has `dob` (and mobile and
+      email, which we never store). The birthday greeting starts by itself on the guest's birthday
+      (only the month and day are kept, `T_GuestStay.BirthMonthDay`, `tv/sql/010`); staff can still
+      switch it on for any day, or off, on Rooms. See `server-api/hotelogix-guest.md`;
+    - rooms arrive only with guest stays (no full room list): there is no room table, a room is
+      the room number on a box or a stay; staff type a new one while putting a box in it.
+  - The logo and welcome message are built into the app (one logo for every branch). The hotel
+    photo is uploaded per branch on Hotel Content (added 2026-12-07); a branch with none shows the
+    app's built-in photo, picked by the hotel ID (Makati has its own, the rest show the Cebu
+    tower); the guest's
+    check-out shows on Hotel Info as their own Check-out tile.
   - Use webhooks if Hotelogix offers them; otherwise poll.
   - If the dining system already connects to Hotelogix, reuse that connection.
 - **Server and DB:** same cloud server and database as the CITG dining system.
-  - TV data lives in its own `tv_` tables (or schema).
-  - The TV API uses its own DB user limited to `tv_` tables.
+  - Since 2026-12-09 the Dining system uses `hotel_system` (the head dev copied the Dining tables
+    into it; the old `dining` DB is still on production). The Guest TV code has its own connection
+    `guest_tv`, also `hotel_system`. TV data is
+    in her `M_TVBox`, `T_GuestStay`, `M_WelcomeMessage` and our `M_TVHotelContent`,
+    `M_TVInfoTile`, `T_TVEventLog` (`tv/sql/008_hotel_system_guest_tv.sql`).
+  - The TV API uses its own DB user limited to those tables.
   - Boxes never touch the DB.
   - State checks: one per room every 10 s (500 rooms ≈ 50 req/s), so answer from a cache.
 - **Boxes** sit on a dedicated TV VLAN per hotel, outbound HTTPS only, no inbound access.
@@ -72,16 +89,18 @@ Vacant ──guest checks in──► Welcome ──Hotel Info──► Hotel In
 Welcome ──YouTube / Netflix──► installed app ──Home──► Welcome
 ```
 The **server** decides Vacant vs Welcome. The remote only moves between Welcome, Hotel Info,
-Language, YouTube and Netflix; Dining, Wi-Fi and Language open over Welcome without leaving it. Changing screen is a short fade (0.32 s, with a
+Language, YouTube and Netflix; Wi-Fi and Language open over Welcome without leaving it. Changing screen is a short fade (0.32 s, with a
 slight slide for Hotel Info); check-in, check-out and outages fade more slowly (0.6 s).
 
 ### Screens
 | Screen | When | Shows | Buttons |
 |---|---|---|---|
-| Welcome | Occupied | Logo corner, clock + date, "Good evening" (time-of-day), "Welcome, *[guest name]*", red accent line, "We're delighted to have you with us.", hotel photo, Wi-Fi under the date (network name and password; OK on it shows a QR code to join) | Dining, YouTube, Netflix, Hotel Info, Language |
-| Vacant | Vacant or status unknown | Logo corner, clock + date, "Welcome to *Crown Regency*", language chips, hotel photo | YouTube, Netflix, Hotel Info |
-| Dining pop-up | Dining on Welcome | Opens over Welcome like the Wi-Fi pop-up (fades in; the remote's Back key closes it and focus returns to Dining — no on-screen Back button). Left: a QR code to the branch's online ordering site (`dining_url`, e.g. dining.crownregency.online/?hotel=85 for CRHT), "Scan to order" and the address under it; the guest orders and pays on their own phone. Right: the hotel's Dining tile (marked `"role": "dining"`) — its label, its value, each line of its details. Either side may be missing; the Dining button is hidden when both are | Remote's Back |
-| Hotel Info | From Welcome/Vacant | 6 tiles: Dining, Pool & Gym, Spa, Check-out, Room service, Front desk (content per hotel from dashboard). No Wi-Fi tile: Welcome already shows it, with its QR code | Back |
+| Welcome | Occupied | Logo corner, clock + date, "Good evening" (time-of-day), "Welcome, *[guest name]*", red accent line, "We're delighted to have you with us.", hotel photo, Wi-Fi under the date (network name and password; OK on it shows a QR code to join) | Netflix (where Dining was), YouTube, Hotel Info, Language; Dining is a QR code opposite the message |
+| Welcome on a birthday | Occupied, and it is the guest's birthday from Hotelogix's `dob` (unless staff switched it off on Rooms), or staff switched on "Birthday Today" for the room (`birthday: true` on `/guest`, that day only) | As Welcome, but "Welcome" as the small line, the hotel's birthday title and message from Hotel Content in English (M_WelcomeMessage type MTB, `{GuestName}` = the name staff typed, else the guest name, italic in the title), else the built-in "Happy Birthday, *[name]*" and message (always in other languages), and confetti falling behind the text. Never on Vacant or during an outage | As Welcome |
+| Welcome with the hotel's messages | Occupied, guest using English, and the hotel switched them on (Hotel Content > Welcome Messages, the head dev's `M_WelcomeMessage`) | The Welcome message's title as the big line ("Welcome, *{GuestName}*") and its text, for its hours after check-in; the Check-out Reminder's title as the small line and its text, for its hours before check-out. Only `{GuestName}` is filled in: never the room number or stay dates. Other languages: the app's own welcome, and its own reminder text | As Welcome |
+| Vacant | Vacant or status unknown | Logo corner, clock + date, "Welcome to *Crown Regency*", hotel photo | YouTube, Netflix, Hotel Info, Language (as on Welcome; the language chips were dropped on 2026-12-07) |
+| Dining on Welcome | Occupied, when the branch has an ordering site | Not a button or pop-up since 2026-12-09 (head dev): a QR code to the branch's online ordering site (`dining_url`, e.g. dining.crownregency.online/?hotel=85 for CRHT) opposite the welcome message, lined up with the clock and buttons on the right, its bottom in line with the message's. Under it, centred: the Dining tile's label (marked `"role": "dining"`, else "Dining"), "Scan to order" and the tile's value (its hours). Nothing to press: the guest scans, orders and pays on their own phone. Hidden when there is no ordering site | — |
+| Hotel Info | From Welcome/Vacant | 6 tiles: Dining, Pool & Gym, Spa, Check-out, Room service, Front desk (content per hotel from dashboard; the Check-out tile is the guest's own check-out date and time from Hotelogix, made by the app, only while the room is occupied). No Wi-Fi tile: Welcome already shows it, with its QR code | Back |
 | Language list | Guest presses Language on Welcome | Opens over Welcome (no new screen), above the Language button: "Choose your language" (shown in the language under focus), each language by its own name plus its name in the current language, the one in use ticked. OK switches the whole app at once and closes the list; Back closes it unchanged. Goes back to English at check-out | — |
 
 **Do not show** the room number, stay dates or "Dial 0" lines on Welcome.
@@ -139,11 +158,11 @@ room from the token; the app never sends a room number.
 
 | Call | Purpose | When |
 |---|---|---|
-| `POST /api/tv/register` | Swap a one-time setup code (from dashboard) for the device token | Once at install |
+| `POST /api/tv/register` | The box adds itself (`BOX-<Android ID>` and its hotel ID) and gets its device token; that hotel's staff then assign it to a room in the dashboard | First start |
 | `GET /api/tv/state` | `occupied`/`vacant` + `version` + `clear_apps` | Every 10 s |
 | `GET /api/tv/content` | Hotel name, logo URL, photo URL, colours, messages per language, Hotel Info tiles | Start-up and when `version` changes |
-| `GET /api/tv/guest` | Guest name, stay dates | When occupied and `version` changes |
-| `POST /api/tv/heartbeat` | App version, IP, uptime, last error (no guest data) | Every 60 s |
+| `GET /api/tv/guest` | Guest name, check-in and check-out (the check-out shows on Hotel Info only); `birthday` and `birthday_name` on the birthday day; `welcome` and `reminder` (the hotel's messages) while they show | When occupied and `version` changes |
+| `POST /api/tv/heartbeat` | App version, the box's hotel-network IP (how staff find it in the dashboard), uptime, last error (no guest data) | Every 60 s |
 | `POST /api/tv/cleared` | Confirms the checkout wipe finished, so the server can reset `clear_apps` | After a checkout wipe |
 
 - `version` increases whenever anything for that room changes.
@@ -151,10 +170,10 @@ room from the token; the app never sends a room number.
 - Languages in `/content`: `languages` lists the codes the guest can pick, in order (empty = all the
   app has). `welcome_messages` holds the welcome line per language code, and each Hotel Info tile can
   carry `translations: { "<code>": { key, value, detail } }`; anything missing falls back to the
-  English text. A tile with `"role": "dining"` is also Welcome's Dining button (label from the
-  app, the tile's value under it) and its pop-up. `dining_url` is the branch's online ordering site
-  (one per branch: CRHT Cebu and CRHT Makati each have their own; the dining system tells them apart with `?hotel=`, e.g. `https://dining.crownregency.online/?hotel=85` for CRHT), shown as a QR code on the
-  Dining pop-up; only `http(s)://` addresses are used. See `mock-api/content.json`.
+  English text. A tile with `"role": "dining"` also labels Welcome's Dining QR code (its label and
+  value beside the code). `dining_url` is the branch's online ordering site
+  (one per branch: CRHT Cebu and CRHT Makati each have their own; the dining system tells them apart with `?hotel=`, e.g. `https://dining.crownregency.online/?hotel=85` for CRHT), shown as a QR code on
+  Welcome, opposite the message; only `http(s)://` addresses are used. See `mock-api/content.json`.
 - Guest Wi-Fi in `/content`: `wifi: { ssid, password, security, hidden }`, set per hotel in the
   dashboard. `security` is `WPA` (WPA/WPA2/WPA3), `WEP` or `nopass`. The app builds the standard
   `WIFI:T:WPA;S:…;P:…;;` QR code from it; no `wifi` or a blank `ssid` hides the line.
@@ -176,11 +195,11 @@ Mock responses for development are in `mock-api/`.
     name); and the app's built-in standard content (Crown Regency name, logo and photo,
     the app's own text) for a box that has never reached the server.
   - The logo and photo are downloaded to the box. One is fetched again only when its URL changes,
-    so the dashboard must give a replaced image a new URL.
+    so a replaced image must get a new URL. (The logo is always the built-in one. The photo is
+    sent as `photo_url` once a hotel uploads one on Hotel Content; every upload gets a new URL.)
   - Server down for ~30 s: the **standard screen** is the Vacant layout with the saved content,
     plus the Wi-Fi under the date (the guest may still be in the room). No guest name.
-    It picks the language as Welcome does (Language button and list) instead of Vacant's chips, with
-    Welcome's full-width button row: YouTube, Netflix, Hotel Info, Language.
+    Its buttons are Vacant's: YouTube, Netflix, Hotel Info, Language.
     Back to Welcome within ~10 s of the server answering.
   - No network at all: YouTube and Netflix show "… isn't available right now" instead of opening.
   - Hotel Info is hidden while there are no tiles (a box on the built-in content).
@@ -311,9 +330,13 @@ launcher, allows opening after boot, and with `-DeviceOwner` sets device owner. 
    ```
    The pilot MXQ Pro needs this: its firmware opens `com.droidlogic.mboxlauncher` at boot and blocks
    other apps' boot start ("process is bad" in the log). With it off, our app is the only home app.
-5. Enter the room setup code.
-6. Turn off sleep.
-7. Test a power cut.
+5. Open the app with the box's hotel ID: `adb shell am start -n com.citg.welcome/.MainActivity --ei hotel_id 85`
+   (`setup-box.ps1 -HotelId 85` does this). The hotel ID is the branch's ID in the dining system,
+   the number in its ordering link (`?hotel=85` = Crown Regency Hotel & Towers). Without it the box
+   doesn't register.
+6. In that hotel's TV Boxes page in the dashboard, find the box by its IP and pick its room.
+7. Turn off sleep.
+8. Test a power cut.
 
 This setup can't lock Settings or clear sign-ins.
 
@@ -329,8 +352,8 @@ This setup can't lock Settings or clear sign-ins.
    adb shell appops set com.citg.welcome SYSTEM_ALERT_WINDOW allow
    ```
    The `dpm` line must print `Success: Device owner set`.
-5. Restart the box.
-6. Enter the room setup code.
+5. Open the app with its hotel ID (`am start ... --ei hotel_id 85`, as in Setup A), then restart the box.
+6. In that hotel's TV Boxes page in the dashboard, find the box by its IP and pick its room.
 7. If YouTube or Netflix needs an update, sign in to Play Store with the **hotel** Google account.
 8. Turn USB debugging off.
 9. Test: power cut, check-in name, checkout clears name + sign-ins, guests can't open Settings.
@@ -346,7 +369,8 @@ Windows note: if PowerShell blocks `claude`/npm scripts, use `claude.cmd`, or ru
 - [ ] Check-in in Hotelogix shows Welcome with the right name within 60 s
 - [ ] Checkout returns to Vacant within 60 s and removes the name
 - [ ] YouTube and Netflix sign-ins cleared after checkout
-- [ ] Dining on Welcome opens the pop-up with the hours; its QR code, scanned with a phone, opens the branch's ordering site; a change in the dashboard shows on the TV
+- [ ] Dining's QR code on Welcome, scanned with a phone from the bed, opens the branch's ordering site; its hours and a change in the dashboard show on the TV
+- [ ] Hotel Info shows the guest's own check-out date and time; a late check-out set in Hotelogix shows within 60 s
 - [ ] Room move: old room → Vacant, new room → Welcome
 - [ ] Server unplugged → standard screen within ~30 s, with the hotel photo, Hotel Info and Wi-Fi, no guest name
 - [ ] Server unplugged, then box restarted → standard screen with the saved photo and Hotel Info (not a bare screen)
@@ -362,6 +386,7 @@ Windows note: if PowerShell blocks `claude`/npm scripts, use `claude.cmd`, or ru
 
 ## 13. Open questions
 - Hotelogix API: access and credentials per hotel? Webhooks or polling (how often)?
+- Does Hotelogix's check-out carry a time, or only a date? (Date only: the Check-out tile shows the date alone, and the TV clears when that day is over.)
 - Dining backend language and framework (decides the `server-api` stack).
 - ~~Which languages version 1 needs.~~ The app ships English, Filipino, Chinese (Simplified),
   Japanese, Korean, Hindi, Spanish, French, German and Russian; each hotel picks which to offer.

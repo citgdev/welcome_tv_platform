@@ -11,6 +11,12 @@
     <string name="welcome_hotel_prefix">""</string>
     <string name="welcome_hotel_suffix">"에 오신 것을 환영합니다"</string>
     <string name="welcome_message">"함께해 주셔서 기쁩니다."</string>
+    <string name="birthday_eyebrow">"환영합니다"</string>
+    <string name="birthday_guest_prefix">""</string>
+    <string name="birthday_guest_suffix">" 님, 생일 축하합니다"</string>
+    <string name="birthday_message">"저희와 함께 행복한 생일 보내시길 바랍니다."</string>
+    <string name="checkout_reminder_title">"체크아웃 안내"</string>
+    <string name="checkout_reminder_message">"곧 체크아웃 시간입니다. 소지품을 확인하시고 카드 키는 프런트 데스크에 반납해 주세요."</string>
     <string name="vacant_message">"편히 쉬세요. 언어를 선택해 시작하세요."</string>
 
     <!-- Buttons -->
@@ -27,6 +33,7 @@
     <!-- Hotel info -->
     <string name="info_title">"호텔 안내"</string>
     <string name="info_subtitle">"투숙 중 필요한 모든 정보"</string>
+    <string name="info_checkout">"체크아웃"</string>
 
     <!-- Wi-Fi -->
     <string name="wifi_title">"와이파이"</string>

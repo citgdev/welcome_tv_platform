@@ -52,9 +52,14 @@ next 10-second poll. No restart needed.
 | Create an empty file `DOWN` in this folder (`New-Item DOWN`) | get 503 for every request, as if the CITG server were down: the standard screen within ~30 s, with the saved photo, Hotel Info and Wi-Fi |
 | Delete `DOWN` | return to Welcome on the next poll |
 | Restart the box while `DOWN` exists | open on the standard screen with the saved content, not a bare one |
-| Remove `"role": "dining"` from the first tile in `content.json` | hide the Dining button on Welcome on the next content refresh |
-| Remove `"dining_url"` from `content.json` | drop the QR code from the Dining pop-up |
+| Create an empty file `BIRTHDAY` in this folder (`New-Item BIRTHDAY`) | the birthday greeting on Welcome within ~10 s: "Happy Birthday, name" with confetti (`birthday_name` in `guest.json` greets that name instead; `birthday_message` in `content.json` is the English message) |
+| Delete `BIRTHDAY` | the normal Welcome on the next poll |
+| Remove `"role": "dining"` from the first tile in `content.json` | Welcome's Dining QR code shows "Dining" and no hours on the next content refresh |
+| Remove `"dining_url"` from `content.json` | hide the Dining QR code on Welcome |
+| Set `"hotel_id"` in `content.json` to Makati's ID, `87` | show the Makati photo instead of the Cebu one, on the next content refresh |
 | Set `"clear_apps": true` | wipe streaming sign-ins, then POST `/cleared` (watch the log) |
 
-`POST /register` accepts any code and hands back a token, so the setup screen
-can be exercised without the dashboard.
+`POST /register` accepts any box with a `hotel_id` and hands back a token, so
+registration can be exercised without the dashboard. A box with no hotel ID
+gets 400. To give the emulator one, open the app the way the setup script does:
+`adb shell am start -n com.citg.welcome/.MainActivity --ei hotel_id 85`.

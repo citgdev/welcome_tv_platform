@@ -11,6 +11,12 @@
     <string name="welcome_hotel_prefix">"欢迎光临 "</string>
     <string name="welcome_hotel_suffix">""</string>
     <string name="welcome_message">"很高兴您选择入住我们酒店。"</string>
+    <string name="birthday_eyebrow">"欢迎"</string>
+    <string name="birthday_guest_prefix">"生日快乐，"</string>
+    <string name="birthday_guest_suffix">""</string>
+    <string name="birthday_message">"祝您在这里度过一个美好的生日。"</string>
+    <string name="checkout_reminder_title">"退房提醒"</string>
+    <string name="checkout_reminder_message">"您的退房时间即将到来。请带好随身物品，并将房卡交还前台。"</string>
     <string name="vacant_message">"宾至如归，请随意。请先选择您的语言。"</string>
 
     <!-- Buttons -->
@@ -27,6 +33,7 @@
     <!-- Hotel info -->
     <string name="info_title">"酒店信息"</string>
     <string name="info_subtitle">"入住期间所需的一切"</string>
+    <string name="info_checkout">"退房"</string>
 
     <!-- Wi-Fi -->
     <string name="wifi_title">"无线网络"</string>

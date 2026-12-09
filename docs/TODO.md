@@ -20,11 +20,32 @@ first build; the dependency versions in `gradle/libs.versions.toml` were pinned 
 
 ## Server
 
-- [ ] Create the `tv_` tables (`server-api/db/schema.sql`) in the dining database.
+- [x] Guest TV tables in `hotel_system` (head dev's `M_TVBox`, `T_GuestStay` + our `tv/sql/008`), local dev 2026-12-09.
+- [ ] Run `008` on production `hotel_system`; ask the head dev to remove her test box/stay in room 101.
+- [x] Welcome message + Check-out Reminder (her `M_WelcomeMessage`) on Hotel Content and the TV, 2026-12-09.
+      Only {GuestName}: {RoomNo} / {CheckOutDate} refused (CLAUDE.md). WelcomeImage not used yet.
+- [ ] Head dev: tell her {RoomNo} / {CheckOutDate} are refused; her prod rows 1-2 still have them, so the
+      TVs skip those messages until staff fix them on Hotel Content. Ask what WelcomeImage is for.
+- [x] Box name + MAC (her `M_TVBox.TVBoxName`, `MACAddress`) on TV Boxes, typed by staff, 2026-12-09.
+- [x] TV Boxes: Removed filter + Restore, Added / Last change by whom (`AddedByUserID`, `UpdatedByUserID`), 2026-12-09.
+- [x] Guest Stays page (read-only list of her `T_GuestStay`, status + room/name search), 2026-12-09.
+- [ ] Run `tv/sql/009_guest_stays_page.sql` on production `profile_management`, then tick Guest Stays for the
+      Guest TV groups in User Access > Assign Modules (done locally: copied from Rooms).
+- [ ] Head dev: box adding, ExternalStayID.
 - [ ] Create the restricted `citg_tv` database user.
 - [ ] Implement the seven endpoints in `server-api/openapi.yaml`.
 - [ ] Answer `/state` from a cache, not a query per poll — 500 rooms is ~50 req/s.
-- [ ] Hotelogix sync job: check-in, check-out, room move.
+- [ ] Hotelogix guest record (`server-api/hotelogix-guest.md`): ask where the room number and times are,
+      every `status` value, the `dob` format; head dev: `guestId` is text but `CustomerID` is BIGINT;
+      birthday from `dob`: decided automatic + staff switch, built 2026-12-09.
+- [x] Birthday message in her `M_WelcomeMessage` (new type MTB, `tv/sql/011`), set on Hotel Content with a title, 2026-12-09.
+- [ ] Run `tv/sql/011_birthday_message.sql` on production `hotel_system` (adds MessageType MTB to `M_Reference`,
+      copies each hotel's old birthday message); tell the head dev first. Until then the editor says "not available yet".
+- [ ] Run `tv/sql/010_guest_birthday.sql` on production `hotel_system` (adds `BirthMonthDay`, `BirthdayAuto`
+      to her `T_GuestStay`); tell the head dev first.
+- [ ] Hotelogix sync job: check-in, check-out, room move. The receiving side is done
+  (dining `tv/services.py`: `sync_stays`, `apply_stay`, `end_stay`; `manage.py tv_stay` to test a TV);
+  only the call to Hotelogix is left, it needs API credentials.
 - [ ] Setup-code generation + device-token issuing in the CITG dashboard.
 
 ## TV app
@@ -35,11 +56,27 @@ first build; the dependency versions in `gradle/libs.versions.toml` were pinned 
 - [ ] Language picker on the Welcome screen — the button is wired to nothing yet
       (the chips on Vacant do work).
 - [ ] Translate `strings.xml`; the picker only changes the label today.
+- [x] Birthday Welcome: greeting, message and confetti, 10 languages (2026-12-09, emulator).
+- [ ] Birthday confetti on the MXQ Pro box: smooth while moving between buttons and opening
+      Language, Dining and the Wi-Fi QR? Report stutter rather than hide it.
 - [ ] Self-update: download the APK from the server, install via `PackageInstaller`
       as device owner.
 - [ ] Lock task mode once device owner is set, so guests can't reach Settings.
 - [ ] Send crash reports with the heartbeat (no guest data).
 - [ ] Replace the placeholder launcher icon and TV banner.
+
+## Later (decided to wait, 2026-12-09)
+
+- [ ] **Room picked during box setup.** `setup-box.ps1 -Room 011` passes the room to the app; the box sends
+      it on its first registration and the server puts it in that room (unless an active box is already
+      there: then it waits on TV Boxes as today). The script prints the room at the end so IT can check it.
+      Once per box (new, replaced or factory-reset box); a move is still done on TV Boxes. Saves staff
+      finding each new box by IP on TV Boxes.
+- [ ] **Setup without the room's TV.** The MXQ Pro's firmware already has adb on (USB, and network on port
+      3222; `userdebug` build), but `ro.adb.secure = 1`: the first connection from a PC still needs
+      "Allow USB debugging?" accepted on a screen, once per box. Options: a prep desk with one monitor in
+      the IT office, or ask the supplier to pre-load the IT PC's adb key on a bulk order. To confirm:
+      factory-reset one box and try to connect with only power and a network cable.
 
 ## Pilot (one room)
 

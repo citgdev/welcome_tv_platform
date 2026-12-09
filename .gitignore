@@ -8,6 +8,7 @@ local.properties
 *.jks
 captures/
 .cxx/
+.kotlin/
 
 # IDE
 .idea/
@@ -21,6 +22,7 @@ desktop.ini
 
 # Mock API outage switch (see mock-api/README.md)
 mock-api/DOWN
+mock-api/BIRTHDAY
 
 # Secrets / local config
 .env

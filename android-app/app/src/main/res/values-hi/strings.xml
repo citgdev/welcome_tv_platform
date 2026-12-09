@@ -11,6 +11,12 @@
     <string name="welcome_hotel_prefix">""</string>
     <string name="welcome_hotel_suffix">" में आपका स्वागत है"</string>
     <string name="welcome_message">"आपकी मेज़बानी करके हमें बहुत खुशी है।"</string>
+    <string name="birthday_eyebrow">"स्वागत है"</string>
+    <string name="birthday_guest_prefix">"जन्मदिन मुबारक हो, "</string>
+    <string name="birthday_guest_suffix">""</string>
+    <string name="birthday_message">"हमारे साथ आपका जन्मदिन शानदार हो।"</string>
+    <string name="checkout_reminder_title">"चेक-आउट रिमाइंडर"</string>
+    <string name="checkout_reminder_message">"आपके चेक-आउट का समय नज़दीक है। कृपया अपना सामान साथ ले जाएँ और की-कार्ड फ्रंट डेस्क पर लौटा दें।"</string>
     <string name="vacant_message">"आराम से रहिए। शुरू करने के लिए अपनी भाषा चुनें।"</string>
 
     <!-- Buttons -->
@@ -27,6 +33,7 @@
     <!-- Hotel info -->
     <string name="info_title">"होटल की जानकारी"</string>
     <string name="info_subtitle">"आपके ठहरने के लिए ज़रूरी सब कुछ"</string>
+    <string name="info_checkout">"चेक-आउट"</string>
 
     <!-- Wi-Fi -->
     <string name="wifi_title">"वाई-फ़ाई"</string>

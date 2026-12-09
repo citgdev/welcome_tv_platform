@@ -21,6 +21,10 @@
  *     delete the file and the TV recovers on its next poll.
  *   - Set "clear_apps": true -> the box wipes streaming sign-ins and POSTs
  *     /cleared, which this server logs.
+ *   - Birthday: create an empty file named BIRTHDAY next to this one. /guest
+ *     then answers "birthday": true (with "birthday_name" from guest.json, if
+ *     set) and /state reports version + 1, as the real server does, so the TV
+ *     switches within ~10 s. Delete the file to switch it off.
  */
 
 const http = require('http');
@@ -28,6 +32,11 @@ const fs = require('fs');
 const path = require('path');
 
 const PORT = Number(process.argv[2]) || 8080;
+
+/** True while the BIRTHDAY switch file exists next to this server. */
+function birthdayOn() {
+  return fs.existsSync(path.join(__dirname, 'BIRTHDAY'));
+}
 function readJson(name) {
   const file = path.join(__dirname, `${name}.json`);
   return JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -62,23 +71,6 @@ function serveAsset(res, urlPath) {
     'Cache-Control': 'no-cache',
   });
   res.end(body);
-}
-
-/**
- * Fills in logo_url / photo_url from whatever host the box used to reach us, so
- * the same content.json works from the emulator (10.0.2.2) and from a real box
- * on the LAN. Set either field in content.json to override.
- */
-function withAssetUrls(content, req) {
-  const base = `http://${req.headers.host}`;
-  const out = { ...content };
-  if (!out.logo_url && fs.existsSync(path.join(ASSETS_DIR, 'logo', 'logo.png'))) {
-    out.logo_url = `${base}/assets/logo/logo.png`;
-  }
-  if (!out.photo_url && fs.existsSync(path.join(ASSETS_DIR, 'photos', 'hotel.webp'))) {
-    out.photo_url = `${base}/assets/photos/hotel.webp`;
-  }
-  return out;
 }
 
 function send(res, status, body) {
@@ -124,22 +116,40 @@ const server = http.createServer(async (req, res) => {
       case 'POST /register': {
         const body = await readBody(req);
         if (!body.setup_code) return send(res, 404, { error: 'missing setup_code' });
+        // The hotel the box was set up for (tools/setup-box.ps1 -HotelId).
+        // The real server lists the box in that hotel's TV Boxes page.
+        if (!(Number.isInteger(body.hotel_id) && body.hotel_id > 0)) {
+          return send(res, 400, { error: 'missing hotel_id' });
+        }
+        console.log(`   box ${body.setup_code} registered for hotel ${body.hotel_id}`);
         return send(res, 200, {
           device_token: 'mock-token-' + body.setup_code.toLowerCase(),
-          hotel_code: String(body.setup_code).split('-')[0] || 'CRHT',
         });
       }
 
-      case 'GET /state':
-        return send(res, 200, readJson('state'));
+      case 'GET /state': {
+        const state = readJson('state');
+        // One higher on a birthday, like the real server: the TV sees a new
+        // version and fetches /guest again.
+        if (birthdayOn() && state.state === 'occupied') state.version = (state.version || 0) + 1;
+        return send(res, 200, state);
+      }
 
       case 'GET /content':
-        return send(res, 200, withAssetUrls(readJson('content'), req));
+        // No logo, photo or welcome message: the app has them built in.
+        return send(res, 200, readJson('content'));
 
       case 'GET /guest': {
         const state = readJson('state');
         if (state.state !== 'occupied') return send(res, 404, { error: 'vacant' });
-        return send(res, 200, readJson('guest'));
+        const guest = readJson('guest');
+        if (birthdayOn()) {
+          guest.birthday = true;
+        } else {
+          delete guest.birthday;
+          delete guest.birthday_name; // sent only with the birthday, as the real server
+        }
+        return send(res, 200, guest);
       }
 
       case 'POST /heartbeat': {

@@ -11,6 +11,12 @@
     <string name="welcome_hotel_prefix">"Maligayang pagdating sa "</string>
     <string name="welcome_hotel_suffix">""</string>
     <string name="welcome_message">"Ikinagagalak naming makasama kayo."</string>
+    <string name="birthday_eyebrow">"Maligayang pagdating"</string>
+    <string name="birthday_guest_prefix">"Maligayang kaarawan, "</string>
+    <string name="birthday_guest_suffix">""</string>
+    <string name="birthday_message">"Hangad namin ang isang masayang kaarawan para sa inyo."</string>
+    <string name="checkout_reminder_title">"Paalala sa pag-check-out"</string>
+    <string name="checkout_reminder_message">"Malapit na ang oras ng inyong pag-check-out. Huwag kalimutan ang inyong mga gamit at ibalik ang key card sa front desk."</string>
     <string name="vacant_message">"Maging komportable kayo. Piliin ang inyong wika upang magsimula."</string>
 
     <!-- Buttons -->
@@ -27,6 +33,7 @@
     <!-- Hotel info -->
     <string name="info_title">"Impormasyon ng hotel"</string>
     <string name="info_subtitle">"Lahat ng kailangan ninyo sa inyong pananatili"</string>
+    <string name="info_checkout">"Check-out"</string>
 
     <!-- Wi-Fi -->
     <string name="wifi_title">"Wi-Fi"</string>

@@ -2,10 +2,9 @@ package com.citg.welcome.ui.screens.vacant
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,11 +24,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -41,7 +37,6 @@ import androidx.tv.material3.Text
 import com.citg.welcome.R
 import com.citg.welcome.data.model.Content
 import com.citg.welcome.data.model.Wifi
-import com.citg.welcome.ui.AppLanguage
 import com.citg.welcome.ui.AppLanguages
 import com.citg.welcome.ui.components.Clock
 import com.citg.welcome.ui.components.FitText
@@ -54,16 +49,20 @@ import com.citg.welcome.ui.components.WifiQrDialog
 import com.citg.welcome.ui.components.isShown
 import com.citg.welcome.ui.theme.CitgColors
 import com.citg.welcome.ui.theme.CitgLayout
-import com.citg.welcome.ui.theme.CitgShapes
 import com.citg.welcome.ui.theme.CitgType
 
-/** Vacant's button row is 700 wide with three buttons 14 apart (screens.html). */
-private val VacantButtonWidth = ((700 - 2 * 14) / 3).dp
+/** Vacant's buttons: YouTube, Netflix, Hotel Info and Language, 14 apart. */
+private const val VacantButtonSlots = 4
+private val ButtonGap = 14.dp
 
 /**
  * Shown when the room is vacant, and whenever the server can't confirm it is
  * occupied (plan section 7, docs/design cr-2). It carries no guest data, so it
  * is also what a box falls back to when the network drops.
+ *
+ * The language is picked as on Welcome: a Language button at the end of the
+ * button row opens the language list over the screen (changed 2026-12-07 from
+ * the approved row of language chips, at the user's request).
  */
 @Composable
 fun VacantScreen(
@@ -82,20 +81,19 @@ fun VacantScreen(
      * may still have a guest in it (plan section 7, "Outages").
      */
     wifi: Wifi? = null,
-    /**
-     * The standard screen during an outage (plan section 7). It picks the
-     * language the way Welcome does, with a Language button and its list, so
-     * a guest still in the room finds it where they left it. The real Vacant
-     * screen keeps the approved chips (cr-2).
-     */
-    standard: Boolean = false,
+    /** The chosen language's own name, under "Language" on its button. */
     languageLabel: String = "",
 ) {
     val languages = remember(content.languages) { AppLanguages.offered(content) }
     val firstButton = remember { FocusRequester() }
-    // Again when the screen turns into the standard one (or back): its
-    // buttons change, and focus must not be left on one that's gone.
-    LaunchedEffect(standard) { runCatching { firstButton.requestFocus() } }
+    val languageButton = remember { FocusRequester() }
+
+    // Focus lands on the first button the moment the screen appears; that is
+    // Language only when it's alone in the row.
+    val languageFirst = !youTubeAvailable && !netflixAvailable && !infoAvailable
+    LaunchedEffect(Unit) {
+        runCatching { (if (languageFirst) languageButton else firstButton).requestFocus() }
+    }
 
     // OK on the Wi-Fi line opens its QR code; Back closes it and focus goes
     // back to the line.
@@ -114,9 +112,8 @@ fun VacantScreen(
         }
     }
 
-    // The language list (standard screen only), as on Welcome: opens over
-    // this screen, Back closes it, focus goes back to the Language button.
-    val languageButton = remember { FocusRequester() }
+    // The language list, as on Welcome: opens over this screen, Back closes
+    // it, focus goes back to the Language button.
     var languageMenuOpen by remember { mutableStateOf(false) }
     var focusLanguageButton by remember { mutableStateOf(false) }
     fun closeLanguageMenu() {
@@ -137,7 +134,7 @@ fun VacantScreen(
             .fillMaxSize()
             .background(CitgColors.Charcoal)
     ) {
-        HotelBackdropBand(content.photoUrl)
+        HotelBackdropBand(content.photoUrl, content.hotelId)
 
         LogoCorner(logoUrl = content.logoUrl, modifier = Modifier.align(Alignment.TopStart))
 
@@ -151,13 +148,11 @@ fun VacantScreen(
                         wifi = wifi!!,
                         onShowQr = { wifiQrOpen = true },
                         focusRequester = wifiLine,
+                        // Down goes to Language, the button right under it.
                         modifier = Modifier
                             .padding(top = 6.dp)
                             .then(buttonFocus)
-                            .then(
-                                // Down goes to Language, the button right under it.
-                                if (standard) Modifier.focusProperties { down = languageButton } else Modifier
-                            ),
+                            .focusProperties { down = languageButton },
                     )
                 }
             },
@@ -202,28 +197,13 @@ fun VacantScreen(
                 modifier = Modifier.widthIn(max = 660.dp),
             )
 
-            if (!standard && languages.size > 1) {
-                Row(
-                    modifier = Modifier.padding(top = 22.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    languages.forEach { language ->
-                        LanguageChip(
-                            language = language,
-                            selected = language.code == selectedLanguage,
-                            onClick = { onSelectLanguage(language.code) },
-                        )
-                    }
-                }
-            }
-
-            if (standard) {
-                // Welcome's gap and button row.
-                Spacer(modifier = Modifier.height(77.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
+            // Welcome's gap and button row, 14 apart. Each button is as wide as
+            // when all four are shown, so with Netflix or Hotel Info missing the
+            // rest keep their size rather than stretching across the screen.
+            Spacer(modifier = Modifier.height(77.dp))
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val buttonWidth = (maxWidth - ButtonGap * (VacantButtonSlots - 1)) / VacantButtonSlots
+                Row(horizontalArrangement = Arrangement.spacedBy(ButtonGap)) {
                     var first = true
                     if (youTubeAvailable) {
                         MenuButton(
@@ -233,7 +213,7 @@ fun VacantScreen(
                             glyphColor = CitgColors.SoftRed,
                             onClick = onYouTube,
                             focusRequester = firstButton,
-                            modifier = Modifier.weight(1f).then(buttonFocus),
+                            modifier = Modifier.width(buttonWidth).then(buttonFocus),
                         )
                         first = false
                     }
@@ -245,7 +225,7 @@ fun VacantScreen(
                             glyphColor = CitgColors.Red,
                             onClick = onNetflix,
                             focusRequester = if (first) firstButton else null,
-                            modifier = Modifier.weight(1f).then(buttonFocus),
+                            modifier = Modifier.width(buttonWidth).then(buttonFocus),
                         )
                         first = false
                     }
@@ -256,60 +236,16 @@ fun VacantScreen(
                             glyph = "i",
                             onClick = onInfo,
                             focusRequester = if (first) firstButton else null,
-                            modifier = Modifier.weight(1f).then(buttonFocus),
+                            modifier = Modifier.width(buttonWidth).then(buttonFocus),
                         )
-                        first = false
                     }
                     MenuButton(
                         label = stringResource(R.string.btn_language),
                         sub = languageLabel,
                         glyph = "文",
                         onClick = { languageMenuOpen = true },
-                        focusRequester = if (first) firstButton else languageButton,
-                        modifier = Modifier.weight(1f).then(buttonFocus),
-                    )
-                }
-                return@Column
-            }
-
-            Spacer(modifier = Modifier.height(71.dp))
-
-            // Buttons keep their approved width when YouTube or Netflix is
-            // missing, rather than stretching across the screen.
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                var first = true
-                if (youTubeAvailable) {
-                    MenuButton(
-                        label = stringResource(R.string.btn_youtube),
-                        sub = stringResource(R.string.btn_youtube_sub),
-                        glyph = "▶",
-                        glyphColor = CitgColors.SoftRed,
-                        onClick = onYouTube,
-                        focusRequester = firstButton,
-                        modifier = Modifier.width(VacantButtonWidth),
-                    )
-                    first = false
-                }
-                if (netflixAvailable) {
-                    MenuButton(
-                        label = stringResource(R.string.btn_netflix),
-                        sub = stringResource(R.string.btn_netflix_sub),
-                        glyph = "N",
-                        glyphColor = CitgColors.Red,
-                        onClick = onNetflix,
-                        focusRequester = if (first) firstButton else null,
-                        modifier = Modifier.width(VacantButtonWidth),
-                    )
-                    first = false
-                }
-                if (infoAvailable) {
-                    MenuButton(
-                        label = stringResource(R.string.btn_info),
-                        sub = stringResource(R.string.btn_info_sub),
-                        glyph = "i",
-                        onClick = onInfo,
-                        focusRequester = if (first) firstButton else null,
-                        modifier = Modifier.width(VacantButtonWidth),
+                        focusRequester = languageButton,
+                        modifier = Modifier.width(buttonWidth).then(buttonFocus),
                     )
                 }
             }
@@ -332,47 +268,6 @@ fun VacantScreen(
                 modifier = Modifier.fillMaxSize(),
             )
         }
-    }
-}
-
-/**
- * .langs div. Selected: red outline on a red tint. Focused: solid red, like
- * every other focused control, so the remote's position is always obvious.
- * Padding 12/20 (screens.html says 9/18) matches the chip size in the
- * approved image, cr-2.
- */
-@Composable
-private fun LanguageChip(
-    language: AppLanguage,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    var focused by remember { mutableStateOf(false) }
-
-    val background = when {
-        focused -> CitgColors.Red
-        selected -> CitgColors.Red.copy(alpha = 0.30f)
-        else -> Color.Transparent
-    }
-
-    Box(
-        modifier = Modifier
-            .clip(CitgShapes.Chip)
-            .background(background)
-            .border(
-                width = 1.dp,
-                color = if (focused || selected) CitgColors.Red else CitgColors.Border,
-                shape = CitgShapes.Chip,
-            )
-            .onFocusChanged { focused = it.isFocused }
-            .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 12.dp)
-    ) {
-        Text(
-            text = language.nativeName,
-            style = CitgType.Chip,
-            color = if (focused || selected) CitgColors.Text else CitgColors.TextSecondary,
-        )
     }
 }
 

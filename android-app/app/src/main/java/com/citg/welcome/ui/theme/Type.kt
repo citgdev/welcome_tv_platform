@@ -77,13 +77,6 @@ object CitgType {
         lineHeightStyle = CssLineHeight,
     )
 
-    /** .langs div — the language chips on Vacant. */
-    val Chip = TextStyle(
-        fontFamily = CitgFonts.Inter,
-        fontWeight = FontWeight.Normal,
-        fontSize = 15.sp,
-    )
-
     // ---- Buttons -----------------------------------------------------------
 
     /** .btn — label. */

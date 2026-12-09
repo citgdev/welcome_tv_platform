@@ -47,10 +47,33 @@ private val PhotoTone = ColorFilter.colorMatrix(
 )
 
 /**
- * The photo built into the app: shown when the box has no hotel photo of its
- * own (it has never reached the server) or can't load the one it has.
+ * The photo built into the app: shown when the hotel has no photo uploaded on
+ * Hotel Content (no photo_url), when the box has never reached the server, or
+ * when it can't load the uploaded one.
  */
 private val StandardPhoto = R.drawable.photo_fallback
+
+/**
+ * Branches with their own built-in photo, by hotel ID ([Content.hotelId], the
+ * branch's ID in the dining system); every other branch, CRHT (85) included,
+ * gets [StandardPhoto] (Crown Regency Hotel & Towers, Cebu). The logo is the
+ * same for every branch.
+ */
+private val BranchPhotos: Map<Int, Int> = mapOf(
+    // Makati: the lit building on its night sky, placed on the right of a
+    // 16:9 frame so the logo and the welcome text keep the dark side.
+    MAKATI_HOTEL_ID to R.drawable.photo_makati,
+)
+
+/**
+ * Crown Regency Hotel Makati's hotel ID: its branch ID in the dining system
+ * (M_Branch 87, code CRHM; Manila and Makati are one branch).
+ */
+private const val MAKATI_HOTEL_ID = 87
+
+/** The built-in photo for this branch. */
+private fun builtInPhoto(hotelId: Int?): Int =
+    hotelId?.takeIf { it > 0 }?.let(BranchPhotos::get) ?: StandardPhoto
 
 /**
  * The hotel photo as a top band (screens.html `.photo`): Welcome and Vacant use
@@ -59,7 +82,8 @@ private val StandardPhoto = R.drawable.photo_fallback
  * 16:9 it reaches the screen's edges, past the centred design.
  */
 @Composable
-fun BoxScope.HotelBackdropBand(photoUrl: String?, height: Dp = 426.dp) {
+fun BoxScope.HotelBackdropBand(photoUrl: String?, hotelId: Int?, height: Dp = 426.dp) {
+    val builtIn = builtInPhoto(hotelId)
     Box(
         modifier = Modifier
             .align(Alignment.TopCenter)
@@ -69,8 +93,8 @@ fun BoxScope.HotelBackdropBand(photoUrl: String?, height: Dp = 426.dp) {
     ) {
         AsyncImage(
             model = ImageRequest.Builder(LocalContext.current)
-                .data(photoUrl ?: StandardPhoto)
-                .error(StandardPhoto)
+                .data(photoUrl ?: builtIn)
+                .error(builtIn)
                 .build(),
             contentDescription = null,
             contentScale = ContentScale.Crop,

@@ -11,6 +11,12 @@
     <string name="welcome_hotel_prefix">""</string>
     <string name="welcome_hotel_suffix">" へようこそ"</string>
     <string name="welcome_message">"ご宿泊いただき、誠にありがとうございます。"</string>
+    <string name="birthday_eyebrow">"ようこそ"</string>
+    <string name="birthday_guest_prefix">""</string>
+    <string name="birthday_guest_suffix">" 様、お誕生日おめでとうございます"</string>
+    <string name="birthday_message">"素敵なお誕生日をお過ごしください。"</string>
+    <string name="checkout_reminder_title">"チェックアウトのご案内"</string>
+    <string name="checkout_reminder_message">"まもなくチェックアウトのお時間です。お忘れ物のないようご確認のうえ、カードキーをフロントにご返却ください。"</string>
     <string name="vacant_message">"どうぞおくつろぎください。まず言語をお選びください。"</string>
 
     <!-- Buttons -->
@@ -27,6 +33,7 @@
     <!-- Hotel info -->
     <string name="info_title">"ホテル案内"</string>
     <string name="info_subtitle">"ご滞在に必要な情報"</string>
+    <string name="info_checkout">"チェックアウト"</string>
 
     <!-- Wi-Fi -->
     <string name="wifi_title">"Wi-Fi"</string>

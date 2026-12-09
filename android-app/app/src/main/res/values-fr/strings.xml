@@ -11,6 +11,12 @@
     <string name="welcome_hotel_prefix">"Bienvenue au "</string>
     <string name="welcome_hotel_suffix">""</string>
     <string name="welcome_message">"Nous sommes ravis de vous accueillir."</string>
+    <string name="birthday_eyebrow">"Bienvenue"</string>
+    <string name="birthday_guest_prefix">"Joyeux anniversaire, "</string>
+    <string name="birthday_guest_suffix">""</string>
+    <string name="birthday_message">"Nous vous souhaitons un merveilleux anniversaire parmi nous."</string>
+    <string name="checkout_reminder_title">"Rappel de départ"</string>
+    <string name="checkout_reminder_message">"L'heure de votre départ approche. N'oubliez pas vos affaires et rendez votre carte-clé à la réception."</string>
     <string name="vacant_message">"Faites comme chez vous. Choisissez votre langue pour commencer."</string>
 
     <!-- Buttons -->
@@ -27,6 +33,7 @@
     <!-- Hotel info -->
     <string name="info_title">"Informations de l'hôtel"</string>
     <string name="info_subtitle">"Tout ce qu'il vous faut pendant votre séjour"</string>
+    <string name="info_checkout">"Départ"</string>
 
     <!-- Wi-Fi -->
     <string name="wifi_title">"Wi-Fi"</string>

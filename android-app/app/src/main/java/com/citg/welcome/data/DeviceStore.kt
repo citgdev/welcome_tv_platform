@@ -41,14 +41,27 @@ class DeviceStore(context: Context) {
 
     fun isRegistered(): Boolean = !deviceToken().isNullOrBlank()
 
-    fun saveRegistration(token: String, hotelCode: String) {
-        prefs.edit()
-            .putString(KEY_TOKEN, token)
-            .putString(KEY_HOTEL, hotelCode)
-            .apply()
+    fun saveRegistration(token: String) {
+        prefs.edit().putString(KEY_TOKEN, token).apply()
     }
 
-    fun hotelCode(): String? = prefs.getString(KEY_HOTEL, null)
+    /**
+     * The hotel this box belongs to: the branch's ID in the dining system
+     * (`M_Branch.BranchID`, e.g. 85 for Crown Regency Hotel & Towers). Set
+     * when the box is set up (tools/setup-box.ps1 -HotelId) and sent when it
+     * registers, so it shows up in that hotel's TV Boxes page only. Null
+     * until set: the box then doesn't register.
+     */
+    fun hotelId(): Int? = prefs.getInt(KEY_HOTEL_ID, 0).takeIf { it > 0 }
+
+    /**
+     * Saves the hotel ID given at setup. A box moved to another hotel drops
+     * its token, so it registers again under the new hotel.
+     */
+    fun setHotelId(id: Int) {
+        if (id <= 0 || id == hotelId()) return
+        prefs.edit().putInt(KEY_HOTEL_ID, id).remove(KEY_TOKEN).apply()
+    }
 
     /**
      * This box's own ID, sent when it registers itself (there is no setup-code
@@ -72,7 +85,7 @@ class DeviceStore(context: Context) {
 
     /** Used only when a box is being re-provisioned. */
     fun clearRegistration() {
-        prefs.edit().remove(KEY_TOKEN).remove(KEY_HOTEL).apply()
+        prefs.edit().remove(KEY_TOKEN).apply()
     }
 
     private companion object {
@@ -80,7 +93,7 @@ class DeviceStore(context: Context) {
         const val FILE_NAME = "citg_device_secure"
         const val FALLBACK_FILE_NAME = "citg_device"
         const val KEY_TOKEN = "device_token"
-        const val KEY_HOTEL = "hotel_code"
+        const val KEY_HOTEL_ID = "hotel_id"
         const val KEY_LANGUAGE = "language"
         const val KEY_BOX_ID = "box_id"
 

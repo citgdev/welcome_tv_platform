@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -43,9 +44,11 @@ import com.citg.welcome.ui.components.Confetti
 import com.citg.welcome.ui.components.DiningQr
 import com.citg.welcome.ui.components.FitText
 import com.citg.welcome.ui.components.HotelBackdropBand
+import com.citg.welcome.ui.components.WELCOME_PHOTO_BRIGHTNESS
 import com.citg.welcome.ui.components.LanguageMenuOverlay
 import com.citg.welcome.ui.components.LogoCorner
 import com.citg.welcome.ui.components.MenuButton
+import com.citg.welcome.ui.components.MenuRow
 import com.citg.welcome.ui.components.WifiLine
 import com.citg.welcome.ui.components.WifiQrDialog
 import com.citg.welcome.ui.components.isShown
@@ -204,7 +207,7 @@ fun WelcomeScreen(
             .fillMaxSize()
             .background(CitgColors.Charcoal)
     ) {
-        HotelBackdropBand(content.photoUrl, content.hotelId)
+        HotelBackdropBand(content.photoUrl, content.hotelId, brightness = WELCOME_PHOTO_BRIGHTNESS, fullScreen = true)
 
         // Over the photo, under the logo, the text and the buttons: it never
         // covers a focused button's glow.
@@ -254,6 +257,8 @@ fun WelcomeScreen(
                 text = greeting.uppercase(),
                 style = CitgType.Eyebrow,
                 color = CitgColors.Eyebrow,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
 
             FitText(
@@ -266,7 +271,7 @@ fun WelcomeScreen(
                 minScale = 0.35f,
                 modifier = Modifier
                     .padding(top = 10.dp)
-                    .widthIn(max = 900.dp),
+                    .widthIn(max = HeadlineMaxWidth),
             )
 
             // .rule — red accent line, 56x3, margin 18 0 14.
@@ -281,11 +286,13 @@ fun WelcomeScreen(
                 text = message,
                 style = CitgType.Message,
                 color = CitgColors.TextSecondary,
-                // The hotel's text can be up to 300 characters: never let it
-                // push the guest's name up into the photo.
-                maxLines = 4,
+                // The hotel's text can be up to 300 characters. As wide as the
+                // headline can be (HeadlineMaxWidth), so the two line up on the
+                // right; up to 5 lines, never more, so the guest's name stays
+                // clear of the logo.
+                maxLines = 5,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(max = 660.dp),
+                modifier = Modifier.widthIn(max = HeadlineMaxWidth),
             )
             }
 
@@ -296,21 +303,22 @@ fun WelcomeScreen(
             )
             }
 
-            Spacer(modifier = Modifier.height(77.dp))
+            // Was 77 (screens.html); tightened 2026-12-10 so the text sits
+            // closer to the buttons.
+            Spacer(modifier = Modifier.height(58.dp))
 
-            // .nav — equal buttons, 14 apart, 84 tall.
-            Row(
+            // Red, refined buttons (button-options design 5), 16 apart, 75 tall;
+            // the red pill slides between them.
+            MenuRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 var first = true
                 // First, where Dining was (and My Bill before it).
                 if (netflixAvailable) {
                     MenuButton(
                         label = stringResource(R.string.btn_netflix),
-                        sub = stringResource(R.string.btn_netflix_sub),
-                        glyph = "N",
-                        glyphColor = CitgColors.Red,
+                        icon = painterResource(R.drawable.ic_btn_netflix),
                         onClick = onNetflix,
                         focusRequester = firstButton,
                         modifier = Modifier.weight(1f).then(buttonFocus),
@@ -320,9 +328,7 @@ fun WelcomeScreen(
                 if (youTubeAvailable) {
                     MenuButton(
                         label = stringResource(R.string.btn_youtube),
-                        sub = stringResource(R.string.btn_youtube_sub),
-                        glyph = "▶",
-                        glyphColor = CitgColors.SoftRed,
+                        icon = painterResource(R.drawable.ic_btn_play),
                         onClick = onYouTube,
                         focusRequester = if (first) firstButton else null,
                         modifier = Modifier.weight(1f).then(buttonFocus),
@@ -332,8 +338,7 @@ fun WelcomeScreen(
                 if (infoAvailable) {
                     MenuButton(
                         label = stringResource(R.string.btn_info),
-                        sub = stringResource(R.string.btn_info_sub),
-                        glyph = "i",
+                        icon = painterResource(R.drawable.ic_btn_info),
                         onClick = onInfo,
                         focusRequester = if (first) firstButton else null,
                         modifier = Modifier.weight(1f).then(buttonFocus),
@@ -341,8 +346,8 @@ fun WelcomeScreen(
                 }
                 MenuButton(
                     label = stringResource(R.string.btn_language),
-                    sub = languageLabel,
-                    glyph = "文",
+                    value = languageLabel,
+                    icon = painterResource(R.drawable.ic_btn_globe),
                     onClick = { languageMenuOpen = true },
                     focusRequester = languageButton,
                     modifier = Modifier.weight(1f).then(buttonFocus),
@@ -403,3 +408,6 @@ private fun welcomeHeadline(prefix: String, guestName: String, suffix: String): 
         }
         append(suffix)
     }
+
+/** The widest the headline and the message under it may be. */
+private val HeadlineMaxWidth = 900.dp

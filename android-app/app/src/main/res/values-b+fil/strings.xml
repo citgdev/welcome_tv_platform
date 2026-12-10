@@ -22,9 +22,9 @@
     <!-- Buttons -->
     <string name="btn_youtube_sub">"Manood ng video"</string>
     <string name="btn_netflix_sub">"Mag-log in, manood"</string>
-    <string name="btn_dining">"Kainan"</string>
+    <string name="dining_order">"Mag-order ng Pagkain"</string>
     <string name="btn_info">"Impormasyon"</string>
-    <string name="btn_info_sub">"Kainan at pasilidad"</string>
+    <string name="btn_info_sub">"Pasilidad at serbisyo"</string>
     <string name="btn_language">"Wika"</string>
     <string name="btn_back">"Bumalik"</string>
 
@@ -41,7 +41,6 @@
     <string name="wifi_password">"Password"</string>
     <string name="wifi_pass_short">"Pass"</string>
     <string name="wifi_scan">"I-scan para kumonekta"</string>
-    <string name="dining_scan">"I-scan para mag-order"</string>
 
     <!-- Language -->
     <string name="language_title">"Piliin ang inyong wika"</string>

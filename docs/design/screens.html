@@ -21,6 +21,12 @@ body{background:#2a2a2a;font-family:Inter,Arial,sans-serif;padding:40px;display:
 .photo:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,
   rgba(14,14,16,.5) 0%,rgba(14,14,16,.05) 22%,rgba(14,14,16,.2) 45%,rgba(14,14,16,.88) 80%,var(--bg) 100%)}
 
+/* Welcome and Vacant (2026-12-10): the photo fills the whole screen so an uploaded
+   16:9 photo shows whole; the fade darkens it behind the text and buttons */
+.photo.full{height:720px;background-position:center}
+.photo.full:after{background:linear-gradient(180deg,
+  rgba(14,14,16,.5) 0%,rgba(14,14,16,.05) 13%,rgba(14,14,16,.25) 30%,rgba(14,14,16,.8) 48%,rgba(14,14,16,.9) 60%,rgba(14,14,16,.95) 100%)}
+
 /* logo on the angled white corner, 90% opacity */
 .panel{position:absolute;left:0;top:0;width:250px;height:184px;z-index:3;
   background:rgba(255,255,255,.9);clip-path:polygon(0 0,100% 0,100% 72%,0 100%)}
@@ -45,21 +51,26 @@ h1 em{font-style:italic;color:#fff}
    message, its label under it, the bottom in line with the message's; it
    replaced the Dining button */
 .dqr{position:absolute;right:64px;top:300px;width:150px}
+/* Dining label (2026-12-10): a short red line, then "Order Food" in the welcome message's style */
 .dqr .t{text-align:center;margin-top:14px}
-.dqr .t b{display:block;font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#E8585E}
-.dqr .t span{display:block;font-family:"Playfair Display",serif;font-weight:500;font-size:22px;margin-top:4px}
+.dqr .t:before{content:"";display:block;width:18px;height:2px;background:var(--red);margin:0 auto 6px}
+.dqr .t b{display:block;font-weight:600;font-size:13px;line-height:18px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
 .dqr .t small{display:block;font-size:12.5px;color:var(--soft);margin-top:6px}
 .dqr .q{width:150px;height:150px;border-radius:7px;background:#fff;padding:9px;
   background-image:repeating-conic-gradient(#111 0 25%,#fff 0 50%);background-size:22px 22px;background-clip:content-box}
 
-.nav{position:absolute;left:64px;right:64px;bottom:44px;display:flex;gap:14px}
-.btn{flex:1;height:84px;border-radius:16px;background:var(--surface);border:1px solid var(--line);
-  display:flex;align-items:center;gap:14px;padding:0 20px;font-size:18px;font-weight:500}
-.btn .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.08);font-size:18px}
-.btn small{display:block;font-size:12.5px;font-weight:400;color:var(--hint);margin-top:2px}
-.btn.focus{background:var(--red);border-color:var(--red);transform:translateY(-6px);box-shadow:0 14px 34px rgba(210,35,42,.4)}
-.btn.focus small{color:rgba(255,255,255,.82)}
-.btn.focus .ic{background:rgba(255,255,255,.18)}
+/* Buttons: design 5 "Red, refined" of docs/superpowers/button-options (picked 2026-12-10,
+   after trying 3 Hairline and 13 Outline card). Thin outlined pills, line icon and
+   name, no second line; Language shows the language on the right. Focused: a flat
+   brand-red pill; nothing moves. */
+.nav{position:absolute;left:64px;right:64px;bottom:44px;display:flex;gap:16px}
+.btn{flex:1;height:75px;border-radius:38px;border:1.5px solid rgba(255,255,255,.12);color:rgba(255,255,255,.85);
+  display:flex;align-items:center;gap:11px;padding:0 27px;font-size:20px;font-weight:500;white-space:nowrap}
+.btn svg{width:20px;height:20px;flex:none}
+.btn .lb{flex:1;overflow:hidden;text-overflow:ellipsis}
+.btn .val{font-size:17px;font-weight:400;color:var(--hint)}
+.btn.focus{border-color:var(--red);background:var(--red);color:#fff}
+.btn.focus .val{color:rgba(255,255,255,.75)}
 
 
 .info-title{position:absolute;left:64px;top:178px}
@@ -70,8 +81,7 @@ h1 em{font-style:italic;color:#fff}
 .tile .k{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--red-soft)}
 .tile .v{font-size:22px;font-weight:600;margin-top:10px}
 .tile .d{font-size:14px;color:var(--soft);margin-top:6px;line-height:1.45}
-.tile.focus{background:var(--red);border-color:var(--red);box-shadow:0 14px 30px rgba(210,35,42,.35)}
-.tile.focus .k,.tile.focus .d{color:rgba(255,255,255,.85)}
+/* Tiles are only to read (2026-12-10): no focus; Back holds the focus */
 .sample{position:absolute;right:64px;bottom:20px;font-size:12px;color:var(--hint)}
 </style>
 </head>
@@ -79,30 +89,35 @@ h1 em{font-style:italic;color:#fff}
 
 <div class="label">1 · Welcome — room occupied</div>
 <div class="screen">
-  <div class="photo"></div>
+  <!-- Changed 2026-12-10: Welcome only, the photo is lighter (the app shows it at
+       90% brightness, the other screens at 57%) and the text and QR sit 19px
+       lower, closer to the buttons (gap 58 instead of 77). The hotel's message is as
+       wide as the title may be (900px), up to 5 lines, and the Dining label 2 lines, so 300-character
+       texts fit without overlapping. -->
+  <div class="photo full" style="filter:brightness(1.58)"></div>
   <div class="panel"><i></i></div>
   <div class="clock"><b>6:42 PM</b><span>Wednesday, 2 December 2026</span></div>
-  <div class="copy">
+  <div class="copy" style="top:381px">
     <div class="eyebrow">Good evening</div>
     <h1>Welcome, <em>Maria Santos</em></h1>
     <div class="rule"></div>
-    <p class="msg">We're delighted to have you with us.</p>
+    <p class="msg" style="max-width:900px">We're delighted to have you with us.</p>
   </div>
-  <div class="dqr">
+  <div class="dqr" style="top:319px">
     <div class="q"></div>
-    <div class="t"><b>Dining</b><span>Scan to order</span><small>Restaurant &amp; Bar</small></div>
+    <div class="t"><b>Order Food</b><small>Restaurant &amp; Bar</small></div>
   </div>
   <div class="nav">
-    <div class="btn focus"><span class="ic">N</span><div>Netflix<small>Sign in to stream</small></div></div>
-    <div class="btn"><span class="ic">▶</span><div>YouTube<small>Watch videos</small></div></div>
-    <div class="btn"><span class="ic">i</span><div>Hotel Info<small>Dining &amp; amenities</small></div></div>
-    <div class="btn"><span class="ic">文</span><div>Language<small>English</small></div></div>
+    <div class="btn focus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19V5l10 14V5"/></svg><span class="lb">Netflix</span></div>
+    <div class="btn"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><span class="lb">YouTube</span></div>
+    <div class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg><span class="lb">Hotel Info</span></div>
+    <div class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg><span class="lb">Language</span><span class="val">English</span></div>
   </div>
 </div>
 
 <div class="label">2 · Vacant — standard screen</div>
 <div class="screen">
-  <div class="photo"></div>
+  <div class="photo full"></div>
   <div class="panel"><i></i></div>
   <div class="clock"><b>2:15 PM</b><span>Wednesday, 2 December 2026</span></div>
   <div class="copy">
@@ -113,10 +128,10 @@ h1 em{font-style:italic;color:#fff}
   </div>
   <!-- Changed 2026-12-07: the language chips became Welcome's Language button. -->
   <div class="nav">
-    <div class="btn focus"><span class="ic">▶</span><div>YouTube<small>Watch videos</small></div></div>
-    <div class="btn"><span class="ic">N</span><div>Netflix<small>Sign in to stream</small></div></div>
-    <div class="btn"><span class="ic">i</span><div>Hotel Info<small>Dining &amp; amenities</small></div></div>
-    <div class="btn"><span class="ic">文</span><div>Language<small>English</small></div></div>
+    <div class="btn focus"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><span class="lb">YouTube</span></div>
+    <div class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19V5l10 14V5"/></svg><span class="lb">Netflix</span></div>
+    <div class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg><span class="lb">Hotel Info</span></div>
+    <div class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg><span class="lb">Language</span><span class="val">English</span></div>
   </div>
 </div>
 
@@ -127,7 +142,7 @@ h1 em{font-style:italic;color:#fff}
   <div class="clock"><b>6:45 PM</b><span>Wednesday, 2 December</span></div>
   <div class="info-title"><h2>Hotel information</h2><p>Everything you need during your stay</p></div>
   <div class="grid">
-    <div class="tile focus"><div class="k">Dining</div><div class="v">Restaurant &amp; Bar</div><div class="d">Breakfast 6:00–10:00 AM<br>Dinner 6:00–10:00 PM</div></div>
+    <div class="tile"><div class="k">Dining</div><div class="v">Restaurant &amp; Bar</div><div class="d">Breakfast 6:00–10:00 AM<br>Dinner 6:00–10:00 PM</div></div>
     <div class="tile"><div class="k">Pool &amp; Gym</div><div class="v">6:00 AM – 10:00 PM</div><div class="d">Towels at the pool deck</div></div>
     <div class="tile"><div class="k">Spa</div><div class="v">Massage &amp; wellness</div><div class="d">Open 10:00 AM – 10:00 PM</div></div>
     <div class="tile"><div class="k">Check-out</div><div class="v">Monday, 7 December</div><div class="d">12:00 PM</div></div>

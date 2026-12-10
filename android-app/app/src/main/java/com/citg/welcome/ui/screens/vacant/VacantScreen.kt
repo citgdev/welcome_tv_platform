@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -44,6 +45,7 @@ import com.citg.welcome.ui.components.HotelBackdropBand
 import com.citg.welcome.ui.components.LanguageMenuOverlay
 import com.citg.welcome.ui.components.LogoCorner
 import com.citg.welcome.ui.components.MenuButton
+import com.citg.welcome.ui.components.MenuRow
 import com.citg.welcome.ui.components.WifiLine
 import com.citg.welcome.ui.components.WifiQrDialog
 import com.citg.welcome.ui.components.isShown
@@ -53,7 +55,7 @@ import com.citg.welcome.ui.theme.CitgType
 
 /** Vacant's buttons: YouTube, Netflix, Hotel Info and Language, 14 apart. */
 private const val VacantButtonSlots = 4
-private val ButtonGap = 14.dp
+private val ButtonGap = 16.dp
 
 /**
  * Shown when the room is vacant, and whenever the server can't confirm it is
@@ -134,7 +136,7 @@ fun VacantScreen(
             .fillMaxSize()
             .background(CitgColors.Charcoal)
     ) {
-        HotelBackdropBand(content.photoUrl, content.hotelId)
+        HotelBackdropBand(content.photoUrl, content.hotelId, fullScreen = true)
 
         LogoCorner(logoUrl = content.logoUrl, modifier = Modifier.align(Alignment.TopStart))
 
@@ -203,14 +205,12 @@ fun VacantScreen(
             Spacer(modifier = Modifier.height(77.dp))
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 val buttonWidth = (maxWidth - ButtonGap * (VacantButtonSlots - 1)) / VacantButtonSlots
-                Row(horizontalArrangement = Arrangement.spacedBy(ButtonGap)) {
+                MenuRow(horizontalArrangement = Arrangement.spacedBy(ButtonGap)) {
                     var first = true
                     if (youTubeAvailable) {
                         MenuButton(
                             label = stringResource(R.string.btn_youtube),
-                            sub = stringResource(R.string.btn_youtube_sub),
-                            glyph = "▶",
-                            glyphColor = CitgColors.SoftRed,
+                            icon = painterResource(R.drawable.ic_btn_play),
                             onClick = onYouTube,
                             focusRequester = firstButton,
                             modifier = Modifier.width(buttonWidth).then(buttonFocus),
@@ -220,9 +220,7 @@ fun VacantScreen(
                     if (netflixAvailable) {
                         MenuButton(
                             label = stringResource(R.string.btn_netflix),
-                            sub = stringResource(R.string.btn_netflix_sub),
-                            glyph = "N",
-                            glyphColor = CitgColors.Red,
+                            icon = painterResource(R.drawable.ic_btn_netflix),
                             onClick = onNetflix,
                             focusRequester = if (first) firstButton else null,
                             modifier = Modifier.width(buttonWidth).then(buttonFocus),
@@ -232,8 +230,7 @@ fun VacantScreen(
                     if (infoAvailable) {
                         MenuButton(
                             label = stringResource(R.string.btn_info),
-                            sub = stringResource(R.string.btn_info_sub),
-                            glyph = "i",
+                            icon = painterResource(R.drawable.ic_btn_info),
                             onClick = onInfo,
                             focusRequester = if (first) firstButton else null,
                             modifier = Modifier.width(buttonWidth).then(buttonFocus),
@@ -241,8 +238,8 @@ fun VacantScreen(
                     }
                     MenuButton(
                         label = stringResource(R.string.btn_language),
-                        sub = languageLabel,
-                        glyph = "文",
+                        value = languageLabel,
+                        icon = painterResource(R.drawable.ic_btn_globe),
                         onClick = { languageMenuOpen = true },
                         focusRequester = languageButton,
                         modifier = Modifier.width(buttonWidth).then(buttonFocus),

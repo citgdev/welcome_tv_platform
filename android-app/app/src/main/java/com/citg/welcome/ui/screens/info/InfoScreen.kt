@@ -15,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
@@ -40,7 +39,8 @@ import com.citg.welcome.ui.theme.CitgType
  *
  * A Back button sits bottom-left, for
  * touchscreens and guests who don't think of the remote's Back key (which also
- * works). Focus starts on the first tile, or on Back if the hotel has no tiles.
+ * works). The tiles are only to read and take no focus (2026-12-10), so the
+ * focus sits on Back from the start.
  */
 @Composable
 fun InfoScreen(
@@ -50,12 +50,9 @@ fun InfoScreen(
 ) {
     val checkOutTile = rememberCheckOutTile(checkOut)
     val tiles = remember(content.infoTiles, checkOutTile) { withCheckOut(content.infoTiles, checkOutTile) }
-    val firstTile = remember { FocusRequester() }
     val backButton = remember { FocusRequester() }
-    LaunchedEffect(tiles.isEmpty()) {
-        runCatching {
-            if (tiles.isEmpty()) backButton.requestFocus() else firstTile.requestFocus()
-        }
+    LaunchedEffect(Unit) {
+        runCatching { backButton.requestFocus() }
     }
 
     Box(
@@ -101,22 +98,14 @@ fun InfoScreen(
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             val rows = tiles.chunked(3)
-            rows.forEachIndexed { rowIndex, row ->
-                // Down from any tile on the last row goes to Back, which sits
-                // under the first column only.
-                val downToBack = if (rowIndex == rows.lastIndex) {
-                    Modifier.focusProperties { down = backButton }
-                } else {
-                    Modifier
-                }
+            rows.forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                    row.forEachIndexed { columnIndex, tile ->
+                    row.forEach { tile ->
                         InfoTile(
                             label = tile.key,
                             value = tile.value,
                             detail = tile.detail,
-                            focusRequester = if (rowIndex == 0 && columnIndex == 0) firstTile else null,
-                            modifier = Modifier.weight(1f).then(downToBack),
+                            modifier = Modifier.weight(1f),
                         )
                     }
                     // Keep a short last row on the same column widths.

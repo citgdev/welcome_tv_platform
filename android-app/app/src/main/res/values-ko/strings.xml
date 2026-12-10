@@ -22,9 +22,9 @@
     <!-- Buttons -->
     <string name="btn_youtube_sub">"동영상 보기"</string>
     <string name="btn_netflix_sub">"로그인 후 시청"</string>
-    <string name="btn_dining">"다이닝"</string>
+    <string name="dining_order">"음식 주문"</string>
     <string name="btn_info">"호텔 안내"</string>
-    <string name="btn_info_sub">"식사 및 편의시설"</string>
+    <string name="btn_info_sub">"편의시설 및 서비스"</string>
     <string name="btn_language">"언어"</string>
     <string name="btn_back">"뒤로"</string>
 
@@ -41,7 +41,6 @@
     <string name="wifi_password">"비밀번호"</string>
     <string name="wifi_pass_short">"비밀번호"</string>
     <string name="wifi_scan">"스캔하여 연결"</string>
-    <string name="dining_scan">"스캔하여 주문"</string>
 
     <!-- Language -->
     <string name="language_title">"언어 선택"</string>

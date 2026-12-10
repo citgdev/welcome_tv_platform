@@ -22,9 +22,9 @@
     <!-- Buttons -->
     <string name="btn_youtube_sub">"वीडियो देखें"</string>
     <string name="btn_netflix_sub">"साइन इन करके देखें"</string>
-    <string name="btn_dining">"भोजन"</string>
+    <string name="dining_order">"खाना ऑर्डर करें"</string>
     <string name="btn_info">"होटल जानकारी"</string>
-    <string name="btn_info_sub">"भोजन और सुविधाएँ"</string>
+    <string name="btn_info_sub">"सुविधाएँ और सेवाएँ"</string>
     <string name="btn_language">"भाषा"</string>
     <string name="btn_back">"वापस"</string>
 
@@ -41,7 +41,6 @@
     <string name="wifi_password">"पासवर्ड"</string>
     <string name="wifi_pass_short">"पासवर्ड"</string>
     <string name="wifi_scan">"कनेक्ट करने के लिए स्कैन करें"</string>
-    <string name="dining_scan">"ऑर्डर के लिए स्कैन करें"</string>
 
     <!-- Language -->
     <string name="language_title">"अपनी भाषा चुनें"</string>

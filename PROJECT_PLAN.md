@@ -99,7 +99,7 @@ slight slide for Hotel Info); check-in, check-out and outages fade more slowly (
 | Welcome on a birthday | Occupied, and it is the guest's birthday from Hotelogix's `dob` (unless staff switched it off on Rooms), or staff switched on "Birthday Today" for the room (`birthday: true` on `/guest`, that day only) | As Welcome, but "Welcome" as the small line, the hotel's birthday title and message from Hotel Content in English (M_WelcomeMessage type MTB, `{GuestName}` = the name staff typed, else the guest name, italic in the title), else the built-in "Happy Birthday, *[name]*" and message (always in other languages), and confetti falling behind the text. Never on Vacant or during an outage | As Welcome |
 | Welcome with the hotel's messages | Occupied, guest using English, and the hotel switched them on (Hotel Content > Welcome Messages, the head dev's `M_WelcomeMessage`) | The Welcome message's title as the big line ("Welcome, *{GuestName}*") and its text, for its hours after check-in; the Check-out Reminder's title as the small line and its text, for its hours before check-out. Only `{GuestName}` is filled in: never the room number or stay dates. Other languages: the app's own welcome, and its own reminder text | As Welcome |
 | Vacant | Vacant or status unknown | Logo corner, clock + date, "Welcome to *Crown Regency*", hotel photo | YouTube, Netflix, Hotel Info, Language (as on Welcome; the language chips were dropped on 2026-12-07) |
-| Dining on Welcome | Occupied, when the branch has an ordering site | Not a button or pop-up since 2026-12-09 (head dev): a QR code to the branch's online ordering site (`dining_url`, e.g. dining.crownregency.online/?hotel=85 for CRHT) opposite the welcome message, lined up with the clock and buttons on the right, its bottom in line with the message's. Under it, centred: the Dining tile's label (marked `"role": "dining"`, else "Dining"), "Scan to order" and the tile's value (its hours). Nothing to press: the guest scans, orders and pays on their own phone. Hidden when there is no ordering site | — |
+| Dining on Welcome | Occupied, when the branch has an ordering site | Not a button or pop-up since 2026-12-09 (head dev): a QR code to the branch's online ordering site (`dining_url`, e.g. dining.crownregency.online/?hotel=85 for CRHT) opposite the welcome message, lined up with the clock and buttons on the right, its bottom in line with the message's. Under it, centred: a short red line, "ORDER FOOD" (the welcome message's font and colour, Inter SemiBold 13, light grey, capitals; in the guest's language; since 2026-12-10 the Dining tile's own name no longer replaces it) and the value of the tile marked `"role": "dining"` (its hours); "Scan to order" removed 2026-12-10. Nothing to press: the guest scans, orders and pays on their own phone. Hidden when there is no ordering site | — |
 | Hotel Info | From Welcome/Vacant | 6 tiles: Dining, Pool & Gym, Spa, Check-out, Room service, Front desk (content per hotel from dashboard; the Check-out tile is the guest's own check-out date and time from Hotelogix, made by the app, only while the room is occupied). No Wi-Fi tile: Welcome already shows it, with its QR code | Back |
 | Language list | Guest presses Language on Welcome | Opens over Welcome (no new screen), above the Language button: "Choose your language" (shown in the language under focus), each language by its own name plus its name in the current language, the one in use ticked. OK switches the whole app at once and closes the list; Back closes it unchanged. Goes back to English at check-out | — |
 
@@ -108,7 +108,7 @@ slight slide for Hotel Info); check-in, check-out and outages fade more slowly (
 ### Remote keys
 | Key | Action |
 |---|---|
-| ◀ ▶ | Move between buttons |
+| ◀ ▶ | Move between buttons; on Welcome and Vacant the row goes round (▶ on the last button goes to the first, ◀ on the first to the last) |
 | ▲ ▼ | Move between rows |
 | OK / Enter | Open focused item |
 | Back / Esc | Back one screen (does nothing on Welcome/Vacant) |
@@ -126,15 +126,15 @@ only.
 | Element | Value |
 |---|---|
 | Background | Charcoal `#0E0E10`; cards `#1C1C1F` at 80% opacity; borders white 13% |
-| Brand red | `#D2232A`: focused button, focused tile, accent line, room-free UI accents |
+| Brand red | `#D2232A`: focused button, accent line (Hotel Info tiles take no focus since 2026-12-10), room-free UI accents |
 | Soft red (small labels on dark) | `#FF6A6F` |
 | Text | `#FFFFFF`; secondary `#C9C9CC`; hints `#8D8D93` |
 | Logo corner | White at **90% opacity**, top-left, angled bottom edge (250×184 at 1280×720; 200×148 on sub-screens). Logo = transparent PNG. |
 | Hotel photo | Top band on Welcome/Vacant/Hotel Info, darkened and fading into charcoal |
 | Headings | **Playfair Display** (guest name and "Crown Regency" in italic) |
 | Body | **Inter** |
-| Corners | Buttons 16 px, cards 18–24 px |
-| Focused button | Red fill, white text, raised 6 px, red glow |
+| Corners | Welcome/Vacant buttons are full pills; Back 16 px; cards 18–24 px |
+| Buttons (Welcome, Vacant) | Design 5 "Red, refined" (picked 2026-12-10; options in docs/superpowers/button-options): thin outlined pills (white 12%), a line icon and the name, no second line; Language shows the current language on the right. Focused: flat brand-red pill, white text; nothing lifts or glows. One red pill slides (0.28 s) from button to button as the focus moves; it fades out when the focus leaves the row |
 | Welcome text block | Sits low, just above the button row |
 | Wi-Fi | Two short lines under the clock's date, right-aligned, in the date's size: white Wi-Fi icon + network name, then "Pass" + password (name and password semibold). No box. Up from the buttons focuses it (a red pill appears behind it); Down goes to Language; OK opens a pop-up over Welcome with a large QR code a phone camera reads to join, plus "Scan to connect" and the network and password. The remote's Back key closes it (no on-screen Back button) |
 

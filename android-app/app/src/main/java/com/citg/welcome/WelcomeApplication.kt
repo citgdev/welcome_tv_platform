@@ -8,6 +8,7 @@ import com.citg.welcome.data.api.Network
 import com.citg.welcome.data.api.TvApi
 import com.citg.welcome.data.repo.TvRepository
 import com.citg.welcome.device.AdminReceiver
+import com.citg.welcome.device.AppUpdater
 import com.citg.welcome.device.StreamingAppCleaner
 
 /**
@@ -22,7 +23,10 @@ class WelcomeApplication : Application() {
     val api: TvApi by lazy {
         if (BuildConfig.DEMO) DemoTvApi(this) else Network.create(deviceStore)
     }
-    val repository: TvRepository by lazy { TvRepository(api, deviceStore, ContentStore(this)) }
+    val appUpdater: AppUpdater by lazy { AppUpdater(this) }
+    val repository: TvRepository by lazy {
+        TvRepository(api, deviceStore, ContentStore(this), updateProblem = { appUpdater.problem })
+    }
     val streamingApps: StreamingAppCleaner by lazy { StreamingAppCleaner(this) }
 
     override fun onCreate() {

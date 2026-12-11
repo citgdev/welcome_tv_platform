@@ -59,6 +59,7 @@ class StatePollingService : Service() {
             try {
                 repository.refresh()
                 handleCheckoutIfRequested()
+                checkAppUpdate()
             } catch (e: Exception) {
                 Log.w(TAG, "poll tick failed", e)
             }
@@ -75,6 +76,13 @@ class StatePollingService : Service() {
                 Log.w(TAG, "heartbeat failed", e)
             }
         }
+    }
+
+    /** App Updates: only on a real answer from the server, never while it can't be reached. */
+    private fun checkAppUpdate() {
+        val room = repository.room.value
+        if (room.offline || room.state.version < 0) return
+        (application as WelcomeApplication).appUpdater.check(room.state.appUpdate)
     }
 
     /**

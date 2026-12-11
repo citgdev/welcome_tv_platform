@@ -228,7 +228,13 @@ Mock responses for development are in `mock-api/`.
   - Hide a button if its app is missing.
   - Home always returns to our app.
 - **Kiosk:** Android Enterprise device owner. Only our app, YouTube and Netflix reachable; Settings behind a staff PIN; no screensaver/sleep on Welcome and Vacant.
-- **Updates:** the app downloads new APKs from the server and installs them silently (device owner).
+- **Updates (App Updates page, built 2026-12-11):** staff upload a release APK, try it on one box, then
+  send it to all boxes of the hotel. `/state` carries `app_update`; the box downloads it, checks size,
+  SHA-256, package, a higher versionCode and the same signing key, and installs it silently (device
+  owner) once nobody has pressed a key for 5 minutes, then opens itself again. Problems show on the
+  page (sent as the heartbeat's `last_error`, "Update ..."). Test builds can only be tried on one box;
+  the demo build is refused. Tables: `M_TVAppRelease`, `AppReleaseID` on `M_TVHotelContent` and
+  `M_TVBox` (`tv/sql/013`).
 - **Optional:** HDMI-CEC to turn the TV on and switch to the box input.
 
 ## 8. Security and privacy

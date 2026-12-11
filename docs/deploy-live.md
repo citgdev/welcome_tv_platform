@@ -53,6 +53,17 @@ Already done on 2026-12-10: 008, 010, 011 on `hotel_system`; 002, 006, 009 on `p
 Run 012 **before** the server pulls the new code (Part 2): the new code reads that column, and
 the TVs would get errors without it.
 
+**To do: `013_app_updates.sql`** (App Updates: adds the table `M_TVAppRelease`, the column
+`AppReleaseID` on `M_TVHotelContent` and `M_TVBox`, and the page in `profile_management`).
+
+1. Back up `hotel_system` and `profile_management.M_UserModule` as above.
+2. Run all of `one-system-project/tv/sql/013_app_updates.sql` (it switches databases itself). Safe to
+   run twice.
+3. The last queries show the new table's columns, the two `AppReleaseID` columns and the
+   **App Updates** row in `M_UserModule`.
+
+Like 012, run it **before** the server pulls the App Updates code.
+
 ---
 
 ## Part 2 — API server (head dev, as root)
@@ -129,6 +140,11 @@ It runs as `www-data` (the API's user). If it can't read `config.json` or the ve
 
 After any later `git pull`: `touch system_settings/wsgi.py` **and** `systemctl restart tv-stay-watch`.
 
+App Updates saves the uploaded APKs under `assets/tv/apps` (next to `assets/tv/photos`, same owner)
+and serves them at `https://api-dining.clubultima.com/assets/tv/apps/...`. An APK is about 5 MB; if
+Apache or a proxy limits upload size, allow at least 50 MB for App Updates uploads
+(the address ends in `/tv/branch/<branch>/app-updates/upload`).
+
 ### 2.5 Undo (if something goes wrong)
 
 ```bash
@@ -147,7 +163,8 @@ touch system_settings/wsgi.py
    `tv-wording-fixes` from Part 0). Open `https://app-dining.crownregency.online` and sign in.
 2. **User Access → Assign Modules** (as an admin):
    - **Dining Guest TV Technical** and **Dining Admin**: module **Guest TV** with all 6 pages
-     (Dashboard, Rooms, TV Boxes, Hotel Content, Hotel Info Tiles, Guest Stays).
+     (Dashboard, Rooms, TV Boxes, Hotel Content, Hotel Info Tiles, Guest Stays) and, after 013,
+     **App Updates** (technical staff only: it installs software on every TV).
    - **Dining Guest TV Staff**: Guest TV with the pages front desk staff need (e.g. Dashboard,
      Rooms, Guest Stays).
 3. Sign out and in again: the Guest TV menu appears.
@@ -254,6 +271,22 @@ Per box, from your PC on the same network as the box (full steps: PROJECT_PLAN.m
 install over it, and a device owner app can't simply be removed: **factory reset it** and set it up
 as above.
 
+### 6.1 Updating the app later (no visit to the box)
+
+Only boxes set up as **device owner** (step 3) can update themselves.
+
+1. Raise `versionCode` (and `versionName`) in `android-app/app/build.gradle.kts`, build the release
+   (Part 5.3) and copy it to `dist\`.
+2. Back office → **App Updates** → **Upload version**. The page refuses the demo build, a file that
+   isn't the app, and a versionCode already uploaded. A test (debug) build can only be tried.
+3. **Try on one box** (a box in an empty room or the pilot room). Within a minute it downloads the
+   version; it installs it after 5 minutes with no remote key pressed, and opens itself again.
+   The box's row turns **Up to date**.
+4. **Send to all boxes**: every box of the hotel does the same. Boxes that are in use wait.
+5. A box that can't take it shows **Problem** with the reason (for example "signed with a different
+   key", "this box isn't device owner"). **Stop sending** stops boxes that haven't installed yet;
+   boxes never go back to an older version.
+
 ---
 
 ## Part 7 — Pilot tests (one room)
@@ -290,7 +323,6 @@ Check it on a test room first: the TV Dashboard and Guest Stays pages show the s
 
 ## Not built yet (planned, not needed for the pilot)
 
-- Updating the app on boxes from the back office (each update means visiting the box with a PC).
 - A staff PIN to reach Settings on a box.
 - Blocking a lost box's access (removing it on TV Boxes keeps its token working).
 - Turning the TV on and to the box's input by HDMI-CEC (optional).

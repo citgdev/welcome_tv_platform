@@ -39,6 +39,8 @@ class TvRepository(
     private val api: TvApi,
     private val deviceStore: DeviceStore,
     private val contentStore: ContentStore,
+    /** An app update that can't go ahead (AppUpdater), reported like a poll error. */
+    private val updateProblem: () -> String? = { null },
 ) {
     // Starts from the hotel content saved on the box, so the screens look
     // right before the server answers, or while it can't. A box that has
@@ -182,7 +184,7 @@ class TvRepository(
                 Heartbeat(
                     appVersion = BuildConfig.VERSION_NAME,
                     uptimeSeconds = (System.currentTimeMillis() - startedAt) / 1000,
-                    lastError = lastError,
+                    lastError = lastError ?: updateProblem(),
                     ip = localIpAddress(),
                 )
             )

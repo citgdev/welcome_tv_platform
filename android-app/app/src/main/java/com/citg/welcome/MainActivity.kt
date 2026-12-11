@@ -3,12 +3,14 @@ package com.citg.welcome
 import android.app.ActivityManager
 import android.content.Intent
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.Log
 import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.lifecycle.ViewModelProvider
+import com.citg.welcome.device.AppUpdater
 import com.citg.welcome.device.BootLaunch
 import com.citg.welcome.service.StatePollingService
 import com.citg.welcome.ui.TvViewModel
@@ -107,6 +109,7 @@ class MainActivity : ComponentActivity() {
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         BootLaunch.guestActive = true
+        AppUpdater.lastKeyAt = SystemClock.elapsedRealtime() // an app update waits until nobody is using the TV
         return super.dispatchKeyEvent(event)
     }
 

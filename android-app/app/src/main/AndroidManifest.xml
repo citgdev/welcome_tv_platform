@@ -9,6 +9,8 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- App Updates: the app installs its own new versions (device owner: silently). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- TV box: no touchscreen, remote only. leanback not required so the app
          also installs on plain-Android boxes like the HK1 X4. -->
@@ -68,6 +70,20 @@
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- App Updates (device/AppUpdater): the installer's answer, and the
+             restart after the new version is in. -->
+        <receiver
+            android:name=".device.InstallResultReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".device.AppReplacedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
 

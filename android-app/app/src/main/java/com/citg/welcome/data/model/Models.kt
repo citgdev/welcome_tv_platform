@@ -18,6 +18,8 @@ data class TvState(
     val state: String = VACANT,
     val version: Long = 0L,
     @SerialName("clear_apps") val clearApps: Boolean = false,
+    /** The app version this box should run (App Updates on the back office); null = none sent. */
+    @SerialName("app_update") val appUpdate: AppUpdate? = null,
 ) {
     val isOccupied: Boolean get() = state == OCCUPIED
 
@@ -177,6 +179,20 @@ data class RegisterRequest(
 @Serializable
 data class RegisterResponse(
     @SerialName("device_token") val deviceToken: String = "",
+)
+
+/**
+ * Part of GET /state: a new version of this app for the box to install
+ * (device/AppUpdater). The box installs it only if [versionCode] is higher
+ * than its own and the downloaded file matches [size] and [sha256].
+ */
+@Serializable
+data class AppUpdate(
+    @SerialName("version_code") val versionCode: Long = 0L,
+    @SerialName("version_name") val versionName: String = "",
+    val url: String = "",
+    val size: Long = 0L,
+    val sha256: String = "",
 )
 
 /** POST /heartbeat — health only, never guest data. */

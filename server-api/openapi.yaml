@@ -84,6 +84,21 @@ paths:
                     description: >
                       Set at check-out. The box wipes guest data and the
                       YouTube / Netflix sign-ins, then calls /cleared.
+                  app_update:
+                    type: object
+                    description: >
+                      Only when staff chose a newer app for this box (App Updates page:
+                      tried on this box, or sent to the whole hotel). The box downloads
+                      it, checks size, sha256, package, a higher version_code and the
+                      same signing key, and installs it when nobody is using the TV.
+                      Problems come back in the heartbeat's last_error ("Update ...").
+                    required: [version_code, version_name, url, size, sha256]
+                    properties:
+                      version_code: { type: integer, format: int64 }
+                      version_name: { type: string }
+                      url: { type: string, description: "https address of the APK" }
+                      size: { type: integer, format: int64, description: Bytes }
+                      sha256: { type: string, description: Lowercase hex }
         "401":
           description: >
             Unknown or revoked device token (staff removed the box on TV Boxes, or it

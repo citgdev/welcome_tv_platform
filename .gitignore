@@ -28,6 +28,7 @@ mock-api/BIRTHDAY
 .env
 .env.local
 **/secrets.properties
+**/keystore.properties
 
 # Brainstorm mockups (local only)
 .superpowers/

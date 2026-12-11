@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -16,6 +18,20 @@ val copyDemoAssets by tasks.registering(Copy::class) {
     into(demoAssetsDir.map { it.dir("demo") })
     from(rootProject.file("../mock-api")) { include("*.json") }
 }
+
+// Release signing (docs/deploy-live.md, part 5.1). The key and its passwords
+// never go in Git: android-app/keystore.properties (ignored; copy
+// keystore.properties.example) names the key file and holds the passwords.
+// Debug builds don't need it. A release build without it stops with a message,
+// so an unsigned or wrongly signed APK can never reach a box. Every update must
+// be signed with the same key as the app already on the boxes.
+val keystoreFile = rootProject.file("keystore.properties")
+val keystore = Properties().apply {
+    if (keystoreFile.exists()) keystoreFile.inputStream().use { load(it) }
+}
+fun keystoreValue(name: String): String =
+    keystore.getProperty(name)?.takeIf { it.isNotBlank() }
+        ?: throw GradleException("keystore.properties has no $name (see keystore.properties.example)")
 
 android {
     namespace = "com.citg.welcome"
@@ -44,6 +60,17 @@ android {
         sourceSets.getByName("main").assets.srcDir(demoAssetsDir)
     }
 
+    signingConfigs {
+        if (keystoreFile.exists()) {
+            create("release") {
+                storeFile = rootProject.file(keystoreValue("storeFile"))
+                storePassword = keystoreValue("storePassword")
+                keyAlias = keystoreValue("keyAlias")
+                keyPassword = keystoreValue("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             isMinifyEnabled = false
@@ -57,6 +84,7 @@ android {
             buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
         }
         release {
+            if (keystoreFile.exists()) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // The TV API the boxes use (HTTPS only in release). Give it at build
@@ -84,6 +112,20 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+}
+
+// A release APK or bundle needs the signing key (see keystore.properties above).
+tasks.configureEach {
+    if (name == "packageRelease" || name == "bundleRelease") {
+        doFirst {
+            if (!keystoreFile.exists()) {
+                throw GradleException(
+                    "No signing key: copy android-app/keystore.properties.example to keystore.properties " +
+                        "and fill it in (docs/deploy-live.md, part 5.1)."
+                )
+            }
+        }
     }
 }
 

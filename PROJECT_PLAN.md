@@ -50,6 +50,14 @@ Hotelogix PMS API ──► CITG server (dining system's server, hotel_system DB
     check-out shows on Hotel Info as their own Check-out tile.
   - Use webhooks if Hotelogix offers them; otherwise poll.
   - If the dining system already connects to Hotelogix, reuse that connection.
+  - **Stay watch** (built 2026-12-11, asked by the head dev): the API's program saves the stays in
+    `T_GuestStay`; the service `tv-stay-watch` (`python manage.py tv_watch_stays`,
+    `tv/deploy/tv-stay-watch.service`) looks at that table every minute and tells each TV when its
+    guest arrived (Welcome), left (Vacant, YouTube and Netflix wiped) or changed (name, dates,
+    birthday). It remembers what each TV was told in `M_TVBox.StayKey` (`tv/sql/012`), so a restart
+    misses nothing. The API's rows need the room number exactly as on TV Boxes ("011", not "11"),
+    `PMBranchID`, a check-out, and status Checked In (SSI) while the guest is in; any other status,
+    a deleted row or an inactive row means the guest has gone.
 - **Server and DB:** same cloud server and database as the CITG dining system.
   - Since 2026-12-09 the Dining system uses `hotel_system` (the head dev copied the Dining tables
     into it; the old `dining` DB is still on production). The Guest TV code has its own connection

@@ -4,15 +4,17 @@ How to put the Guest TV on the live system: the database, the API server, the ba
 hotel's content, the TV app, and the boxes. Written 2026-12-11. Do the parts in order: each one
 needs the one before.
 
-| Part | What | Who | Status (2026-12-11) |
+Just the commands for later changes: [deploy-commands.md](deploy-commands.md).
+
+| Part | What | Who | Status (2026-12-11, evening) |
 |---|---|---|---|
-| 0 | Merge the last code changes | You | 2 pull requests to open |
-| 1 | Live database scripts | You (SQLyog) | 008–011 and 002/006/009 done; **012 to do** |
-| 2 | API server: pull, config, restart, stay watch | **Head dev (root)** | Blocked: your account can't write there |
-| 3 | Back office pages and User Access | You | Pages auto-deploy; User Access to do |
-| 4 | Each hotel's content | Staff / you | To do per hotel |
-| 5 | TV app release build | You | Build set up; **you make the signing key** |
-| 6 | Install the boxes | You | Pilot box has a test build |
+| 0 | Merge the last code changes | You | Done (incl. App Updates: PRs #147, #124, #1) |
+| 1 | Live database scripts | You (SQLyog) | Done, 008–013 |
+| 2 | API server: pull, config, restart, stay watch | You (own account + sudo) | Done (at `f969380`; undo point `824e1d8`) |
+| 3 | Back office pages and User Access | You | Pages live; tick **App Updates** for Technical + Dining Admin |
+| 4 | Each hotel's content | Staff / you | Per hotel; fix Makati's street |
+| 5 | TV app release build | You | 1.0.0 built and signed; **back up the key** |
+| 6 | Install the boxes | You | Needs a box with Android 9+ (the MXQ Pro can't run the app) |
 | 7 | Pilot tests | You | Not started |
 | 8 | Guest stays from the front desk API | Whoever writes the API sync | Waiting for the API |
 
@@ -21,7 +23,7 @@ Addresses:
   `/var/www/one-system-project`, Python at `/home/citg/one_system_3_10/venv/bin/python`).
 - Back office: `https://app-dining.crownregency.online` (auto-deployed from kwatro `main-crown`).
 - Hotel IDs (branch IDs): 85 = Crown Regency Hotel & Towers (CRHT), 86 = CRSM, 87 = Makati (CRHM) on
-  dev. **Check Makati's BranchID on live** before setting up its boxes.
+  dev and live (Makati added on live 2026-12-11).
 
 ---
 

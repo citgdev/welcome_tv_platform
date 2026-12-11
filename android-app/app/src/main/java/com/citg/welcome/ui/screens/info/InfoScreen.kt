@@ -4,9 +4,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -99,13 +102,18 @@ fun InfoScreen(
         ) {
             val rows = tiles.chunked(3)
             rows.forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                // As tall as its tallest tile, so a tile with a two-line detail
+                // doesn't leave the others in its row short.
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(18.dp),
+                    modifier = Modifier.height(IntrinsicSize.Min),
+                ) {
                     row.forEach { tile ->
                         InfoTile(
                             label = tile.key,
                             value = tile.value,
                             detail = tile.detail,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
                     }
                     // Keep a short last row on the same column widths.

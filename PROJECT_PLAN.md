@@ -133,9 +133,10 @@ only.
 | Hotel photo | Top band on Welcome/Vacant/Hotel Info, darkened and fading into charcoal |
 | Headings | **Playfair Display** (guest name and "Crown Regency" in italic) |
 | Body | **Inter** |
-| Corners | Welcome/Vacant buttons are full pills; Back 16 px; cards 18–24 px |
-| Buttons (Welcome, Vacant) | Design 5 "Red, refined" (picked 2026-12-10; options in docs/superpowers/button-options): thin outlined pills (white 12%), a line icon and the name, no second line; Language shows the current language on the right. Focused: flat brand-red pill, white text; nothing lifts or glows. One red pill slides (0.28 s) from button to button as the focus moves; it fades out when the focus leaves the row |
+| Corners | Buttons 16 px (Welcome/Vacant buttons were full capsules until 2026-12-11); cards 18–24 px |
+| Buttons (Welcome, Vacant) | Design 5 "Red, refined" (picked 2026-12-10; options in docs/superpowers/button-options): thin outlined buttons with 16 px corners (white 12%), a line icon and the name, no second line; Language shows the current language on the right. Focused: flat brand red, white text; nothing lifts or glows. One red pill slides (0.28 s) from button to button as the focus moves; it fades out when the focus leaves the row |
 | Welcome text block | Sits low, just above the button row |
+| Hotel Info tiles | Design 15 "Divider" (picked 2026-12-11; options in docs/superpowers/tile-options): dark card, white 8% outline, small red label, the value, then the detail 24 px lower in grey `#A9A9AE` (the design's line between them was taken out the same day: the user didn't like it). At least 150 px tall; a tile grows for a two-line detail and its row stays level. View only. |
 | Wi-Fi | Two short lines under the clock's date, right-aligned, in the date's size: white Wi-Fi icon + network name, then "Pass" + password (name and password semibold). No box. Up from the buttons focuses it (a red pill appears behind it); Down goes to Language; OK opens a pop-up over Welcome with a large QR code a phone camera reads to join, plus "Scan to connect" and the network and password. The remote's Back key closes it (no on-screen Back button) |
 
 Layout rules:

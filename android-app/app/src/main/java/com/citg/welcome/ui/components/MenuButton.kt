@@ -287,7 +287,9 @@ private const val SlideMillis = 280
 private const val FadeMillis = 150
 
 // The mockup's sizes (1920 px wide) at the app's 1280 design width.
-private val Pill = RoundedCornerShape(50)
+// Rounded corners, not a full capsule (asked 2026-12-11); 16 like the
+// app's other buttons. The sliding red highlight uses the same shape.
+private val Pill = RoundedCornerShape(16.dp)
 private val IdleOutline = Color(0x1FFFFFFF)   // white 12%
 private val IdleContent = Color(0xD9FFFFFF)   // white 85%
 private val FocusedValue = Color(0xBFFFFFFF)  // white 75%, the language on red

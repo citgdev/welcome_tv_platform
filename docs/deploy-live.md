@@ -12,8 +12,8 @@ Just the commands for later changes: [deploy-commands.md](deploy-commands.md).
 | 1 | Live database scripts | You (SQLyog) | Done, 008–013 |
 | 2 | API server: pull, config, restart, stay watch | You (own account + sudo) | Done (at `f969380`; undo point `824e1d8`) |
 | 3 | Back office pages and User Access | You | Pages live; tick **App Updates** for Technical + Dining Admin |
-| 4 | Each hotel's content | Staff / you | Per hotel; fix Makati's street |
-| 5 | TV app release build | You | 1.0.0 built and signed; **back up the key** |
+| 4 | Each hotel's content | Staff / you | Per hotel; Makati's address fixed |
+| 5 | TV app release build | You | 1.0.0 built and signed; key backed up |
 | 6 | Install the boxes | You | Needs a box with Android 9+ (the MXQ Pro can't run the app) |
 | 7 | Pilot tests | You | Not started |
 | 8 | Guest stays from the front desk API | Whoever writes the API sync | Waiting for the API |

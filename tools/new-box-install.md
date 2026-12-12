@@ -1,0 +1,249 @@
+# Installing the new guest-room boxes (Android 11, Amlogic S905X4)
+
+Full steps to set up a new TV box for a guest room, from your PC or from another PC.
+
+- The new boxes run **Android 11** and update themselves later (App Updates), so they are set up as
+  **device owner** (locked-down kiosk).
+- See also: `tools/setup-box.md` (the script's options), `tools/remote-box.md` (remoting a box later).
+- Hotel IDs: **85** = Crown Regency Hotel & Towers (CRHT), 86 = CRSM, **87** = Makati / Manila (CRHM).
+  **Use the ID of the hotel the box is going to**, even when you set the box up somewhere else (see
+  Part 6).
+
+---
+
+## Part 1: prepare the PC that will set up the boxes
+
+Do this once per PC. **Your main PC is already done** (it has the Android SDK's adb and the project).
+For **another PC**, do steps 1–3.
+
+### 1. Install adb (and scrcpy, for remoting)
+
+Open **PowerShell** and run:
+
+```powershell
+winget install --exact Genymobile.scrcpy
+```
+
+Close PowerShell, open a new one, and check adb works:
+
+```powershell
+adb version
+```
+
+If it says "not recognized", add it to PATH (from `tools/remote-box.md` A2):
+
+```powershell
+$d = (Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages" -Recurse -Filter scrcpy.exe | Select-Object -First 1).DirectoryName; [Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$d", "User"); $d
+```
+
+Open a new PowerShell and run `adb version` again.
+
+### 2. Copy the setup script and the app
+
+Copy these from the main PC (a shared folder or a USB drive) to the other PC. Keep the same folder
+layout, e.g. `D:\welcome_tv_platform\`:
+
+- `tools\setup-box.ps1`
+- `dist\CITG-Welcome-TV-1.0.0.apk` (the live release; use the newest version in `dist\`)
+
+Simplest is to copy the whole `D:\welcome_tv_platform` folder.
+
+### 3. One adb only (PC with the Android SDK)
+
+If the PC has the Android SDK (the developer PC does), tell scrcpy to use the SDK's adb, so two adb
+versions don't fight (boxes then show "offline"):
+
+```powershell
+[Environment]::SetEnvironmentVariable("ADB", "C:\Android\Sdk\platform-tools\adb.exe", "User")
+```
+
+A PC with only scrcpy's adb needs nothing here.
+
+### About the PC's adb key
+
+You do **not** copy any key to set up boxes. Each PC has its own adb key (made automatically). During
+setup, someone is at the TV to accept **"Allow USB debugging?"**, which stores that PC's key on the box.
+Key sharing is only for remoting a box later with nobody at the TV (`tools/remote-box.md` A4).
+
+---
+
+## Part 2: prepare the box (at the TV, with the remote)
+
+### 1. Factory reset
+
+Reset the box to factory. **Device owner only works on a fresh box with no Google account.**
+
+### 2. First-time setup
+
+- **Skip Google sign-in.** Do not add any Google account.
+- Set **language**, **network** (LAN cable or Wi-Fi), and **screen resolution**. Nothing else.
+
+### 3. Turn on adb
+
+1. **Settings → About → click "Build" 7 times** to unlock Developer options.
+2. **Developer options** → turn on **USB debugging**.
+3. Turn on network adb — **"ADB over network" / "Internet Adb"**, or on Android 11 **"Wireless
+   debugging"**.
+4. Turn on **"Disable adb authorization timeout"** (so the box doesn't forget your PC after 7 days).
+5. **Restart the box** (network adb starts only after a restart).
+
+### 4. Note the box's details
+
+Settings → Network: write down the **IP address** and the **MAC address**. Ask IT for a **DHCP
+reservation** for that MAC, so the IP never changes. On Wi-Fi, also set the network's **Privacy** to
+**"Use device MAC"** first, so the MAC is the box's real one.
+
+---
+
+## Part 3: connect to the box from the PC
+
+The box and the PC must be on the **same network**. Check the box answers:
+
+```powershell
+Test-NetConnection <box-ip> -Port 5555
+```
+
+### If `TcpTestSucceeded : True`
+
+Good — go to Part 4.
+
+### If `TcpTestSucceeded : False` (but PingSucceeded is True)
+
+The box uses **Android 11 "Wireless debugging"**, which uses a random port and needs pairing first.
+On the box: Developer options → **Wireless debugging** → **"Pair device with pairing code"**. The TV
+shows an `IP:port` and a 6-digit code.
+
+```powershell
+adb pair <box-ip>:<pairing-port>
+```
+
+Type the 6-digit code when asked. Then look at the main **Wireless debugging** screen for the
+**connect** port (a different number) and switch the box to the fixed port 5555:
+
+```powershell
+adb connect <box-ip>:<connect-port>
+```
+
+```powershell
+adb -s <box-ip>:<connect-port> tcpip 5555
+```
+
+Now `Test-NetConnection <box-ip> -Port 5555` should be True. (Port 5555 resets on reboot; after a
+restart, pair again or just use the setup script, which finds the port.)
+
+### If even ping fails on Wi-Fi
+
+The Wi-Fi blocks devices from reaching each other (**client isolation**). Ask IT to turn it off for
+that network, or allow the IT PCs to reach the boxes on ports 5555 and 3222. Or use a **LAN cable**,
+or a **phone hotspot** (both the PC and the box on the hotspot) for bench setup.
+
+---
+
+## Part 4: run the setup script (on the PC)
+
+```powershell
+cd D:\welcome_tv_platform
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\setup-box.ps1 -Ip <box-ip> -HotelId 85 -DeviceOwner -Apk dist\CITG-Welcome-TV-1.0.0.apk
+```
+
+- `-HotelId 85` = CRHT (use 87 for Makati).
+- `-DeviceOwner` locks the box for a guest room.
+- When it says **"Look at the TV"**, accept **"Allow USB debugging?"** with **"Always allow from this
+  computer"** ticked.
+- The **device owner** step must say **`Success`** (or "Already"). If it fails with "accounts on the
+  device", a Google account is on the box — factory reset and redo Part 2.
+- The script prints the box's **serial** and the **adb port** — note them.
+
+**First box only:** check it is a real Android 11 box before doing the rest:
+- The script's `real API level` line must be **30** (or at least 28). If it says 25, the box is faking
+  its version — do not use it.
+- Play Store → Settings → About → **Play Protect certification** should say "certified" (else Netflix
+  may not work).
+- Sign in to **Netflix** with a test account and play something in HD.
+
+---
+
+## Part 5: finish the box
+
+1. **Give it its room:** live back office `https://app-dining.crownregency.online` → Guest TV → **TV
+   Boxes**. The new box shows as **New** (match it by its IP) → pick its room. Also type its **MAC**
+   (pen button), so staff can match box to IP.
+2. **Streaming apps:** if YouTube or Netflix needs an update, open the **Play Store** with the
+   **hotel's** Google account only, then sign out. Don't leave a personal account on the box.
+3. **USB debugging:** turn it **off**, unless the box is on a staff-only network and you want to remote
+   it later (then leave USB debugging and network adb on — `tools/remote-box.md`).
+4. **Power-cut test:** unplug the box, plug it back in. The app must open by itself within ~90 seconds.
+5. **Label the box** and record room, serial, IP, MAC and date.
+
+---
+
+## Updating the boxes later (no visit)
+
+Once a box is set up as device owner, you never touch it again to update the app. Build a new version
+(`docs/deploy-commands.md` section C) and send it from the back office **App Updates** page: try it on
+one box, then send it to all boxes. See `docs/deploy-live.md` section 6.1.
+
+---
+
+## Part 6: set up in one place, deploy to another (e.g. set up in Cebu, ship to Manila)
+
+Device owner and the installed app **survive the move and a change of network**, so you can set a box
+up on your bench and ship it. Watch three things:
+
+### 1. Use the destination hotel's ID
+
+The box registers to whatever `-HotelId` you give it, not to where it physically is. A box going to
+**Manila/Makati** is set up with **`-HotelId 87`**, even while it sits in Cebu:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\setup-box.ps1 -Ip <box-ip> -HotelId 87 -DeviceOwner -Apk dist\CITG-Welcome-TV-1.0.0.apk
+```
+
+Set it to 85 by mistake and it shows up under Cebu — you'd have to redo it.
+
+### 2. Test it fully before shipping
+
+The box reaches the **live server over the internet**, so one set to hotel 87 appears under **Manila**
+even on your Cebu network. On the bench, confirm: it shows on **TV Boxes** under the right hotel,
+Welcome/Vacant work, Hotel Info loads, YouTube and Netflix play in HD, the power-cut test passes, and
+one **App Updates** send installs. Assign rooms now if known, or after delivery.
+
+### 3. Plan how the box joins the destination network
+
+The destination network isn't the bench network, so this is the one part that can't be finished on the
+bench. Pick one per box:
+
+- **LAN cable (simplest):** on arrival, plug into Ethernet → DHCP gives it an IP → it just works.
+- **Wi-Fi:** the box needs the destination Wi-Fi name and password. Because the box is locked (device
+  owner), add that Wi-Fi **during bench setup**: Android Wi-Fi settings → **Add network** → type the
+  destination SSID and password, so the box auto-joins on arrival. Get those from the destination's IT
+  first.
+
+Also ask the destination IT for **DHCP reservations** for each box's MAC, so IPs stay fixed, and label
+each box with its room, serial, MAC and date.
+
+### After delivery
+
+You manage the shipped boxes from the bench site over the internet: **App Updates** pushes new versions
+and the **back office** shows each box's status (online, version, errors) and changes content — none of
+that needs adb. Direct adb/scrcpy across the two sites only works if the sites share a routed network or
+a VPN (test with `ping <box-ip>` from your PC once a box is online there); otherwise remote it from a PC
+on-site at the destination.
+
+---
+
+## Quick reference
+
+| Step | Command |
+|---|---|
+| Check the box is reachable | `Test-NetConnection <box-ip> -Port 5555` |
+| Pair (Android 11 wireless debugging) | `adb pair <box-ip>:<pairing-port>` |
+| Connect | `adb connect <box-ip>:5555` |
+| List devices | `adb devices` |
+| Set up a guest-room box | `powershell -ExecutionPolicy Bypass -File .\tools\setup-box.ps1 -Ip <box-ip> -HotelId 85 -DeviceOwner -Apk dist\CITG-Welcome-TV-1.0.0.apk` |
+| See the box's screen | `scrcpy -s <box-ip>:5555 --max-size 1024 --video-bit-rate 4M --max-fps 30` |
+| Which app version is on the box | `adb -s <box-ip>:5555 shell dumpsys package com.citg.welcome` (look for `versionName`) |
+| Let go of the box | `adb disconnect <box-ip>:5555` |

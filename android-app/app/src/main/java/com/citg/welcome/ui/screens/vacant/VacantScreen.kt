@@ -49,6 +49,7 @@ import com.citg.welcome.ui.components.MenuRow
 import com.citg.welcome.ui.components.WifiLine
 import com.citg.welcome.ui.components.WifiQrDialog
 import com.citg.welcome.ui.components.isShown
+import com.citg.welcome.ui.components.rememberGreeting
 import com.citg.welcome.ui.theme.CitgColors
 import com.citg.welcome.ui.theme.CitgLayout
 import com.citg.welcome.ui.theme.CitgType
@@ -167,7 +168,8 @@ fun VacantScreen(
                 .padding(start = CitgLayout.SafeHorizontal, end = CitgLayout.SafeHorizontal, bottom = 44.dp)
         ) {
             Text(
-                text = content.brandName.ifBlank { content.hotelName }.uppercase(),
+                // Good morning / afternoon / evening, in the chosen language.
+                text = stringResource(rememberGreeting()).uppercase(),
                 style = CitgType.Eyebrow,
                 color = CitgColors.Eyebrow,
             )

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -18,6 +19,7 @@ import com.citg.welcome.ui.theme.LocalScreenBleed
 import com.citg.welcome.ui.theme.toScreenTopEnd
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 
 /**
@@ -85,7 +87,24 @@ fun Clock(
     }
 }
 
-/** "Good morning" / "Good afternoon" / "Good evening" for the Welcome eyebrow. */
+/**
+ * "Good morning" / "Good afternoon" / "Good evening" (string resource) for the
+ * eyebrow on Welcome and Vacant. Checks the hour once a minute, like [Clock], so
+ * a screen left up all day changes greeting on time.
+ */
+@Composable
+fun rememberGreeting(): Int {
+    var hour by remember { mutableIntStateOf(Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000L - (System.currentTimeMillis() % 60_000L))
+            hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        }
+    }
+    return greetingFor(hour)
+}
+
+/** The greeting for an hour of the day (0-23): morning to 11:59, afternoon to 17:59. */
 fun greetingFor(hour: Int): Int = when (hour) {
     in 0..11 -> com.citg.welcome.R.string.greeting_morning
     in 12..17 -> com.citg.welcome.R.string.greeting_afternoon

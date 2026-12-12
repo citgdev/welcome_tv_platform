@@ -179,8 +179,8 @@ touch system_settings/wsgi.py
 Switch to the branch (branch switcher), then:
 
 1. **Hotel Content**
-   - **Hotel**: Hotel Name (read-only once the front desk system sends it), Brand Line (optional),
-     and **Online Ordering Link**: the branch's ordering site, e.g.
+   - **Hotel**: Hotel Name (read-only once the front desk system sends it) and
+     **Online Ordering Link**: the branch's ordering site, e.g.
      `https://dining.crownregency.online/?hotel=85` (the QR code on Welcome; empty = no QR code).
    - **Guest Wi-Fi**: network name and password (shown under the clock; OK shows a QR code).
    - **Guest Languages**: the languages the TV offers.

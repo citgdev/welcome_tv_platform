@@ -52,11 +52,10 @@ import com.citg.welcome.ui.components.MenuRow
 import com.citg.welcome.ui.components.WifiLine
 import com.citg.welcome.ui.components.WifiQrDialog
 import com.citg.welcome.ui.components.isShown
-import com.citg.welcome.ui.components.greetingFor
+import com.citg.welcome.ui.components.rememberGreeting
 import com.citg.welcome.ui.theme.CitgColors
 import com.citg.welcome.ui.theme.CitgLayout
 import com.citg.welcome.ui.theme.CitgType
-import java.util.Calendar
 
 /**
  * The occupied-room screen (plan section 4, docs/design cr-1). All sizes are
@@ -169,7 +168,7 @@ fun WelcomeScreen(
             checkoutReminder.title.trim().takeIf { english && it.isNotEmpty() }
                 ?: stringResource(R.string.checkout_reminder_title)
         birthday -> stringResource(R.string.birthday_eyebrow)
-        else -> stringResource(greetingFor(remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }))
+        else -> stringResource(rememberGreeting())
     }
     val headline = if (birthdayTitle != null) {
         hotelHeadline(birthdayTitle, birthdayGuest)

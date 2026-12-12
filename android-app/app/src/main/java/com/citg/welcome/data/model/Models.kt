@@ -48,8 +48,6 @@ data class Content(
      */
     @SerialName("hotel_id") val hotelId: Int? = null,
     @SerialName("hotel_name") val hotelName: String = "Crown Regency",
-    /** Eyebrow above the Vacant headline, e.g. "Crown Regency Hotels & Resorts". */
-    @SerialName("brand_name") val brandName: String = "Crown Regency Hotels & Resorts",
     @SerialName("logo_url") val logoUrl: String? = null,
     @SerialName("photo_url") val photoUrl: String? = null,
     @SerialName("welcome_message") val welcomeMessage: String = "",

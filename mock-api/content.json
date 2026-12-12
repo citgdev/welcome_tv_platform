@@ -1,7 +1,6 @@
 {
   "hotel_id": 85,
   "hotel_name": "Crown Regency",
-  "brand_name": "Crown Regency Hotels & Resorts",
   "languages": [
     { "code": "en", "label": "English" },
     { "code": "fil", "label": "Filipino" },

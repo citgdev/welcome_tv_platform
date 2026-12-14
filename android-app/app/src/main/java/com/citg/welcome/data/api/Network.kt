@@ -28,15 +28,15 @@ object Network {
 
     fun create(deviceStore: DeviceStore): TvApi {
         val auth = Interceptor { chain ->
-            val token = deviceStore.deviceToken()
-            val request = if (token.isNullOrBlank()) {
-                chain.request()
-            } else {
-                chain.request().newBuilder()
-                    .header("Authorization", "Bearer $token")
-                    .build()
+            // The box's permanent ID (BOX-<Android ID>) is how the server
+            // authenticates it now: there is no per-box secret to keep in sync.
+            // The token is still sent when present so an older server keeps working.
+            val builder = chain.request().newBuilder()
+                .header("X-Box-Id", "BOX-${deviceStore.boxId}")
+            deviceStore.deviceToken()?.takeIf { it.isNotBlank() }?.let {
+                builder.header("Authorization", "Bearer $it")
             }
-            chain.proceed(request)
+            chain.proceed(builder.build())
         }
 
         val client = OkHttpClient.Builder()

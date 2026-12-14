@@ -4,6 +4,7 @@ import android.app.ActivityManager
 import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
+import android.provider.Settings
 import android.util.Log
 import android.view.KeyEvent
 import android.view.WindowManager
@@ -29,6 +30,9 @@ import com.citg.welcome.ui.WelcomeApp
 class MainActivity : ComponentActivity() {
 
     private lateinit var viewModel: TvViewModel
+
+    /** downTime of the OK hold we have already acted on, so one 5 s hold fires once. */
+    private var adminExitFiredFor = Long.MIN_VALUE
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -110,7 +114,57 @@ class MainActivity : ComponentActivity() {
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         BootLaunch.guestActive = true
         AppUpdater.lastKeyAt = SystemClock.elapsedRealtime() // an app update waits until nobody is using the TV
+
+        // Admin escape hatch: hold OK for 5 s to leave the kiosk and open
+        // Settings (e.g. to set a static IP). A normal tap still selects; only a
+        // full hold triggers this. The app re-pins itself when the admin returns
+        // to it (onResume), so the kiosk heals on its own.
+        if (isOkKey(event.keyCode)) {
+            when (event.action) {
+                KeyEvent.ACTION_DOWN ->
+                    if (event.downTime != adminExitFiredFor &&
+                        event.eventTime - event.downTime >= ADMIN_HOLD_MS
+                    ) {
+                        adminExitFiredFor = event.downTime
+                        openAdminSettings()
+                        return true // swallow, so the long hold is not also a "select"
+                    }
+
+                KeyEvent.ACTION_UP ->
+                    if (event.downTime == adminExitFiredFor) {
+                        adminExitFiredFor = Long.MIN_VALUE
+                        return true // swallow the release that ended the hold
+                    }
+            }
+        }
         return super.dispatchKeyEvent(event)
+    }
+
+    private fun isOkKey(keyCode: Int): Boolean =
+        keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
+            keyCode == KeyEvent.KEYCODE_ENTER ||
+            keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER ||
+            keyCode == KeyEvent.KEYCODE_BUTTON_A
+
+    /**
+     * Leave the kiosk and open Android Settings, for an on-site admin (set a
+     * static IP, change Wi-Fi, …). If Settings cannot open, re-pin at once so
+     * the box is never left unlocked.
+     */
+    private fun openAdminSettings() {
+        try {
+            if (isInLockTaskMode()) stopLockTask()
+        } catch (e: Exception) {
+            Log.w(TAG, "could not leave lock task mode", e)
+        }
+        try {
+            startActivity(
+                Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        } catch (e: Exception) {
+            Log.w(TAG, "could not open Settings; re-pinning", e)
+            startLockTaskIfOwner()
+        }
     }
 
     private fun isInLockTaskMode(): Boolean {
@@ -121,5 +175,8 @@ class MainActivity : ComponentActivity() {
     private companion object {
         const val TAG = "MainActivity"
         const val EXTRA_HOTEL_ID = "hotel_id"
+
+        /** How long OK must be held to open the admin Settings escape hatch. */
+        const val ADMIN_HOLD_MS = 5_000L
     }
 }

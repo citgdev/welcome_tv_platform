@@ -2,6 +2,7 @@ package com.citg.welcome.data.api
 
 import com.citg.welcome.BuildConfig
 import com.citg.welcome.data.DeviceStore
+import com.citg.welcome.data.repo.localIpAddress
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
@@ -33,6 +34,9 @@ object Network {
             // The token is still sent when present so an older server keeps working.
             val builder = chain.request().newBuilder()
                 .header("X-Box-Id", "BOX-${deviceStore.boxId}")
+            // Its LAN IP too, so the server fills in or follows the box's IP
+            // within one poll (TV Boxes), not only at the next heartbeat.
+            localIpAddress()?.let { builder.header("X-Box-Ip", it) }
             deviceStore.deviceToken()?.takeIf { it.isNotBlank() }?.let {
                 builder.header("Authorization", "Bearer $it")
             }

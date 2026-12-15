@@ -7,6 +7,12 @@ info:
     server. The device token identifies the hotel and room, so no request
     carries a room number.
 
+    Every request also carries `X-Box-Id: BOX-<Android ID>` (the box's
+    permanent ID, used to authenticate it) and, when the box has one,
+    `X-Box-Ip: <its LAN IP>`. The server saves the IP whenever it changes, and
+    fills in the Box ID of a box it knew only by its token, so a missing IP or
+    Box ID comes from the box itself (TV Boxes warns until it has both).
+
 servers:
   - url: https://citg.example.com/api/tv
     description: Replace with the real CITG host
@@ -84,6 +90,12 @@ paths:
                     description: >
                       Set at check-out. The box wipes guest data and the
                       YouTube / Netflix sign-ins, then calls /cleared.
+                  ip_shared:
+                    type: boolean
+                    default: false
+                    description: >
+                      Another active box of the same hotel last reported this box's IP.
+                      The TV shows a staff warning ("Please inform IT") until it clears.
                   app_update:
                     type: object
                     description: >

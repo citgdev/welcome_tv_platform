@@ -19,7 +19,9 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -35,6 +37,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import com.citg.welcome.R
@@ -46,6 +52,7 @@ import com.citg.welcome.device.StreamingAppCleaner
 import com.citg.welcome.data.model.GuestMessage
 import com.citg.welcome.data.model.diningOrderUrl
 import com.citg.welcome.data.model.diningTile
+import com.citg.welcome.data.repo.localIpAddress
 import com.citg.welcome.ui.screens.info.InfoScreen
 import com.citg.welcome.ui.screens.info.parseCheckOut
 import com.citg.welcome.ui.screens.vacant.VacantScreen
@@ -202,6 +209,48 @@ fun WelcomeApp(
             }
         }
 
+        // Staff warnings (the head dev's checks), on every screen, through
+        // outages and restarts, until the problem is fixed (RoomUi). English:
+        // they are for IT, not the guest.
+        val staffWarnings = remember(room.registerProblem, room.noIp, room.ipShared) {
+            buildList {
+                if (room.registerProblem) {
+                    add(SETUP_WARNING to "This TV box has no Box ID in the system (not registered).")
+                }
+                if (room.noIp) {
+                    add(NETWORK_WARNING to "This TV box has no IP address.")
+                } else if (room.ipShared) {
+                    add(NETWORK_WARNING to "Another TV box uses this IP address" +
+                        (localIpAddress()?.let { " ($it)" } ?: "") + ".")
+                }
+            }
+        }
+        if (staffWarnings.isNotEmpty()) {
+            Column(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                staffWarnings.forEach { (label, text) ->
+                    Text(
+                        text = buildAnnotatedString {
+                            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(label) }
+                            append(": ")
+                            append(text)
+                        },
+                        style = CitgType.TileDetail,
+                        color = CitgColors.Text,
+                        modifier = Modifier
+                            .clip(CitgShapes.Button)
+                            .background(CitgColors.Red.copy(alpha = 0.92f))
+                            .padding(horizontal = 20.dp, vertical = 8.dp),
+                    )
+                }
+            }
+        }
+
         notice?.let { shown ->
             LaunchedEffect(shown) {
                 delay(NOTICE_MS)
@@ -215,7 +264,7 @@ fun WelcomeApp(
                     // Top centre, between the logo and the clock: clear of the
                     // buttons on every screen.
                     .align(Alignment.TopCenter)
-                    .padding(top = 48.dp)
+                    .padding(top = 48.dp + 46.dp * staffWarnings.size)
                     .clip(CitgShapes.Button)
                     .background(CitgColors.Charcoal.copy(alpha = 0.95f))
                     .border(1.dp, CitgColors.Border, CitgShapes.Button)
@@ -224,6 +273,9 @@ fun WelcomeApp(
         }
     } } }
 }
+
+private const val SETUP_WARNING = "SETUP WARNING"
+private const val NETWORK_WARNING = "NETWORK WARNING"
 
 /**
  * The page on the TV. Welcome keeps its guest's name (and birthday) so it can

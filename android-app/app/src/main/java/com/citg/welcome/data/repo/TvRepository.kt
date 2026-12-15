@@ -28,6 +28,19 @@ data class RoomUi(
     val registered: Boolean = false,
     /** True after the server has failed to answer for ~30 s; false again on its first answer. */
     val offline: Boolean = false,
+    /**
+     * Staff warnings (the head dev's checks). Each stays up, through outages
+     * and restarts, until its problem is fixed:
+     *  - [registerProblem]: the box can't get into the system with its Box ID:
+     *    no hotel ID (set up without `-HotelId`), or the server refused it.
+     *    Not set by a network failure (that is [offline]);
+     *  - [noIp]: the box has no IP address on any network (checked each poll);
+     *  - [ipShared]: the server last said another box of this hotel reports
+     *    this box's IP.
+     */
+    val registerProblem: Boolean = false,
+    val noIp: Boolean = false,
+    val ipShared: Boolean = false,
 )
 
 /**
@@ -57,6 +70,9 @@ class TvRepository(
                 content = contentStore.load() ?: Content(),
                 guest = cached,
                 registered = deviceStore.isRegistered(),
+                registerProblem = deviceStore.registerWarning,
+                noIp = localIpAddress() == null,
+                ipShared = deviceStore.ipSharedWarning,
             )
         }
     )
@@ -82,6 +98,7 @@ class TvRepository(
         val hotelId = deviceStore.hotelId() ?: if (BuildConfig.DEMO) DEMO_HOTEL_ID else null
         if (hotelId == null) {
             Log.w(TAG, "no hotel id: set the box up with setup-box.ps1 -HotelId")
+            setRegisterProblem(true)
             return false
         }
         return register("BOX-${deviceStore.boxId}", hotelId)
@@ -95,9 +112,16 @@ class TvRepository(
         } else {
             deviceStore.saveRegistration(response.deviceToken)
             _room.update { it.copy(registered = true) }
+            setRegisterProblem(false)
             loadedVersion = -1L
             true
         }
+    } catch (e: HttpException) {
+        // 4xx: the server answered and said no (unknown Box ID, unknown hotel).
+        // 5xx is the server being down, not this box's problem.
+        Log.w(TAG, "register failed: HTTP ${e.code()}")
+        if (e.code() in 400..499) setRegisterProblem(true)
+        false
     } catch (e: Exception) {
         Log.w(TAG, "register failed: ${e.javaClass.simpleName}")
         false
@@ -111,7 +135,15 @@ class TvRepository(
      * of the check-out day, 48 h at most), otherwise it drops to Vacant. A
      * stale name can never sit on a TV.
      */
+    private fun setRegisterProblem(value: Boolean) {
+        deviceStore.registerWarning = value
+        _room.update { it.copy(registerProblem = value) }
+    }
+
     suspend fun refresh() {
+        val noIp = localIpAddress() == null
+        if (_room.value.noIp != noIp) _room.update { it.copy(noIp = noIp) }
+
         if (!deviceStore.isRegistered() && !registerSelf()) {
             _room.update { it.copy(registered = false) }
             return
@@ -144,7 +176,10 @@ class TvRepository(
         }
 
         val versionChanged = state.version != loadedVersion
-        _room.update { it.copy(state = state, offline = false) }
+        // The duplicate-IP warning follows the server's answers only, so an
+        // outage or a restart can't hide it before it is fixed.
+        deviceStore.ipSharedWarning = state.ipShared
+        _room.update { it.copy(state = state, offline = false, ipShared = state.ipShared) }
 
         if (versionChanged) {
             val contentLoaded = loadContent()
@@ -285,7 +320,7 @@ class TvRepository(
  * This box's IPv4 address on the hotel network (wired or Wi-Fi), or null when
  * it has none. Private addresses (192.168.x, 10.x, 172.16-31.x) come first.
  */
-private fun localIpAddress(): String? = try {
+internal fun localIpAddress(): String? = try {
     NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
         .filter { it.isUp && !it.isLoopback && !it.isVirtual }
         .flatMap { it.inetAddresses.toList() }

@@ -30,6 +30,10 @@
  *     answers), as in a network blip just as a stay changes. Change guest.json,
  *     bump "version", wait a poll, delete the file: the TV must still pick up
  *     the change on its next poll.
+ *   - Duplicate-IP warning: add "ip_shared": true to state.json. The TV shows
+ *     NETWORK WARNING within ~10 s and keeps it (outages and restarts too)
+ *     until state.json says false again. The box's IP (X-Box-Ip) is logged
+ *     whenever it changes.
  */
 
 const http = require('http');
@@ -101,11 +105,19 @@ function readBody(req) {
   });
 }
 
+let lastBoxIp;
+
 const server = http.createServer(async (req, res) => {
   // Strip a leading /api/tv so the same server works whichever base URL you set.
   const url = req.url.split('?')[0].replace(/^\/api\/tv/, '');
   const route = `${req.method} ${url}`;
   console.log(new Date().toISOString(), route);
+  // The box sends its LAN IP on every call (the real server saves it on TV Boxes).
+  const boxIp = req.headers['x-box-ip'] || null;
+  if (boxIp !== lastBoxIp) {
+    console.log(`   box IP: ${boxIp || 'none sent'}`);
+    lastBoxIp = boxIp;
+  }
 
   if (fs.existsSync(path.join(__dirname, 'DOWN'))) {
     console.log('   503: outage switch on (mock-api/DOWN exists)');

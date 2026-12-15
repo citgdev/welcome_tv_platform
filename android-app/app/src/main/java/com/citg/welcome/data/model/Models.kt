@@ -20,6 +20,8 @@ data class TvState(
     @SerialName("clear_apps") val clearApps: Boolean = false,
     /** The app version this box should run (App Updates on the back office); null = none sent. */
     @SerialName("app_update") val appUpdate: AppUpdate? = null,
+    /** Another box of this hotel reports the same IP: the TV shows a staff warning. */
+    @SerialName("ip_shared") val ipShared: Boolean = false,
 ) {
     val isOccupied: Boolean get() = state == OCCUPIED
 

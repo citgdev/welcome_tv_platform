@@ -83,6 +83,23 @@ class DeviceStore(context: Context) {
         get() = prefs.getString(KEY_LANGUAGE, "en") ?: "en"
         set(value) = prefs.edit().putString(KEY_LANGUAGE, value).apply()
 
+    /**
+     * The TV's staff warnings, kept across restarts and outages so they stay up
+     * until the problem is actually fixed: the server last said another box
+     * of this hotel has this box's IP, or last refused this box's Box ID.
+     */
+    var ipSharedWarning: Boolean
+        get() = prefs.getBoolean(KEY_WARN_IP_SHARED, false)
+        set(value) {
+            if (value != ipSharedWarning) prefs.edit().putBoolean(KEY_WARN_IP_SHARED, value).apply()
+        }
+
+    var registerWarning: Boolean
+        get() = prefs.getBoolean(KEY_WARN_REGISTER, false)
+        set(value) {
+            if (value != registerWarning) prefs.edit().putBoolean(KEY_WARN_REGISTER, value).apply()
+        }
+
     /** Used only when a box is being re-provisioned. */
     fun clearRegistration() {
         prefs.edit().remove(KEY_TOKEN).apply()
@@ -96,6 +113,8 @@ class DeviceStore(context: Context) {
         const val KEY_HOTEL_ID = "hotel_id"
         const val KEY_LANGUAGE = "language"
         const val KEY_BOX_ID = "box_id"
+        const val KEY_WARN_IP_SHARED = "warn_ip_shared"
+        const val KEY_WARN_REGISTER = "warn_register"
 
         /** The ID an old Android bug gave many devices at once; useless as an ID. */
         const val BROKEN_ANDROID_ID = "9774d56d682e549c"

@@ -112,10 +112,15 @@ cd D:\welcome_tv_platform; powershell -ExecutionPolicy Bypass -File .\tools\setu
 
 ---
 
-## Phase E — Set the clock (don't skip — the greeting depends on it)
+## Phase E — Check the clock
 
-New boxes come set to **GMT**, so the time and the "Good morning / afternoon" greeting are 8 hours off.
-Set Manila time:
+`setup-box.ps1` now sets the clock itself: its **"Setting the box's clock"** step must end with
+**`Box clock: ... +08 2026`** (today, Manila time). New boxes start at **1 Jan 2020, GMT**, and with
+that date the app can't connect to the server, so the box never shows on TV Boxes. The script copies
+this PC's time to the box, so this PC's own clock must be right.
+
+Only if that step warned, set Manila time by hand (then copy the time as in `new-box-install.md`
+Part 8, step 3):
 
 ```powershell
 C:\Android\Sdk\platform-tools\adb.exe -s <box-ip>:5555 shell settings put global auto_time_zone 0
@@ -129,13 +134,13 @@ is not enough. The reboot in Phase F applies it (and is also the power-cut test)
 
 ## Phase F — Finish the box
 
-1. **Reboot** (applies the timezone + is the power-cut test):
+1. **Reboot** (the power-cut test):
 
    ```powershell
    C:\Android\Sdk\platform-tools\adb.exe -s <box-ip>:5555 reboot
    ```
 
-   After ~30–90 s the app must come up **by itself**, now showing the correct time and greeting. (A real
+   After ~30–90 s the app must come up **by itself**, showing the correct time and greeting. (A real
    power-cut — unplug, wait 10 s, plug in — does the same.)
 2. **Give it its room:** live back office `https://app-dining.crownregency.online` → Guest TV →
    **TV Boxes** → the box shows as **New** (match by IP) → pick its room, and type its **MAC**.
@@ -154,10 +159,10 @@ Test-NetConnection <box-ip> -Port 5555
 C:\Android\Sdk\platform-tools\adb.exe connect <box-ip>:5555
 C:\Android\Sdk\platform-tools\adb.exe -s <box-ip>:5555 shell getprop ro.build.version.sdk
 cd D:\welcome_tv_platform; powershell -ExecutionPolicy Bypass -File .\tools\setup-box.ps1 -Ip <box-ip> -HotelId 87 -DeviceOwner -Apk .\dist\CITG-Welcome-TV-1.0.3.apk
-C:\Android\Sdk\platform-tools\adb.exe -s <box-ip>:5555 shell settings put global auto_time_zone 0
-C:\Android\Sdk\platform-tools\adb.exe -s <box-ip>:5555 shell setprop persist.sys.timezone Asia/Manila
 C:\Android\Sdk\platform-tools\adb.exe -s <box-ip>:5555 reboot
 ```
+
+(The script sets the clock; the reboot is the power-cut test.)
 
 ---
 

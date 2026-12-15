@@ -10,6 +10,9 @@
     1. finds the box's adb port (5555 on most boxes, 3222 on the MXQ Pro;
        any other port is found by scanning the box),
     2. connects and waits for you to accept "Allow debugging" on the TV,
+       then sets the box's clock: Manila time zone, internet time on, and
+       the PC's time copied over (new boxes start at 1 Jan 2020 GMT, and
+       with that date the app can't make a secure connection to register),
     3. installs the app,
     4. turns off the box's own launcher, so the app opens at every boot,
     5. lets the app open itself after boot (needed on Android 10+),
@@ -193,6 +196,40 @@ $release = (Invoke-Adb -s $target shell getprop ro.build.version.release) -join 
 $sdk = [int]((Invoke-Adb -s $target shell getprop ro.build.version.sdk) -join "").Trim()
 $serial = (Invoke-Adb -s $target shell getprop ro.serialno) -join ""
 Write-Host "   Box: $model, Settings says Android $release, real API level $sdk, serial $serial"
+
+# ---------------------------------------------------------------- 2b. clock
+
+# New boxes start at 1 Jan 2020, GMT. With that date the server's certificate
+# is "not valid yet", so the app can't register (SSLHandshakeException) and
+# the box never shows on TV Boxes. The greeting also follows the clock.
+Write-Step "Setting the box's clock"
+$null = Invoke-Adb -s $target shell settings put global auto_time_zone 0
+# Through the alarm service, not setprop: Android then tells running apps
+# the zone changed, so no restart is needed.
+$null = Invoke-Adb -s $target shell service call alarm 3 s16 Asia/Manila
+$zone = ((Invoke-Adb -s $target shell getprop persist.sys.timezone) -join "").Trim()
+if ($zone -ne "Asia/Manila") {
+    $null = Invoke-Adb -s $target shell setprop persist.sys.timezone Asia/Manila
+    Write-Warn "Time zone set the old way: restart the box once after this script (adb -s $target reboot)."
+}
+$null = Invoke-Adb -s $target shell settings put global auto_time 1
+# Copy the PC's clock when the box is more than a minute out.
+$boxNow = 0L
+[long]::TryParse(((Invoke-Adb -s $target shell date +%s) -join "").Trim(), [ref] $boxNow) | Out-Null
+$pcNow = [DateTimeOffset]::Now.ToUnixTimeSeconds()
+if ([Math]::Abs($boxNow - $pcNow) -gt 60) {
+    $r = (Invoke-Adb -s $target shell service call alarm 2 i64 ([DateTimeOffset]::Now.ToUnixTimeMilliseconds())) -join " "
+    if ($r -notmatch "00000001") { Write-Warn "Could not set the time: $r" }
+}
+$shown = ((Invoke-Adb -s $target shell date) -join "").Trim()
+$boxNow = 0L
+[long]::TryParse(((Invoke-Adb -s $target shell date +%s) -join "").Trim(), [ref] $boxNow) | Out-Null
+if ([Math]::Abs($boxNow - [DateTimeOffset]::Now.ToUnixTimeSeconds()) -le 60 -and $shown -match "\+08") {
+    Write-Ok "Box clock: $shown"
+} else {
+    Write-Warn "Box clock is still wrong: $shown (this PC: $(Get-Date)). Check this PC's own clock, then run again."
+    Write-Warn "Until the date is right the app can't register and the box won't show on TV Boxes."
+}
 
 # ---------------------------------------------------------------- 3. install
 

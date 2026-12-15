@@ -156,6 +156,10 @@ powershell -ExecutionPolicy Bypass -File .\tools\setup-box.ps1 -Ip <box-ip> -Hot
 - The **device owner** step must say **`Success`** (or "Already"). If it fails with "accounts on the
   device", a Google account is on the box — factory reset and redo Part 2.
 - The script prints the box's **serial** and the **adb port** — note them.
+- The **"Setting the box's clock"** step must end with **`Box clock: ... +08 2026`** (today's date,
+  Manila time). New boxes start at **1 Jan 2020, GMT**; with that date the app can't make a secure
+  connection, so the box never registers and never shows on TV Boxes. The script sets the time zone,
+  turns internet time on and copies this PC's time to the box, so this PC's own clock must be right.
 
 **First box only:** check it is a real Android 11 box before doing the rest:
 - The script's `real API level` line must be **30** (or at least 28). If it says 25, the box is faking
@@ -171,8 +175,8 @@ powershell -ExecutionPolicy Bypass -File .\tools\setup-box.ps1 -Ip <box-ip> -Hot
 1. **Give it its room:** live back office `https://app-dining.crownregency.online` → Guest TV → **TV
    Boxes**. The new box shows as **New** (match it by its IP) → pick its room. Also type its **MAC**
    (pen button), so staff can match box to IP.
-2. **Set the clock:** time zone, date and time, as in **Part 8**. Do this before the power-cut test,
-   whose restart applies the time zone.
+2. **Clock:** the setup script has set it (Part 4). Only if its clock step showed a warning, set it by
+   hand as in **Part 8**.
 3. **Streaming apps:** if YouTube or Netflix needs an update, open the **Play Store** with the
    **hotel's** Google account only, then sign out. Don't leave a personal account on the box.
 4. **USB debugging:** turn it **off**, unless the box is on a staff-only network and you want to remote
@@ -323,8 +327,17 @@ adb -s <box-ip>:5555 shell pm disable-user --user 0 com.droidlogic.mboxlauncher
 
 ## Part 8: set the box's time and date
 
-The Welcome greeting (Good morning / afternoon / evening) follows the box's clock. New boxes come set to
-**GMT**, which is 8 hours behind Manila. Set the **time zone first**, then the date and time.
+`setup-box.ps1` does all of this by itself (its "Setting the box's clock" step). Use these commands only
+when that step warned, or to check a box later.
+
+The box's clock matters twice: the Welcome greeting (Good morning / afternoon / evening) follows it, and
+with a wrong **date** the app can't connect to the server at all (the server's certificate looks "not
+valid yet"). New boxes come set to **1 Jan 2020, GMT**. The boxes also have **no clock battery**: after
+every power cut they start at 1 Jan 2020 again and take the real time from the internet within about a
+minute. So keep internet time on (step 3), and make sure the box's network lets it through (NTP, UDP
+port 123); otherwise the box stays offline after every power cut.
+
+Set the **time zone first**, then the date and time.
 
 ### 1. Check the box's clock
 

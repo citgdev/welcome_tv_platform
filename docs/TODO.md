@@ -29,6 +29,7 @@ first build; the dependency versions in `gradle/libs.versions.toml` were pinned 
 - [x] Box name + MAC (her `M_TVBox.TVBoxName`, `MACAddress`) on TV Boxes, typed by staff, 2026-12-09.
 - [x] TV Boxes: Removed filter + Restore, Added / Last change by whom (`AddedByUserID`, `UpdatedByUserID`), 2026-12-09.
 - [x] TV Boxes: Remove replaced by Make inactive / Make active (power button, Inactive filter). An inactive box keeps its room, shows Vacant, stays inactive when restarted (head dev, 2026-12-15).
+- [x] Guest Stays: Plan B for when the front desk API has a problem (head dev, 2026-12-15). Add Stay (room, guest, check-in, check-out), Edit and Check out a stay added by hand, Check out any checked-in stay. Stored in T_GuestStay as Checked In with ExternalStayID `MANUAL-...`. The API's stay for a room is shown first, and the stay watch ends the manual one once the API writes its own (same guest name: sign-ins kept).
 - [x] Guest Stays page (read-only list of her `T_GuestStay`, status + room/name search), 2026-12-09.
 - [ ] Run `tv/sql/009_guest_stays_page.sql` on production `profile_management`, then tick Guest Stays for the
       Guest TV groups in User Access > Assign Modules (done locally: copied from Rooms).

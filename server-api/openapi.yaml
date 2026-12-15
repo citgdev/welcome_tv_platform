@@ -113,9 +113,11 @@ paths:
                       sha256: { type: string, description: Lowercase hex }
         "401":
           description: >
-            Unknown or revoked device token (staff removed the box on TV Boxes, or it
-            registered again). The app drops its token and registers again on the next
-            poll, so it shows up on TV Boxes as a new box.
+            Unknown or revoked device token (the box registered again, or its row is
+            gone). The app drops its token and registers again on the next poll, so it
+            shows up on TV Boxes as a new box. A box staff made inactive on TV Boxes is
+            not refused: it gets 200 with state vacant (never a guest), and registering
+            again does not make it active; only staff do.
 
   /content:
     get:

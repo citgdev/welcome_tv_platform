@@ -28,6 +28,7 @@ first build; the dependency versions in `gradle/libs.versions.toml` were pinned 
       TVs skip those messages until staff fix them on Hotel Content. Ask what WelcomeImage is for.
 - [x] Box name + MAC (her `M_TVBox.TVBoxName`, `MACAddress`) on TV Boxes, typed by staff, 2026-12-09.
 - [x] TV Boxes: Removed filter + Restore, Added / Last change by whom (`AddedByUserID`, `UpdatedByUserID`), 2026-12-09.
+- [x] TV Boxes: Remove replaced by Make inactive / Make active (power button, Inactive filter). An inactive box keeps its room, shows Vacant, stays inactive when restarted (head dev, 2026-12-15).
 - [x] Guest Stays page (read-only list of her `T_GuestStay`, status + room/name search), 2026-12-09.
 - [ ] Run `tv/sql/009_guest_stays_page.sql` on production `profile_management`, then tick Guest Stays for the
       Guest TV groups in User Access > Assign Modules (done locally: copied from Rooms).

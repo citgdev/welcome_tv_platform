@@ -171,12 +171,14 @@ powershell -ExecutionPolicy Bypass -File .\tools\setup-box.ps1 -Ip <box-ip> -Hot
 1. **Give it its room:** live back office `https://app-dining.crownregency.online` → Guest TV → **TV
    Boxes**. The new box shows as **New** (match it by its IP) → pick its room. Also type its **MAC**
    (pen button), so staff can match box to IP.
-2. **Streaming apps:** if YouTube or Netflix needs an update, open the **Play Store** with the
+2. **Set the clock:** time zone, date and time, as in **Part 8**. Do this before the power-cut test,
+   whose restart applies the time zone.
+3. **Streaming apps:** if YouTube or Netflix needs an update, open the **Play Store** with the
    **hotel's** Google account only, then sign out. Don't leave a personal account on the box.
-3. **USB debugging:** turn it **off**, unless the box is on a staff-only network and you want to remote
+4. **USB debugging:** turn it **off**, unless the box is on a staff-only network and you want to remote
    it later (then leave USB debugging and network adb on — `tools/remote-box.md`).
-4. **Power-cut test:** unplug the box, plug it back in. The app must open by itself within ~90 seconds.
-5. **Label the box** and record room, serial, IP, MAC and date.
+5. **Power-cut test:** unplug the box, plug it back in. The app must open by itself within ~90 seconds.
+6. **Label the box** and record room, serial, IP, MAC and date.
 
 ---
 
@@ -235,6 +237,140 @@ on-site at the destination.
 
 ---
 
+## Part 7: switch between the app and the box's own home screen
+
+Use this when a technician needs the box's own launcher (to reach an app or a setting the kiosk hides),
+then puts the app back. The app stays installed and stays **device owner**: this only changes which
+screen **Home** opens. Tested on the Android 9 test box (Droidlogic launcher) on 2026-12-15.
+
+Replace `<box-ip>` with the box's IP. Connect first: `adb connect <box-ip>:5555`.
+
+### 1. Find the box's own launcher
+
+```powershell
+adb -s <box-ip>:5555 shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME
+```
+
+It lists the home screens. Ignore `com.citg.welcome/.MainActivity` (our app) and
+`com.android.tv.settings/.system.FallbackHome`. The other one is the box's launcher. On the current
+boxes it is **`com.droidlogic.mboxlauncher/.Launcher`**. The commands below use that name. On a
+different box model, use the name your box lists.
+
+If only the app and FallbackHome are listed, the setup script turned the launcher off. List the turned-off
+apps, then turn the launcher back on:
+
+```powershell
+adb -s <box-ip>:5555 shell pm list packages -d
+```
+
+```powershell
+adb -s <box-ip>:5555 shell pm enable com.droidlogic.mboxlauncher
+```
+
+### 2. Go to the box's own home screen
+
+**a. Make Home open the box's launcher.** It must print `Success`:
+
+```powershell
+adb -s <box-ip>:5555 shell cmd package set-home-activity com.droidlogic.mboxlauncher/.Launcher
+```
+
+**b. Unlock the kiosk.** The app pins itself to the screen, and adb can't unpin it: `am task lock stop`
+and `am force-stop` don't work on a device-owner app. Use the app's admin exit: **hold OK on the remote
+for 5 seconds**, and Settings opens. With nobody at the TV, do the same 6-second hold over adb:
+
+```powershell
+adb -s <box-ip>:5555 shell "sendevent /dev/input/event0 1 28 1; sendevent /dev/input/event0 0 0 0; sleep 6; sendevent /dev/input/event0 1 28 0; sendevent /dev/input/event0 0 0 0"
+```
+
+(`event0` is the remote, `aml_keypad`, and `28` is its OK key on the current boxes. On another box
+model, find the remote with `adb -s <box-ip>:5555 shell getevent -pl`.)
+
+**c. Press Home.** The box's launcher shows:
+
+```powershell
+adb -s <box-ip>:5555 shell input keyevent KEYCODE_HOME
+```
+
+While the box is on its own home screen it is **not locked**: anyone with the remote can reach Settings.
+Don't leave a guest room like this. A restart brings the app back on screen by itself, but **Home keeps
+opening the box's launcher** until you do step 3.
+
+### 3. Make the app the home screen again
+
+```powershell
+adb -s <box-ip>:5555 shell cmd package set-home-activity com.citg.welcome/com.citg.welcome.MainActivity
+```
+
+```powershell
+adb -s <box-ip>:5555 shell input keyevent KEYCODE_HOME
+```
+
+The app opens and pins itself again. Check that Home now opens the app: the last line must be
+`com.citg.welcome/.MainActivity`.
+
+```powershell
+adb -s <box-ip>:5555 shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME
+```
+
+If you turned the launcher on in step 1, turn it off again, so it can't cover the app when the box starts:
+
+```powershell
+adb -s <box-ip>:5555 shell pm disable-user --user 0 com.droidlogic.mboxlauncher
+```
+
+---
+
+## Part 8: set the box's time and date
+
+The Welcome greeting (Good morning / afternoon / evening) follows the box's clock. New boxes come set to
+**GMT**, which is 8 hours behind Manila. Set the **time zone first**, then the date and time.
+
+### 1. Check the box's clock
+
+```powershell
+adb -s <box-ip>:5555 shell date
+```
+
+Correct looks like `Tue Dec 15 09:53:54 +08 2026`: Manila time, with **`+08`**. `GMT` or `+00` means
+the time zone is wrong (step 2). A wrong time with `+08` means only the time is wrong (step 3).
+
+### 2. Time zone: Manila
+
+```powershell
+adb -s <box-ip>:5555 shell settings put global auto_time_zone 0
+```
+
+```powershell
+adb -s <box-ip>:5555 shell setprop persist.sys.timezone Asia/Manila
+```
+
+```powershell
+adb -s <box-ip>:5555 reboot
+```
+
+The new zone **only takes effect after the restart**: the app keeps the old zone until then. After
+~30–90 s the app comes back by itself. Reconnect (`adb connect <box-ip>:5555`) and check with `date`.
+
+### 3. Date and time
+
+Normally the box takes the time from the internet. Make sure that is on:
+
+```powershell
+adb -s <box-ip>:5555 shell settings put global auto_time 1
+```
+
+If the time is still wrong after the box has been online for a few minutes (no internet time on that
+network), copy the PC's clock to the box. The PC's own clock must be right. Run this in **PowerShell**:
+
+```powershell
+adb -s <box-ip>:5555 shell service call alarm 2 i64 ([DateTimeOffset]::Now.ToUnixTimeMilliseconds())
+```
+
+`Result: Parcel(00000000 00000001 ...)` means it worked. Check with `adb -s <box-ip>:5555 shell date`.
+
+---
+
 ## Quick reference
 
 | Step | Command |
@@ -246,4 +382,13 @@ on-site at the destination.
 | Set up a guest-room box | `powershell -ExecutionPolicy Bypass -File .\tools\setup-box.ps1 -Ip <box-ip> -HotelId 85 -DeviceOwner -Apk dist\CITG-Welcome-TV-1.0.3.apk` |
 | See the box's screen | `scrcpy -s <box-ip>:5555 --max-size 1024 --video-bit-rate 4M --max-fps 30` |
 | Which app version is on the box | `adb -s <box-ip>:5555 shell dumpsys package com.citg.welcome` (look for `versionName`) |
+| List the box's home screens | `adb -s <box-ip>:5555 shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME` |
+| Home opens the box's launcher | `adb -s <box-ip>:5555 shell cmd package set-home-activity com.droidlogic.mboxlauncher/.Launcher` |
+| Unlock the kiosk (hold OK 6 s) | `adb -s <box-ip>:5555 shell "sendevent /dev/input/event0 1 28 1; sendevent /dev/input/event0 0 0 0; sleep 6; sendevent /dev/input/event0 1 28 0; sendevent /dev/input/event0 0 0 0"` |
+| Press Home | `adb -s <box-ip>:5555 shell input keyevent KEYCODE_HOME` |
+| Home opens the app again | `adb -s <box-ip>:5555 shell cmd package set-home-activity com.citg.welcome/com.citg.welcome.MainActivity` |
+| Check the box's clock | `adb -s <box-ip>:5555 shell date` (must end in `+08`) |
+| Time zone Manila (then reboot) | `adb -s <box-ip>:5555 shell setprop persist.sys.timezone Asia/Manila` |
+| Internet time on | `adb -s <box-ip>:5555 shell settings put global auto_time 1` |
+| Copy the PC's time to the box | `adb -s <box-ip>:5555 shell service call alarm 2 i64 ([DateTimeOffset]::Now.ToUnixTimeMilliseconds())` |
 | Let go of the box | `adb disconnect <box-ip>:5555` |

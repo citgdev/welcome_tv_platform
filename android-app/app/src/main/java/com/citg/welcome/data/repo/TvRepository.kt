@@ -146,9 +146,13 @@ class TvRepository(
         _room.update { it.copy(state = state, offline = false) }
 
         if (versionChanged) {
-            loadContent()
-            if (state.isOccupied) loadGuest() else forgetGuest()
-            loadedVersion = state.version
+            val contentLoaded = loadContent()
+            val guestLoaded = if (state.isOccupied) loadGuest() else true.also { forgetGuest() }
+            // Only a version whose content and guest both arrived counts as
+            // loaded. If one failed (a network blip just as the stay changed:
+            // a new check-in or check-out, a corrected name), the next poll
+            // fetches again instead of waiting for the next change.
+            if (contentLoaded && guestLoaded) loadedVersion = state.version
         } else if (!state.isOccupied) {
             forgetGuest()
         }
@@ -164,7 +168,8 @@ class TvRepository(
         }
     }
 
-    private suspend fun loadContent() {
+    /** Returns false when it should be tried again on the next poll. */
+    private suspend fun loadContent(): Boolean =
         try {
             val content = api.content()
             _room.update { it.copy(content = contentStore.withSavedImages(content)) }
@@ -173,25 +178,35 @@ class TvRepository(
             contentStore.save(content)
             val local = contentStore.withSavedImages(content)
             if (local != _room.value.content) _room.update { it.copy(content = local) }
+            true
         } catch (e: Exception) {
             Log.w(TAG, "content failed: ${e.javaClass.simpleName}") // keep the copy we have
+            answeredNo(e)
         }
-    }
 
-    private suspend fun loadGuest() {
+    /** Returns false when it should be tried again on the next poll. */
+    private suspend fun loadGuest(): Boolean =
         try {
             val guest = api.guest().takeIf { it.name.isNotBlank() }
             _room.update { it.copy(guest = guest) }
             // Keep the confirmed guest on the box (encrypted) for an outage; a
             // room the server confirms vacant clears it.
             if (guest != null) guestStore.save(guest, System.currentTimeMillis()) else guestStore.clear()
+            true
         } catch (e: Exception) {
             Log.w(TAG, "guest failed: ${e.javaClass.simpleName}")
             // Don't show an unconfirmed guest now, but keep the saved copy: a
             // real outage can still fall back to it.
             if (_room.value.guest != null) _room.update { it.copy(guest = null) }
+            answeredNo(e)
         }
-    }
+
+    /**
+     * The server answered and refused (4xx, e.g. 404 "vacant" just as the guest
+     * left): asking again won't change that until the version does. No answer
+     * or a server error (5xx): worth trying again.
+     */
+    private fun answeredNo(e: Exception): Boolean = e is HttpException && e.code() in 400..499
 
     /** Server says vacant / checked out: the name leaves memory and the box. */
     private fun forgetGuest() {

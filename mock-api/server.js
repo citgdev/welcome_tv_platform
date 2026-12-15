@@ -25,6 +25,11 @@
  *     then answers "birthday": true (with "birthday_name" from guest.json, if
  *     set) and /state reports version + 1, as the real server does, so the TV
  *     switches within ~10 s. Delete the file to switch it off.
+ *   - Guest details failing on their own: create an empty file named
+ *     GUEST_DOWN next to this one. Only /guest then gets 503 (/state still
+ *     answers), as in a network blip just as a stay changes. Change guest.json,
+ *     bump "version", wait a poll, delete the file: the TV must still pick up
+ *     the change on its next poll.
  */
 
 const http = require('http');
@@ -140,6 +145,10 @@ const server = http.createServer(async (req, res) => {
         return send(res, 200, readJson('content'));
 
       case 'GET /guest': {
+        if (fs.existsSync(path.join(__dirname, 'GUEST_DOWN'))) {
+          console.log('   503: guest switch on (mock-api/GUEST_DOWN exists)');
+          return send(res, 503, { error: 'guest down (mock-api/GUEST_DOWN exists)' });
+        }
         const state = readJson('state');
         if (state.state !== 'occupied') return send(res, 404, { error: 'vacant' });
         const guest = readJson('guest');

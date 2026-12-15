@@ -6,6 +6,7 @@ import java.net.NetworkInterface
 import com.citg.welcome.BuildConfig
 import com.citg.welcome.data.ContentStore
 import com.citg.welcome.data.DeviceStore
+import com.citg.welcome.data.GuestStore
 import com.citg.welcome.data.api.TvApi
 import com.citg.welcome.data.model.ClearedRequest
 import com.citg.welcome.data.model.Content
@@ -32,24 +33,32 @@ data class RoomUi(
 /**
  * Single source of truth for what this room's TV should show.
  *
- * Holds guest data in memory only: the guest's name is never written to disk
- * (plan section 8).
+ * Guest data is held in memory and, so the personalised screen survives any
+ * downtime (a power cut included), also kept encrypted on the box (GuestStore),
+ * guarded so a checked-out guest can never linger (plan sections 7 and 8).
  */
 class TvRepository(
     private val api: TvApi,
     private val deviceStore: DeviceStore,
     private val contentStore: ContentStore,
+    private val guestStore: GuestStore,
     /** An app update that can't go ahead (AppUpdater), reported like a poll error. */
     private val updateProblem: () -> String? = { null },
 ) {
-    // Starts from the hotel content saved on the box, so the screens look
-    // right before the server answers, or while it can't. A box that has
-    // never reached the server uses the app's standard content (Content()).
+    // Starts from the content saved on the box and, if the server-confirmed
+    // guest is still within its guards (GuestStore), that guest too — so the
+    // personalised screen is up the instant the box boots, before or without
+    // the server. A box that has never reached the server uses the app's
+    // standard content (Content()).
     private val _room = MutableStateFlow(
-        RoomUi(
-            content = contentStore.load() ?: Content(),
-            registered = deviceStore.isRegistered(),
-        )
+        guestStore.loadValid(System.currentTimeMillis()).let { cached ->
+            RoomUi(
+                state = if (cached != null) TvState.OfflineOccupied else TvState.Unknown,
+                content = contentStore.load() ?: Content(),
+                guest = cached,
+                registered = deviceStore.isRegistered(),
+            )
+        }
     )
     val room: StateFlow<RoomUi> = _room.asStateFlow()
 
@@ -57,6 +66,7 @@ class TvRepository(
     private var loadedVersion: Long = -1L
     private var consecutiveFailures: Int = 0
     private var lastError: String? = null
+    private var lastConfirmWriteMs: Long = 0L
     private val startedAt: Long = System.currentTimeMillis()
 
     /**
@@ -96,8 +106,9 @@ class TvRepository(
     /**
      * One poll tick. Called every [POLL_INTERVAL_MS] by StatePollingService.
      *
-     * On three failures in a row (~30 s) the screen drops to Vacant and the
-     * guest's name leaves memory, so a stale name can never sit on a TV.
+     * On three failures in a row (~30 s) the box goes offline: it keeps showing
+     * the last confirmed guest while GuestStore's guards hold, otherwise it
+     * drops to Vacant. A stale name can never sit on a TV.
      */
     suspend fun refresh() {
         if (!deviceStore.isRegistered() && !registerSelf()) {
@@ -121,7 +132,7 @@ class TvRepository(
             consecutiveFailures++
             lastError = e.javaClass.simpleName
             Log.w(TAG, "state failed ($consecutiveFailures): ${e.javaClass.simpleName}")
-            if (consecutiveFailures >= FAILURES_BEFORE_VACANT) fallBackToVacant()
+            if (consecutiveFailures >= FAILURES_BEFORE_VACANT) fallBackOffline()
             return
         }
 
@@ -141,6 +152,16 @@ class TvRepository(
         } else if (!state.isOccupied) {
             forgetGuest()
         }
+
+        // Keep the saved guest's "last confirmed" stamp fresh (throttled), so a
+        // long stay never trips GuestStore's staleness guard mid-stay.
+        if (state.isOccupied && _room.value.guest != null) {
+            val now = System.currentTimeMillis()
+            if (now - lastConfirmWriteMs > CONFIRM_WRITE_THROTTLE_MS) {
+                guestStore.markConfirmed(now)
+                lastConfirmWriteMs = now
+            }
+        }
     }
 
     private suspend fun loadContent() {
@@ -159,22 +180,41 @@ class TvRepository(
 
     private suspend fun loadGuest() {
         try {
-            val guest = api.guest()
-            _room.update { it.copy(guest = guest.takeIf { g -> g.name.isNotBlank() }) }
+            val guest = api.guest().takeIf { it.name.isNotBlank() }
+            _room.update { it.copy(guest = guest) }
+            // Keep the confirmed guest on the box (encrypted) for an outage; a
+            // room the server confirms vacant clears it.
+            if (guest != null) guestStore.save(guest, System.currentTimeMillis()) else guestStore.clear()
         } catch (e: Exception) {
             Log.w(TAG, "guest failed: ${e.javaClass.simpleName}")
-            forgetGuest()   // unconfirmed guest is never shown
+            // Don't show an unconfirmed guest now, but keep the saved copy: a
+            // real outage can still fall back to it.
+            if (_room.value.guest != null) _room.update { it.copy(guest = null) }
         }
     }
 
-    /** Server says vacant, or we can't reach it: the name must leave memory. */
+    /** Server says vacant / checked out: the name leaves memory and the box. */
     private fun forgetGuest() {
+        guestStore.clear()
         if (_room.value.guest != null) _room.update { it.copy(guest = null) }
     }
 
-    private fun fallBackToVacant() {
-        loadedVersion = -1L   // re-fetch everything once the server is back
-        _room.update { it.copy(state = TvState.Unknown, guest = null, offline = true) }
+    /**
+     * The server has been unreachable for ~30 s. Keep showing the last
+     * confirmed guest while its guards hold (GuestStore), so an outage — a
+     * power cut included — doesn't drop the TV to the standard screen;
+     * otherwise show Vacant. Either way, re-fetch everything once the server
+     * is back.
+     */
+    private fun fallBackOffline() {
+        loadedVersion = -1L
+        val cached = guestStore.loadValid(System.currentTimeMillis())
+        if (cached != null) {
+            _room.update { it.copy(state = TvState.OfflineOccupied, guest = cached, offline = true) }
+        } else {
+            guestStore.clear()
+            _room.update { it.copy(state = TvState.Unknown, guest = null, offline = true) }
+        }
     }
 
     suspend fun sendHeartbeat() {
@@ -214,6 +254,9 @@ class TvRepository(
         const val POLL_INTERVAL_MS = 10_000L
         const val HEARTBEAT_INTERVAL_MS = 60_000L
         const val FAILURES_BEFORE_VACANT = 3
+
+        /** At most one "still here" write to GuestStore this often. */
+        private const val CONFIRM_WRITE_THROTTLE_MS = 60_000L
     }
 }
 

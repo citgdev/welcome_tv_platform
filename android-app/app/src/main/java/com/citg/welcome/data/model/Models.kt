@@ -29,6 +29,9 @@ data class TvState(
 
         /** What the app shows before the server has answered, and whenever it can't. */
         val Unknown = TvState(state = VACANT, version = -1L)
+
+        /** Shown from the saved stay (GuestStore) during an outage, until the server answers again. */
+        val OfflineOccupied = TvState(state = OCCUPIED, version = -1L)
     }
 }
 

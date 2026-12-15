@@ -21,8 +21,8 @@ import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 
 /**
  * A QR code a phone camera reads from across the room: black modules on
- * white with a quiet zone, which cameras need. Used by the Wi-Fi pop-up and
- * the Dining pop-up.
+ * white with a quiet zone, which cameras need. Used for the guest Wi-Fi on
+ * Welcome and Vacant, and for Order Food in Hotel Info's Dining tile.
  */
 @Composable
 fun QrCode(matrix: BitMatrix, size: Dp) {

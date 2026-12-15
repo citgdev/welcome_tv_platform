@@ -156,7 +156,7 @@ paths:
                     type: string
                     format: uri
                     nullable: true
-                    description: The branch's online ordering site, shown as a QR code on Welcome, opposite the message. One per branch; null hides the QR code.
+                    description: The branch's online ordering site, shown as an "Order Food" QR code in Hotel Info's Dining tile (the tile with role dining). One per branch; null hides the QR code.
                     example: https://dining.crownregency.online/?hotel=85
                   birthday_message:
                     type: string
@@ -183,7 +183,7 @@ paths:
                           type: string
                           nullable: true
                           enum: [dining]
-                          description: dining = also labels Welcome's Dining QR code (its key and value beside it). Null for an ordinary tile.
+                          description: dining = this tile also carries the "Order Food" QR code to dining_url in Hotel Info. Null for an ordinary tile.
                         key: { type: string, example: Dining }
                         value: { type: string, example: Restaurant & Bar }
                         detail: { type: string, example: Breakfast 6-10 AM }

@@ -103,12 +103,12 @@ slight slide for Hotel Info); check-in, check-out and outages fade more slowly (
 ### Screens
 | Screen | When | Shows | Buttons |
 |---|---|---|---|
-| Welcome | Occupied | Logo corner, clock + date, "Good evening" (time-of-day), "Welcome, *[guest name]*", red accent line, "We're delighted to have you with us.", hotel photo, Wi-Fi under the date (network name and password; OK on it shows a QR code to join) | Netflix (where Dining was), YouTube, Hotel Info, Language; Dining is a QR code opposite the message |
+| Welcome | Occupied | Logo corner, clock + date, "Good evening" (time-of-day), "Welcome, *[guest name]*", red accent line, "We're delighted to have you with us.", hotel photo, the guest Wi-Fi as a QR code opposite the message (no name or password written out) | Netflix (where Dining was), YouTube, Hotel Info, Language |
 | Welcome on a birthday | Occupied, and it is the guest's birthday from Hotelogix's `dob` (unless staff switched it off on Rooms), or staff switched on "Birthday Today" for the room (`birthday: true` on `/guest`, that day only) | As Welcome, but "Welcome" as the small line, the hotel's birthday title and message from Hotel Content in English (M_WelcomeMessage type MTB, `{GuestName}` = the name staff typed, else the guest name, italic in the title), else the built-in "Happy Birthday, *[name]*" and message (always in other languages), and confetti falling behind the text. Never on Vacant or during an outage | As Welcome |
 | Welcome with the hotel's messages | Occupied, guest using English, and the hotel switched them on (Hotel Content > Welcome Messages, the head dev's `M_WelcomeMessage`) | The Welcome message's title as the big line ("Welcome, *{GuestName}*") and its text, for its hours after check-in; the Check-out Reminder's title as the small line and its text, for its hours before check-out. Only `{GuestName}` is filled in: never the room number or stay dates. Other languages: the app's own welcome, and its own reminder text | As Welcome |
 | Vacant | Vacant or status unknown | Logo corner, clock + date, "Welcome to *Crown Regency*", hotel photo | YouTube, Netflix, Hotel Info, Language (as on Welcome; the language chips were dropped on 2026-12-07) |
-| Dining on Welcome | Occupied, when the branch has an ordering site | Not a button or pop-up since 2026-12-09 (head dev): a QR code to the branch's online ordering site (`dining_url`, e.g. dining.crownregency.online/?hotel=85 for CRHT) opposite the welcome message, lined up with the clock and buttons on the right, its bottom in line with the message's. Under it, centred: a short red line, "ORDER FOOD" (the welcome message's font and colour, Inter SemiBold 13, light grey, capitals; in the guest's language; since 2026-12-10 the Dining tile's own name no longer replaces it) and the value of the tile marked `"role": "dining"` (its hours); "Scan to order" removed 2026-12-10. Nothing to press: the guest scans, orders and pays on their own phone. Hidden when there is no ordering site | — |
-| Hotel Info | From Welcome/Vacant | 6 tiles: Dining, Pool & Gym, Spa, Check-out, Room service, Front desk (content per hotel from dashboard; the Check-out tile is the guest's own check-out date and time from Hotelogix, made by the app, only while the room is occupied). No Wi-Fi tile: Welcome already shows it, with its QR code | Back |
+| Wi-Fi on Welcome | When the hotel has set a guest Wi-Fi | Since 2026-12-16 (user): a QR code that joins the guest Wi-Fi, opposite the welcome message, lined up with the clock and buttons on the right, its bottom in line with the message's. Under it, centred: a short red line, "WI-FI" (the welcome message's font and colour, Inter SemiBold 13, light grey, capitals) and "Scan to connect", both in the guest's language. The network name and password are not written on the screen. Nothing to press. This spot was Dining's "Order Food" code (2026-12-09 to 2026-12-16), which moved into Hotel Info's Dining tile | — |
+| Hotel Info | From Welcome/Vacant | 6 tiles: Dining, Pool & Gym, Spa, Check-out, Room service, Front desk (content per hotel from dashboard; the Check-out tile is the guest's own check-out date and time from Hotelogix, made by the app, only while the room is occupied). The Dining tile also carries the "Order Food" QR code to the branch's ordering site (since 2026-12-16). No Wi-Fi tile: Welcome already shows its QR code | Back |
 | Language list | Guest presses Language on Welcome | Opens over Welcome (no new screen), above the Language button: "Choose your language" (shown in the language under focus), each language by its own name plus its name in the current language, the one in use ticked. OK switches the whole app at once and closes the list; Back closes it unchanged. Goes back to English at check-out | — |
 
 **Do not show** the room number, stay dates or "Dial 0" lines on Welcome.
@@ -144,8 +144,8 @@ only.
 | Corners | Buttons 16 px (Welcome/Vacant buttons were full capsules until 2026-12-11); cards 18–24 px |
 | Buttons (Welcome, Vacant) | Design 5 "Red, refined" (picked 2026-12-10; options in docs/superpowers/button-options): thin outlined buttons with 16 px corners (white 12%), a line icon and the name, no second line; Language shows the current language on the right. Focused: flat brand red, white text; nothing lifts or glows. One red pill slides (0.28 s) from button to button as the focus moves; it fades out when the focus leaves the row |
 | Welcome text block | Sits low, just above the button row |
-| Hotel Info tiles | Design 15 "Divider" (picked 2026-12-11; options in docs/superpowers/tile-options): dark card, white 8% outline, small red label, the value, then the detail 24 px lower in grey `#A9A9AE` (the design's line between them was taken out the same day: the user didn't like it). At least 150 px tall; a tile grows for a two-line detail and its row stays level. View only. |
-| Wi-Fi | Two short lines under the clock's date, right-aligned, in the date's size: white Wi-Fi icon + network name, then "Pass" + password (name and password semibold). No box. Up from the buttons focuses it (a red pill appears behind it); Down goes to Language; OK opens a pop-up over Welcome with a large QR code a phone camera reads to join, plus "Scan to connect" and the network and password. The remote's Back key closes it (no on-screen Back button) |
+| Hotel Info tiles | Design 15 "Divider" (picked 2026-12-11; options in docs/superpowers/tile-options): dark card, white 8% outline, small red label, the value, then the detail 24 px lower in grey `#A9A9AE` (the design's line between them was taken out the same day: the user didn't like it). At least 150 px tall; a tile grows for a two-line detail and its row stays level. View only. The Dining tile has a 96 px "Order Food" QR code on its right, the label in the tile's red label style under it, within the tile's usual height |
+| Wi-Fi | Since 2026-12-16: a 150 px QR code opposite the message on Welcome (and on the standard screen during an outage), with a short red line, "WI-FI" and "Scan to connect" under it. Not focusable, no pop-up. The network name and password are no longer shown (the line under the clock's date and its QR pop-up were removed) |
 
 Layout rules:
 - Design at 1920×1080; it must also work at 1280×720.
@@ -179,13 +179,14 @@ room from the token; the app never sends a room number.
 - Languages in `/content`: `languages` lists the codes the guest can pick, in order (empty = all the
   app has). `welcome_messages` holds the welcome line per language code, and each Hotel Info tile can
   carry `translations: { "<code>": { key, value, detail } }`; anything missing falls back to the
-  English text. A tile with `"role": "dining"` also labels Welcome's Dining QR code (its label and
-  value beside the code). `dining_url` is the branch's online ordering site
-  (one per branch: CRHT Cebu and CRHT Makati each have their own; the dining system tells them apart with `?hotel=`, e.g. `https://dining.crownregency.online/?hotel=85` for CRHT), shown as a QR code on
-  Welcome, opposite the message; only `http(s)://` addresses are used. See `mock-api/content.json`.
+  English text. A tile with `"role": "dining"` also carries the "Order Food" QR code in Hotel Info
+  (since 2026-12-16; it was beside the code on Welcome before). `dining_url` is the branch's online ordering site
+  (one per branch: CRHT Cebu and CRHT Makati each have their own; the dining system tells them apart with `?hotel=`, e.g. `https://dining.crownregency.online/?hotel=85` for CRHT), shown as a QR code in
+  Hotel Info's Dining tile (none without a Dining tile); only `http(s)://` addresses are used. See `mock-api/content.json`.
 - Guest Wi-Fi in `/content`: `wifi: { ssid, password, security, hidden }`, set per hotel in the
   dashboard. `security` is `WPA` (WPA/WPA2/WPA3), `WEP` or `nopass`. The app builds the standard
-  `WIFI:T:WPA;S:…;P:…;;` QR code from it; no `wifi` or a blank `ssid` hides the line.
+  `WIFI:T:WPA;S:…;P:…;;` QR code from it, shown opposite the message on Welcome (and on the
+  standard screen during an outage); no `wifi` or a blank `ssid` hides it.
 
 Mock responses for development are in `mock-api/`.
 
@@ -208,7 +209,7 @@ Mock responses for development are in `mock-api/`.
     sent as `photo_url` once a hotel uploads one on Hotel Content; every upload gets a new URL.)
   - Server down for ~30 s with a guest saved (see Offline guest): the Welcome screen stays.
   - Server down for ~30 s with no saved guest: the **standard screen** is the Vacant layout with
-    the saved content, plus the Wi-Fi under the date. No guest name.
+    the saved content, plus the Wi-Fi QR code opposite the message. No guest name.
     Its buttons are Vacant's: YouTube, Netflix, Hotel Info, Language.
     Back to Welcome within ~10 s of the server answering.
   - No network at all: YouTube and Netflix show "… isn't available right now" instead of opening.

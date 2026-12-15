@@ -23,11 +23,14 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import com.citg.welcome.R
 import com.citg.welcome.data.model.Content
+import com.citg.welcome.data.model.InfoTile as InfoTileData
+import com.citg.welcome.data.model.diningOrderUrl
 import com.citg.welcome.ui.components.BackButton
 import com.citg.welcome.ui.components.Clock
 import com.citg.welcome.ui.components.HotelBackdropBand
 import com.citg.welcome.ui.components.InfoTile
 import com.citg.welcome.ui.components.LogoCorner
+import com.citg.welcome.ui.components.qrMatrix
 import com.citg.welcome.ui.theme.CitgColors
 import com.citg.welcome.ui.theme.CitgLayout
 import com.citg.welcome.ui.theme.CitgType
@@ -39,6 +42,10 @@ import com.citg.welcome.ui.theme.CitgType
  *
  * The guest's own Check-out tile (from [checkOut], the stay's check-out from
  * Hotelogix) goes in fourth place; with no guest there is none.
+ *
+ * The Dining tile (the one staff marked as Dining) also carries the QR code to
+ * the branch's ordering site, labelled "Order Food" (moved here from Welcome,
+ * 2026-12-16, user). With no Dining tile or no ordering site there is none.
  *
  * A Back button sits bottom-left, for
  * touchscreens and guests who don't think of the remote's Back key (which also
@@ -53,6 +60,9 @@ fun InfoScreen(
 ) {
     val checkOutTile = rememberCheckOutTile(checkOut)
     val tiles = remember(content.infoTiles, checkOutTile) { withCheckOut(content.infoTiles, checkOutTile) }
+    val orderUrl = content.diningOrderUrl
+    val orderQr = remember(orderUrl) { orderUrl?.let { runCatching { qrMatrix(it) }.getOrNull() } }
+    val orderLabel = stringResource(R.string.dining_order)
     val backButton = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         runCatching { backButton.requestFocus() }
@@ -113,6 +123,8 @@ fun InfoScreen(
                             label = tile.key,
                             value = tile.value,
                             detail = tile.detail,
+                            qr = orderQr?.takeIf { tile.role == InfoTileData.ROLE_DINING },
+                            qrLabel = orderLabel,
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
                     }

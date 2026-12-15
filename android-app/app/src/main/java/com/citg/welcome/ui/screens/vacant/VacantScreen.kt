@@ -46,9 +46,7 @@ import com.citg.welcome.ui.components.LanguageMenuOverlay
 import com.citg.welcome.ui.components.LogoCorner
 import com.citg.welcome.ui.components.MenuButton
 import com.citg.welcome.ui.components.MenuRow
-import com.citg.welcome.ui.components.WifiLine
-import com.citg.welcome.ui.components.WifiQrDialog
-import com.citg.welcome.ui.components.isShown
+import com.citg.welcome.ui.components.WifiQr
 import com.citg.welcome.ui.components.rememberGreeting
 import com.citg.welcome.ui.theme.CitgColors
 import com.citg.welcome.ui.theme.CitgLayout
@@ -81,7 +79,8 @@ fun VacantScreen(
     infoAvailable: Boolean = true,
     /**
      * The hotel Wi-Fi, shown only while the server can't be reached: the room
-     * may still have a guest in it (plan section 7, "Outages").
+     * may still have a guest in it (plan section 7, "Outages"). A QR code
+     * opposite the message, as on Welcome (2026-12-16).
      */
     wifi: Wifi? = null,
     /** The chosen language's own name, under "Language" on its button. */
@@ -96,23 +95,6 @@ fun VacantScreen(
     val languageFirst = !youTubeAvailable && !netflixAvailable && !infoAvailable
     LaunchedEffect(Unit) {
         runCatching { (if (languageFirst) languageButton else firstButton).requestFocus() }
-    }
-
-    // OK on the Wi-Fi line opens its QR code; Back closes it and focus goes
-    // back to the line.
-    val wifiLine = remember { FocusRequester() }
-    var wifiQrOpen by remember { mutableStateOf(false) }
-    var focusWifiLine by remember { mutableStateOf(false) }
-    fun closeWifiQr() {
-        focusWifiLine = true
-        wifiQrOpen = false
-    }
-    BackHandler(enabled = wifiQrOpen) { closeWifiQr() }
-    LaunchedEffect(wifiQrOpen) {
-        if (!wifiQrOpen && focusWifiLine) {
-            runCatching { wifiLine.requestFocus() }
-            focusWifiLine = false
-        }
     }
 
     // The language list, as on Welcome: opens over this screen, Back closes
@@ -130,7 +112,7 @@ fun VacantScreen(
             focusLanguageButton = false
         }
     }
-    val buttonFocus = Modifier.focusProperties { canFocus = !languageMenuOpen && !wifiQrOpen }
+    val buttonFocus = Modifier.focusProperties { canFocus = !languageMenuOpen }
 
     Box(
         modifier = Modifier
@@ -145,20 +127,6 @@ fun VacantScreen(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(end = CitgLayout.SafeHorizontal, top = CitgLayout.ClockTop),
-            below = {
-                if (wifi.isShown()) {
-                    WifiLine(
-                        wifi = wifi!!,
-                        onShowQr = { wifiQrOpen = true },
-                        focusRequester = wifiLine,
-                        // Down goes to Language, the button right under it.
-                        modifier = Modifier
-                            .padding(top = 6.dp)
-                            .then(buttonFocus)
-                            .focusProperties { down = languageButton },
-                    )
-                }
-            },
         )
 
         Column(
@@ -167,39 +135,49 @@ fun VacantScreen(
                 .fillMaxWidth()
                 .padding(start = CitgLayout.SafeHorizontal, end = CitgLayout.SafeHorizontal, bottom = 44.dp)
         ) {
-            Text(
-                // Good morning / afternoon / evening, in the chosen language.
-                text = stringResource(rememberGreeting()).uppercase(),
-                style = CitgType.Eyebrow,
-                color = CitgColors.Eyebrow,
-            )
+            // The text on the left; during an outage the Wi-Fi QR code opposite
+            // it, its bottom in line with the message's (as on Welcome).
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        // Good morning / afternoon / evening, in the chosen language.
+                        text = stringResource(rememberGreeting()).uppercase(),
+                        style = CitgType.Eyebrow,
+                        color = CitgColors.Eyebrow,
+                    )
 
-            FitText(
-                text = vacantHeadline(
-                    prefix = stringResource(R.string.welcome_hotel_prefix),
-                    hotelName = content.hotelName,
-                    suffix = stringResource(R.string.welcome_hotel_suffix),
-                ),
-                style = CitgType.Headline,
-                color = CitgColors.Text,
-                modifier = Modifier
-                    .padding(top = 10.dp)
-                    .widthIn(max = 1152.dp),
-            )
+                    FitText(
+                        text = vacantHeadline(
+                            prefix = stringResource(R.string.welcome_hotel_prefix),
+                            hotelName = content.hotelName,
+                            suffix = stringResource(R.string.welcome_hotel_suffix),
+                        ),
+                        style = CitgType.Headline,
+                        color = CitgColors.Text,
+                        modifier = Modifier
+                            .padding(top = 10.dp)
+                            .widthIn(max = 1152.dp),
+                    )
 
-            Box(
-                modifier = Modifier
-                    .padding(top = 18.dp, bottom = 14.dp)
-                    .size(width = 56.dp, height = 3.dp)
-                    .background(CitgColors.Red, RoundedCornerShape(2.dp))
-            )
+                    Box(
+                        modifier = Modifier
+                            .padding(top = 18.dp, bottom = 14.dp)
+                            .size(width = 56.dp, height = 3.dp)
+                            .background(CitgColors.Red, RoundedCornerShape(2.dp))
+                    )
 
-            Text(
-                text = stringResource(R.string.vacant_message),
-                style = CitgType.Message,
-                color = CitgColors.TextSecondary,
-                modifier = Modifier.widthIn(max = 660.dp),
-            )
+                    Text(
+                        text = stringResource(R.string.vacant_message),
+                        style = CitgType.Message,
+                        color = CitgColors.TextSecondary,
+                        modifier = Modifier.widthIn(max = 660.dp),
+                    )
+                }
+                WifiQr(wifi = wifi, modifier = Modifier.padding(start = 40.dp))
+            }
 
             // Welcome's gap and button row, 14 apart. Each button is as wide as
             // when all four are shown, so with Netflix or Hotel Info missing the
@@ -259,14 +237,6 @@ fun VacantScreen(
                 closeLanguageMenu()
             },
         )
-
-        if (wifi != null) {
-            WifiQrDialog(
-                visible = wifiQrOpen,
-                wifi = wifi,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
     }
 }
 

@@ -37,11 +37,9 @@ import androidx.tv.material3.Text
 import com.citg.welcome.R
 import com.citg.welcome.data.model.Content
 import com.citg.welcome.data.model.GuestMessage
-import com.citg.welcome.data.model.InfoTile
 import com.citg.welcome.ui.AppLanguage
 import com.citg.welcome.ui.components.Clock
 import com.citg.welcome.ui.components.Confetti
-import com.citg.welcome.ui.components.DiningQr
 import com.citg.welcome.ui.components.FitText
 import com.citg.welcome.ui.components.HotelBackdropBand
 import com.citg.welcome.ui.components.WELCOME_PHOTO_BRIGHTNESS
@@ -49,9 +47,7 @@ import com.citg.welcome.ui.components.LanguageMenuOverlay
 import com.citg.welcome.ui.components.LogoCorner
 import com.citg.welcome.ui.components.MenuButton
 import com.citg.welcome.ui.components.MenuRow
-import com.citg.welcome.ui.components.WifiLine
-import com.citg.welcome.ui.components.WifiQrDialog
-import com.citg.welcome.ui.components.isShown
+import com.citg.welcome.ui.components.WifiQr
 import com.citg.welcome.ui.components.rememberGreeting
 import com.citg.welcome.ui.theme.CitgColors
 import com.citg.welcome.ui.theme.CitgLayout
@@ -75,8 +71,9 @@ import com.citg.welcome.ui.theme.CitgType
  * app's own text, and the welcome the app's usual one. A birthday keeps its
  * greeting; the reminder still takes the small line and the message.
  *
- * Dining is a QR code to the ordering site opposite the message (DiningQr),
- * not a button: Netflix took the Dining button's place (head dev, 2026-12-09).
+ * The guest Wi-Fi is a QR code opposite the message (WifiQr), with no name or
+ * password written out (2026-12-16, user). That spot was Dining's "Order Food"
+ * code, which moved into Hotel Info's Dining tile.
  */
 @Composable
 fun WelcomeScreen(
@@ -85,10 +82,6 @@ fun WelcomeScreen(
     onYouTube: () -> Unit,
     onNetflix: () -> Unit,
     onInfo: () -> Unit,
-    /** The hotel's Dining tile (its label and hours, beside the QR code), or null. */
-    diningTile: InfoTile?,
-    /** The branch's ordering site, shown as a QR code opposite the message, or null. */
-    diningUrl: String?,
     languages: List<AppLanguage>,
     currentLanguage: String,
     onSelectLanguage: (String) -> Unit,
@@ -128,25 +121,7 @@ fun WelcomeScreen(
         }
     }
 
-    // OK on the Wi-Fi line opens its QR code over this screen; Back closes it
-    // and focus goes back to the Wi-Fi line.
-    val wifiLine = remember { FocusRequester() }
-    var wifiQrOpen by remember { mutableStateOf(false) }
-    var focusWifiLine by remember { mutableStateOf(false) }
-    fun closeWifiQr() {
-        focusWifiLine = true
-        wifiQrOpen = false
-    }
-    BackHandler(enabled = wifiQrOpen) { closeWifiQr() }
-    LaunchedEffect(wifiQrOpen) {
-        if (!wifiQrOpen && focusWifiLine) {
-            runCatching { wifiLine.requestFocus() }
-            focusWifiLine = false
-        }
-    }
-
-    val overlayOpen = languageMenuOpen || wifiQrOpen
-    val buttonFocus = Modifier.focusProperties { canFocus = !overlayOpen }
+    val buttonFocus = Modifier.focusProperties { canFocus = !languageMenuOpen }
 
     // Focus must land somewhere the moment the screen appears (plan section 4):
     // the first button in the row, which is Language only when it's alone.
@@ -214,28 +189,10 @@ fun WelcomeScreen(
 
         LogoCorner(logoUrl = content.logoUrl, modifier = Modifier.align(Alignment.TopStart))
 
-        val wifi = content.wifi
-
-        // Guest Wi-Fi sits under the date, in the date's size: seen at a
-        // glance, and Up from the buttons then OK shows its QR code.
         Clock(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(end = CitgLayout.SafeHorizontal, top = CitgLayout.ClockTop),
-            below = {
-                if (wifi.isShown()) {
-                    WifiLine(
-                        wifi = wifi!!,
-                        onShowQr = { wifiQrOpen = true },
-                        focusRequester = wifiLine,
-                        // Down goes to Language, the button right under it.
-                        modifier = Modifier
-                            .padding(top = 6.dp)
-                            .then(buttonFocus)
-                            .focusProperties { down = languageButton },
-                    )
-                }
-            },
         )
 
         // The welcome block sits low, just above the button row (plan section 5).
@@ -245,7 +202,7 @@ fun WelcomeScreen(
                 .fillMaxWidth()
                 .padding(start = CitgLayout.SafeHorizontal, end = CitgLayout.SafeHorizontal, bottom = 44.dp)
         ) {
-            // The welcome text on the left; Dining's QR code opposite it, its
+            // The welcome text on the left; the Wi-Fi QR code opposite it, its
             // bottom in line with the message's.
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -295,9 +252,8 @@ fun WelcomeScreen(
             )
             }
 
-            DiningQr(
-                orderUrl = diningUrl,
-                tile = diningTile,
+            WifiQr(
+                wifi = content.wifi,
                 modifier = Modifier.padding(start = 40.dp),
             )
             }
@@ -352,14 +308,6 @@ fun WelcomeScreen(
                     modifier = Modifier.weight(1f).then(buttonFocus),
                 )
             }
-        }
-
-        if (wifi != null) {
-            WifiQrDialog(
-                visible = wifiQrOpen,
-                wifi = wifi,
-                modifier = Modifier.fillMaxSize(),
-            )
         }
 
         LanguageMenuOverlay(

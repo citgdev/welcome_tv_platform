@@ -182,7 +182,7 @@ Switch to the branch (branch switcher), then:
    - **Hotel**: Hotel Name (read-only once the front desk system sends it) and
      **Online Ordering Link**: the branch's ordering site, e.g.
      `https://dining.crownregency.online/?hotel=85` (the QR code on Welcome; empty = no QR code).
-   - **Guest Wi-Fi**: network name and password (shown under the clock; OK shows a QR code).
+   - **Guest Wi-Fi**: network name and password (the TV shows only a QR code that joins it, not the text).
    - **Guest Languages**: the languages the TV offers.
    - **Background Photo**: a wide (landscape) photo at least 1280 pixels wide.
    - **Welcome Messages** (Welcome and Check-out Reminder) and **Birthday Message**: only

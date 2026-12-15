@@ -50,8 +50,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.citg.welcome.BuildConfig
 import com.citg.welcome.device.StreamingAppCleaner
 import com.citg.welcome.data.model.GuestMessage
-import com.citg.welcome.data.model.diningOrderUrl
-import com.citg.welcome.data.model.diningTile
 import com.citg.welcome.data.repo.localIpAddress
 import com.citg.welcome.ui.screens.info.InfoScreen
 import com.citg.welcome.ui.screens.info.parseCheckOut
@@ -168,8 +166,6 @@ fun WelcomeApp(
                         onYouTube = onYouTube,
                         onNetflix = onNetflix,
                         onInfo = viewModel::openInfo,
-                        diningTile = content.diningTile,
-                        diningUrl = content.diningOrderUrl,
                         languages = AppLanguages.offered(content),
                         currentLanguage = ui.languageCode,
                         onSelectLanguage = viewModel::selectLanguage,

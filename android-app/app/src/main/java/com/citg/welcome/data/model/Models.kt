@@ -76,7 +76,7 @@ data class Content(
     @SerialName("birthday_message") val birthdayMessage: String? = null,
 )
 
-/** The tile behind Welcome's Dining button, or null when the hotel has marked none. */
+/** The tile staff marked as Dining (it carries Order Food in Hotel Info), or null when none is. */
 val Content.diningTile: InfoTile?
     get() = infoTiles.firstOrNull { it.role == InfoTile.ROLE_DINING }
 

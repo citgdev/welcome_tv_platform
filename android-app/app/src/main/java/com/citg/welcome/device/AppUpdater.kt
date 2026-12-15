@@ -169,7 +169,12 @@ class AppUpdater(private val context: Context) {
     /** Null if [apk] is this app, the promised newer version, signed with our key. */
     private fun whyNotInstallable(apk: File, update: AppUpdate): String? {
         val pm = context.packageManager
-        val archive = pm.getPackageArchiveInfo(apk.path, PackageManager.GET_SIGNING_CERTIFICATES)
+        // GET_SIGNATURES is needed too: up to Android 10, getPackageArchiveInfo only reads an
+        // APK's certificates when GET_SIGNATURES is set, so GET_SIGNING_CERTIFICATES alone gives
+        // signingInfo = null on our API 28 boxes and every update was refused.
+        @Suppress("DEPRECATION")
+        val flags = PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES
+        val archive = pm.getPackageArchiveInfo(apk.path, flags)
             ?: return "the file is not an Android app"
         if (archive.packageName != context.packageName) {
             return "the file is another app (${archive.packageName})"

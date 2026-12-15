@@ -44,8 +44,8 @@ android {
         // office, many of which claim a newer Android than they run.
         minSdk = if (demoBuild) 25 else 28
         targetSdk = 35
-        versionCode = 7
-        versionName = "1.0.5"
+        versionCode = 8
+        versionName = "1.0.6"
         buildConfigField("boolean", "DEMO", demoBuild.toString())
         if (demoBuild) {
             applicationIdSuffix = ".demo"

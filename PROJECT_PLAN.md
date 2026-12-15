@@ -197,7 +197,7 @@ Mock responses for development are in `mock-api/`.
   - The app also opens itself at boot and, during the first minute, comes back to the front if the box's own launcher covers it. It stops once the guest presses a key in it.
   - Android 10+ only lets it open itself if it may "display over other apps"; that is granted once at setup (section 11).
 - **Polling:** state every 10 s in a foreground service; heartbeat every 60 s.
-- **Privacy fallback:** after 3 failed state checks (~30 s), go to Vacant and drop the guest name from memory. Never keep an old guest's name on screen.
+- **Offline guest (head dev's rule, 2026-12-15):** guest data must not disappear in any downtime. The last guest the server confirmed is kept on the box, encrypted (GuestStore), and shown while the server can't be reached: after 3 failed state checks (~30 s), after a restart with no server, and when only the guest download fails. It is dropped the moment the server says vacant or checked out, at midnight after the check-out date (the check-out time isn't the limit, so a late check-out during an outage keeps the Welcome screen), and after 48 h with no confirmation.
 - **Outages (standard screens):** the screens never look broken when the server can't be reached.
   - Hotel content comes in three layers: live from the server; the last good copy saved on the
     box (hotel name, logo, photo, welcome text, Hotel Info, Wi-Fi, languages; never the guest's
@@ -206,8 +206,9 @@ Mock responses for development are in `mock-api/`.
   - The logo and photo are downloaded to the box. One is fetched again only when its URL changes,
     so a replaced image must get a new URL. (The logo is always the built-in one. The photo is
     sent as `photo_url` once a hotel uploads one on Hotel Content; every upload gets a new URL.)
-  - Server down for ~30 s: the **standard screen** is the Vacant layout with the saved content,
-    plus the Wi-Fi under the date (the guest may still be in the room). No guest name.
+  - Server down for ~30 s with a guest saved (see Offline guest): the Welcome screen stays.
+  - Server down for ~30 s with no saved guest: the **standard screen** is the Vacant layout with
+    the saved content, plus the Wi-Fi under the date. No guest name.
     Its buttons are Vacant's: YouTube, Netflix, Hotel Info, Language.
     Back to Welcome within ~10 s of the server answering.
   - No network at all: YouTube and Netflix show "… isn't available right now" instead of opening.
@@ -240,7 +241,7 @@ Mock responses for development are in `mock-api/`.
 ## 8. Security and privacy
 - HTTPS only; reject invalid certificates.
 - One token per box; revocable in the dashboard.
-- Guest data on the box: name and stay dates, in memory only.
+- Guest data on the box: name and stay dates, in memory and, for outages, encrypted on the box (Android Keystore) under the Offline guest limits in section 7.
 - Turn off ADB on installed boxes.
 - Logs contain no guest data.
 - Follow the Philippine Data Privacy Act.
@@ -387,7 +388,8 @@ Windows note: if PowerShell blocks `claude`/npm scripts, use `claude.cmd`, or ru
 - [ ] Dining's QR code on Welcome, scanned with a phone from the bed, opens the branch's ordering site; its hours and a change in the dashboard show on the TV
 - [ ] Hotel Info shows the guest's own check-out date and time; a late check-out set in Hotelogix shows within 60 s
 - [ ] Room move: old room → Vacant, new room → Welcome
-- [ ] Server unplugged → standard screen within ~30 s, with the hotel photo, Hotel Info and Wi-Fi, no guest name
+- [ ] Server unplugged with a guest in → the Welcome screen stays, also past the check-out time (until midnight)
+- [ ] Server unplugged with no guest → standard screen within ~30 s, with the hotel photo, Hotel Info and Wi-Fi, no guest name
 - [ ] Server unplugged, then box restarted → standard screen with the saved photo and Hotel Info (not a bare screen)
 - [ ] Server back → Welcome with the guest's name within ~10 s
 - [ ] Network cable out → YouTube/Netflix show "isn't available right now"; no wrong date on the clock after a power cut

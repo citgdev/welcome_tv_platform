@@ -107,8 +107,9 @@ class TvRepository(
      * One poll tick. Called every [POLL_INTERVAL_MS] by StatePollingService.
      *
      * On three failures in a row (~30 s) the box goes offline: it keeps showing
-     * the last confirmed guest while GuestStore's guards hold, otherwise it
-     * drops to Vacant. A stale name can never sit on a TV.
+     * the last confirmed guest while GuestStore's guards hold (until the end
+     * of the check-out day, 48 h at most), otherwise it drops to Vacant. A
+     * stale name can never sit on a TV.
      */
     suspend fun refresh() {
         if (!deviceStore.isRegistered() && !registerSelf()) {
@@ -195,10 +196,15 @@ class TvRepository(
             true
         } catch (e: Exception) {
             Log.w(TAG, "guest failed: ${e.javaClass.simpleName}")
-            // Don't show an unconfirmed guest now, but keep the saved copy: a
-            // real outage can still fall back to it.
-            if (_room.value.guest != null) _room.update { it.copy(guest = null) }
-            answeredNo(e)
+            val refused = answeredNo(e)
+            // The server says occupied but the guest didn't arrive. No answer
+            // or a server error is downtime: keep the guest saved on the box
+            // (same guards as an outage) rather than blank the Welcome screen
+            // until the next poll. A refusal (4xx, e.g. "vacant" just as the
+            // guest left) means there is no guest to show.
+            val keep = if (refused) null else guestStore.loadValid(System.currentTimeMillis())
+            if (_room.value.guest != keep) _room.update { it.copy(guest = keep) }
+            refused
         }
 
     /**

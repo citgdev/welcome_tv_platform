@@ -22,7 +22,9 @@ import java.util.Calendar
  *     server wins and replaces it,
  *   - it is dropped the instant the server reports the room vacant / checked
  *     out (TvRepository.forgetGuest),
- *   - it is ignored once the stay's check-out time has passed, and
+ *   - it is ignored once the stay's check-out DAY is over (midnight after the
+ *     check-out date, not the check-out time: a late check-out the box could
+ *     not hear about during an outage keeps the Welcome screen), and
  *   - it is ignored once it has not been confirmed for [MAX_AGE_MS].
  * So a checked-out guest's name can never linger on a TV.
  */
@@ -109,28 +111,28 @@ class GuestStore(context: Context) {
 }
 
 /**
- * The moment a stay's check-out is "over", from `/guest` `check_out`
- * ("2026-12-07" or "2026-12-07T12:00"), read in the box's own time zone (the
- * hotel's) and never converted — mirrors parseCheckOut in the Hotel Info
- * screen. A date with no time keeps the whole check-out day in-stay (cutoff is
- * the start of the next day), so a guest is never dropped on the morning of
- * their check-out day. Null when the string can't be read.
+ * When an offline box stops showing the saved guest, from `/guest`
+ * `check_out` ("2026-12-07" or "2026-12-07T12:00"): midnight at the END of the
+ * check-out day, in the box's own time zone (the hotel's). The check-out time
+ * itself is not the limit: staff often extend a stay on the day (a late
+ * check-out), and a box that is offline can't hear about it, so cutting off at
+ * the old time dropped a guest who was still in the room (2026-12-15). A guest
+ * who really left is cleared by the server's first answer after the outage.
+ * Null when the string can't be read.
  */
-private fun checkOutCutoffMillis(text: String): Long? {
+internal fun checkOutCutoffMillis(text: String): Long? {
     val match = CHECK_OUT.matchEntire(text.trim()) ?: return null
-    val (year, month, day, hour, minute) = match.destructured
+    val (year, month, day) = match.destructured
     val month0 = month.toInt() - 1
     if (month0 !in 0..11 || day.toInt() !in 1..31) return null
-    val hasTime = hour.isNotEmpty()
-    if (hasTime && (hour.toInt() > 23 || minute.toInt() > 59)) return null
     val at = Calendar.getInstance().apply {
         clear()
         isLenient = false
-        set(year.toInt(), month0, day.toInt(), if (hasTime) hour.toInt() else 0, if (hasTime) minute.toInt() else 0)
+        set(year.toInt(), month0, day.toInt(), 0, 0)
     }
     return runCatching {
         at.timeInMillis  // throws on an impossible date (isLenient = false)
-        if (!hasTime) at.add(Calendar.DAY_OF_MONTH, 1)
+        at.add(Calendar.DAY_OF_MONTH, 1)
         at.timeInMillis
     }.getOrNull()
 }

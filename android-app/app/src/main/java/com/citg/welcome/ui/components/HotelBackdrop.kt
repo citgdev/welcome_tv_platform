@@ -6,15 +6,25 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.isSpecified
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -24,16 +34,9 @@ import coil.request.ImageRequest
 import coil.size.Precision
 import com.citg.welcome.R
 import com.citg.welcome.ui.theme.CitgColors
+import com.citg.welcome.ui.theme.DESIGN_HEIGHT
 import com.citg.welcome.ui.theme.LocalScreenBleed
 import com.citg.welcome.ui.theme.bleedToScreen
-
-/**
- * Shows the top of the photo. The approved images (cr-1, cr-2, cr-5) crop
- * almost nothing off the top (screens.html says 20% down; the images win), so
- * a hotel frames its shot in the photo file itself: whatever is at the top of
- * a 16:9 hotel.webp is what guests see behind the clock.
- */
-private val PhotoFocus = BiasAlignment(horizontalBias = 0f, verticalBias = -1f)
 
 /**
  * The photo's tone in the approved images: about 57% as bright and a little
@@ -88,8 +91,13 @@ private fun builtInPhoto(hotelId: Int?): Int =
  * screen's edges, past the centred design.
  *
  * [fullScreen] (Welcome and Vacant, 2026-12-10): the photo fills the whole
- * screen instead, so a 16:9 photo a hotel uploads shows whole rather than its
- * top 60%. The fade then darkens it behind the text and the buttons.
+ * screen instead. The fade then darkens it behind the text and the buttons.
+ *
+ * The photo is never cropped (2026-12-16; uploaded 3:2 camera photos looked
+ * zoomed in): [WholePhoto] shows all of it, as large as the screen allows. The
+ * band is the top of that same full-screen picture, so Hotel Info shows the
+ * photo at the same size as Welcome. A 16:9 photo, like the built-in ones,
+ * fills the screen exactly and looks as before.
  */
 @Composable
 fun BoxScope.HotelBackdropBand(
@@ -100,8 +108,9 @@ fun BoxScope.HotelBackdropBand(
     fullScreen: Boolean = false,
 ) {
     val builtIn = builtInPhoto(hotelId)
-    val tone = remember(brightness) { photoTone(brightness) }
     val bleed = LocalScreenBleed.current
+    // The whole screen's height, past the centred design on a screen taller than 16:9.
+    val screenHeight = DESIGN_HEIGHT.dp + bleed.vertical * 2
     Box(
         modifier = if (fullScreen) {
             Modifier.fillMaxSize().bleedToScreen(bleed, bottom = true)
@@ -111,19 +120,18 @@ fun BoxScope.HotelBackdropBand(
                 .fillMaxWidth()
                 .height(height)
                 .bleedToScreen(bleed, bottom = false)
+                .clipToBounds()
         }
     ) {
-        AsyncImage(
-            model = ImageRequest.Builder(LocalContext.current)
-                .data(photoUrl ?: builtIn)
-                .error(builtIn)
-                .build(),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            // Full screen: a photo that isn't 16:9 loses equal parts top and bottom.
-            alignment = if (fullScreen) Alignment.Center else PhotoFocus,
-            colorFilter = tone,
-            modifier = Modifier.fillMaxSize(),
+        WholePhoto(
+            data = photoUrl ?: builtIn,
+            fallback = builtIn,
+            brightness = brightness,
+            // A screen-sized picture; the band shows its top part.
+            modifier = Modifier
+                .fillMaxWidth()
+                .wrapContentHeight(Alignment.Top, unbounded = true)
+                .height(screenHeight),
         )
         Box(
             modifier = Modifier
@@ -132,6 +140,106 @@ fun BoxScope.HotelBackdropBand(
         )
     }
 }
+
+/**
+ * The whole photo, as large as fits [modifier]'s area, centred. Where the
+ * photo's shape leaves room (a 3:2 or 4:3 photo on a 16:9 TV), a soft, darker,
+ * blurred copy of it fills the sides, and the photo's edges fade into it, so
+ * there are no black bars.
+ */
+@Composable
+private fun WholePhoto(data: Any, fallback: Int, brightness: Float, modifier: Modifier) {
+    val context = LocalContext.current
+    val tone = remember(brightness) { photoTone(brightness) }
+    val fillTone = remember(brightness) { photoTone(brightness * FILL_DIMMING) }
+    // The photo's width / height, once it has loaded; null until then.
+    var ratio by remember(data) { mutableStateOf<Float?>(null) }
+    Box(modifier) {
+        // A tiny copy stretched over the whole area: bilinear scaling turns it
+        // into a soft blur (Modifier.blur needs Android 12; the boxes are 9).
+        AsyncImage(
+            model = ImageRequest.Builder(context)
+                .data(data)
+                .error(fallback)
+                .size(FILL_WIDTH_PX, FILL_HEIGHT_PX)
+                .precision(Precision.EXACT)
+                .build(),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            colorFilter = fillTone,
+            filterQuality = FilterQuality.Low,
+            modifier = Modifier.fillMaxSize(),
+        )
+        AsyncImage(
+            model = ImageRequest.Builder(context)
+                .data(data)
+                .error(fallback)
+                .build(),
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            alignment = Alignment.Center,
+            colorFilter = tone,
+            onState = { state ->
+                val size = state.painter?.intrinsicSize
+                if (size != null && size.isSpecified && size.width > 0f && size.height > 0f) {
+                    ratio = size.width / size.height
+                }
+            },
+            modifier = Modifier.fillMaxSize().fadeEdges(ratio),
+        )
+    }
+}
+
+/** How much darker the blurred fill is than the photo, so the photo stands out. */
+private const val FILL_DIMMING = 0.6f
+
+/** The blurred fill's decoded size: small enough to blur when stretched. */
+private const val FILL_WIDTH_PX = 32
+private const val FILL_HEIGHT_PX = 18
+
+/** How far into the photo its edges fade into the fill: 6% of its width or height. */
+private const val EDGE_FADE = 0.06f
+
+/**
+ * Fades the edges of a [ContentScale.Fit] photo of this [ratio] (width /
+ * height) to transparent where it doesn't reach the area's edges, so it melts
+ * into the blurred fill behind. Nothing changes when it fills the area.
+ */
+private fun Modifier.fadeEdges(ratio: Float?): Modifier = this
+    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        if (ratio == null || size.width <= 0f || size.height <= 0f) return@drawWithContent
+        val areaRatio = size.width / size.height
+        val keep = Color.Black
+        val gone = Color.Transparent
+        when {
+            // Narrower than the area: bands left and right.
+            ratio < areaRatio * 0.99f -> {
+                val width = size.height * ratio
+                val left = (size.width - width) / 2f
+                drawRect(
+                    brush = Brush.horizontalGradient(
+                        0f to gone, EDGE_FADE to keep, 1f - EDGE_FADE to keep, 1f to gone,
+                        startX = left, endX = left + width,
+                    ),
+                    blendMode = BlendMode.DstIn,
+                )
+            }
+            // Wider than the area: bands above and below.
+            ratio > areaRatio * 1.01f -> {
+                val height = size.width / ratio
+                val top = (size.height - height) / 2f
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        0f to gone, EDGE_FADE to keep, 1f - EDGE_FADE to keep, 1f to gone,
+                        startY = top, endY = top + height,
+                    ),
+                    blendMode = BlendMode.DstIn,
+                )
+            }
+        }
+    }
 
 /** The band's fade: clear at the top, solid charcoal at its bottom edge. */
 private val BandFade = Brush.verticalGradient(

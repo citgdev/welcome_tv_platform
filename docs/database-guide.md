@@ -369,10 +369,14 @@ Which group may open which page is set in **User Access > Assign Modules**.
 
 These three are **columns on each box's row in `M_TVBox`**. They are never
 inserted on their own. When a box registers, its row is created with starting
-values (`StateVersion` = 1, `ClearApps` = 0, `StayKey` empty). After that, the
-**server updates them** as things happen. Together they're how the server tells
-a box "something changed, look again" without connecting to the box: the box
-only ever asks the server.
+values (`StateVersion` = the current time, `ClearApps` = 0, `StayKey` empty).
+After that, the **server updates them** as things happen. Together they're how
+the server tells a box "something changed, look again" without connecting to
+the box: the box only ever asks the server.
+
+A `StateVersion` of **1** is not a box that just registered: a box never
+registers with 1. It's a row that was already in `M_TVBox` before SQL 008 added
+the column (1 is the column's default), and that nothing has changed since.
 
 ### StateVersion: "something changed, reload"
 
@@ -456,7 +460,7 @@ a second time.
 
 | Time | What happens | `StayKey` | `StateVersion` | `ClearApps` |
 |---|---|---|---|---|
-| Box set up | The box registers itself | *(empty)* | 1 | 0 |
+| Box set up | The box registers itself | *(empty)* | the current time | 0 |
 | Next minute | Stay watch: room is vacant | `309\|-` | new | 0 |
 | 14:00 | API checks in Josh (stay 1520); within a minute the stay watch notices | `309\|1520\|a3f9...` | new: TV shows "Welcome, Josh" | 0 |
 | 18:00 | Front desk corrects his name | `309\|1520\|7c1e...` | new: TV shows the corrected name | 0 |

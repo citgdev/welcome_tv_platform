@@ -26,7 +26,7 @@ The commands for each kind of change, with no explanations. The reasons and firs
 ```bash
 ssh junior-dev-citg@167.71.206.101 -p 49222
 cd /var/www/one-system-project
-git status --short                 # only: ?? assets/branches/  and  ?? nohup.out
+git status --short                 # only: ?? assets/branches/, ?? assets/tv/ and ?? nohup.out
 git log --oneline -1               # write this commit down: it is your undo point
 git fetch origin                   # username + a GitHub token; delete the token afterwards
 git merge --ff-only origin/main

@@ -105,7 +105,7 @@ private val ConfettiColors = listOf(
 private const val CONFETTI_COUNT = 40
 
 /** How long the confetti falls before it stops. */
-private const val CONFETTI_MINUTES = 10
+private const val CONFETTI_MINUTES = 20
 private const val CONFETTI_STOP_SECONDS = CONFETTI_MINUTES * 60.0
 
 /** The last piece's fall (at most 10.3 s) has ended by then, so the frames stop. */

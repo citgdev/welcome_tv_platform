@@ -179,17 +179,16 @@ touch system_settings/wsgi.py
 Switch to the branch (branch switcher), then:
 
 1. **Hotel Content**
-   - **Hotel**: Hotel Name (read-only once the front desk system sends it) and
-     **Online Ordering Link**: the branch's ordering site, e.g.
-     `https://dining.crownregency.online/?hotel=85` (the QR code on Welcome; empty = no QR code).
+   - **Hotel**: Hotel Name (read-only once the front desk system sends it).
    - **Guest Wi-Fi**: network name and password (the TV shows only a QR code that joins it, not the text).
    - **Guest Languages**: the languages the TV offers.
    - **Background Photo**: a wide (landscape) photo at least 1280 pixels wide.
    - **Welcome Messages** (Welcome and Check-out Reminder) and **Birthday Message**: only
      `{GuestName}` is allowed; never the room number or dates.
 2. **Hotel Info Tiles**: Dining, Pool & Gym, Spa, Room service, Front desk… (the guest's Check-out
-   tile is added by the TV itself). On the dining tile tick **"This is the Dining tile"**, so its
-   hours show under the QR code on Welcome.
+   tile is added by the TV itself). On the dining tile tick **"This is the Dining tile"** and fill in
+   **Online Ordering Link**: the branch's ordering site, e.g. `https://dining.crownregency.online/?hotel=85`.
+   The tile then shows the Order Food QR code on the TV's Hotel Info (empty = no QR code).
 3. Check on a TV (Part 6) that everything shows, in English and one other language.
 
 ---

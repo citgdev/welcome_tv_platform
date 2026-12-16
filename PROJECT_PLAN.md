@@ -182,7 +182,8 @@ room from the token; the app never sends a room number.
   English text. A tile with `"role": "dining"` also carries the "Order Food" QR code in Hotel Info
   (since 2026-12-16; it was beside the code on Welcome before). `dining_url` is the branch's online ordering site
   (one per branch: CRHT Cebu and CRHT Makati each have their own; the dining system tells them apart with `?hotel=`, e.g. `https://dining.crownregency.online/?hotel=85` for CRHT), shown as a QR code in
-  Hotel Info's Dining tile (none without a Dining tile); only `http(s)://` addresses are used. See `mock-api/content.json`.
+  Hotel Info's Dining tile (none without a Dining tile); only `http(s)://` addresses are used. Staff set it on the
+  Dining tile in the dashboard's Hotel Info Tiles (it was on Hotel Content until 2026-12-16). See `mock-api/content.json`.
 - Guest Wi-Fi in `/content`: `wifi: { ssid, password, security, hidden }`, set per hotel in the
   dashboard. `security` is `WPA` (WPA/WPA2/WPA3), `WEP` or `nopass`. The app builds the standard
   `WIFI:T:WPA;S:…;P:…;;` QR code from it, shown opposite the message on Welcome (and on the

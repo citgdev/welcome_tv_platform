@@ -179,7 +179,7 @@ touch system_settings/wsgi.py
 Switch to the branch (branch switcher), then:
 
 1. **Hotel Content**
-   - **Hotel**: Hotel Name (read-only once the front desk system sends it).
+   - **Hotel**: Hotel Name, as the TVs should show it.
    - **Guest Wi-Fi**: network name and password (the TV shows only a QR code that joins it, not the text).
    - **Guest Languages**: the languages the TV offers.
    - **Background Photo**: a wide (landscape) photo at least 1280 pixels wide.

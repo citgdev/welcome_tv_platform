@@ -36,7 +36,8 @@ Hotelogix PMS API ──► CITG server (dining system's server, hotel_system DB
 - **Hotelogix API** is called by the **server only**. Hotelogix credentials never go on a box.
   - Hotelogix gives only: hotel ID, hotel name, guest name, room number and check-in/check-out
     (date and time) (confirmed 2026-12-07). So:
-    - the hotel name on the TV is Hotelogix's, read-only on Hotel Content once it has arrived;
+    - the hotel name on the TV is typed by staff on Hotel Content (the front desk API sends no hotel name; the
+      read-only Hotelogix name and its column were removed 2026-12-16);
     - date of birth: **updated 2026-12-09**, Hotelogix's guest record has `dob` (and mobile and
       email, which we never store). The birthday greeting starts by itself on the guest's birthday
       (only the month and day are kept, `T_GuestStay.BirthMonthDay`, `tv/sql/010`); staff can still

@@ -39,14 +39,15 @@ import com.citg.welcome.ui.theme.LocalScreenBleed
 import com.citg.welcome.ui.theme.bleedToScreen
 
 /**
- * The photo's tone in the approved images: about 57% as bright and a little
- * less saturated than the raw shot. It keeps the white clock and date
- * readable over a bright sky, whatever photo a hotel uploads.
+ * The photo's tone: about 80% as bright and a little less saturated than the
+ * raw shot (57% in the approved images; made lighter 2026-12-18). It keeps
+ * the white clock and date readable over a bright sky, whatever photo a hotel
+ * uploads.
  */
-const val STANDARD_PHOTO_BRIGHTNESS = 0.57f
+const val STANDARD_PHOTO_BRIGHTNESS = 0.80f
 
-/** Welcome's photo: a little lighter than the other screens (asked 2026-12-10). */
-const val WELCOME_PHOTO_BRIGHTNESS = 0.90f
+/** Welcome's photo: full brightness, a little lighter than the other screens (2026-12-10, 2026-12-18). */
+const val WELCOME_PHOTO_BRIGHTNESS = 1.00f
 
 private fun photoTone(brightness: Float) = ColorFilter.colorMatrix(
     ColorMatrix().apply {
@@ -253,13 +254,14 @@ private val BandFade = Brush.verticalGradient(
 /**
  * The full-screen fade: like the band's over the top 40% of the screen, then
  * dark enough behind the welcome text (from about 53% down) and the buttons
- * for white text, while the rest of the photo still shows through.
+ * for white text, while the rest of the photo still shows through. Lighter
+ * since 2026-12-18, so more of the photo shows.
  */
 private val FullScreenFade = Brush.verticalGradient(
-    0.00f to CitgColors.Charcoal.copy(alpha = 0.50f),
-    0.13f to CitgColors.Charcoal.copy(alpha = 0.05f),
-    0.30f to CitgColors.Charcoal.copy(alpha = 0.25f),
-    0.48f to CitgColors.Charcoal.copy(alpha = 0.80f),
-    0.60f to CitgColors.Charcoal.copy(alpha = 0.90f),
-    1.00f to CitgColors.Charcoal.copy(alpha = 0.95f),
+    0.00f to CitgColors.Charcoal.copy(alpha = 0.40f),
+    0.13f to CitgColors.Charcoal.copy(alpha = 0.00f),
+    0.30f to CitgColors.Charcoal.copy(alpha = 0.10f),
+    0.48f to CitgColors.Charcoal.copy(alpha = 0.55f),
+    0.60f to CitgColors.Charcoal.copy(alpha = 0.68f),
+    1.00f to CitgColors.Charcoal.copy(alpha = 0.78f),
 )

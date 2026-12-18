@@ -19,9 +19,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -37,10 +35,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import com.citg.welcome.R
@@ -54,6 +48,8 @@ import com.citg.welcome.data.repo.localIpAddress
 import com.citg.welcome.ui.screens.info.InfoScreen
 import com.citg.welcome.ui.screens.info.parseCheckOut
 import com.citg.welcome.ui.screens.vacant.VacantScreen
+import com.citg.welcome.ui.screens.warning.StaffWarning
+import com.citg.welcome.ui.screens.warning.StaffWarningScreen
 import com.citg.welcome.ui.screens.welcome.WelcomeScreen
 import com.citg.welcome.ui.theme.CitgColors
 import com.citg.welcome.ui.theme.CitgShapes
@@ -134,138 +130,116 @@ fun WelcomeApp(
         room.guest?.checkOut?.let(::parseCheckOut) != null
 
     ProvideAppLanguage(ui.languageCode) { CitgTheme { Box(modifier = Modifier.fillMaxSize()) {
-        val guest = room.guest
-        val page = when {
-            ui.screen == Screen.Info -> Page.Info
-            room.state.isOccupied && guest != null ->
-                Page.Welcome(guest.name, guest.birthday, guest.birthdayName, guest.welcome, guest.reminder,
-                    guest.birthdayGreeting)
-            else -> Page.Vacant
-        }
-        AnimatedContent(
-            targetState = page,
-            transitionSpec = { pageTransition(initialState, targetState) },
-            // A new guest name or the outage screen redraws the page in place;
-            // only a change of page animates.
-            contentKey = { it::class },
-            label = "page",
-        ) { shown ->
-            // The page on its way out can't take focus, so a quick press of
-            // the remote during the change can't land on it.
-            val leaving = transition.targetState != EnterExitState.Visible
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .focusProperties { if (leaving) enter = { FocusRequester.Cancel } }
-                    .focusGroup(),
-            ) {
-                when (shown) {
-                    is Page.Welcome -> WelcomeScreen(
-                        content = content,
-                        guestName = shown.guestName,
-                        onYouTube = onYouTube,
-                        onNetflix = onNetflix,
-                        onInfo = viewModel::openInfo,
-                        languages = AppLanguages.offered(content),
-                        currentLanguage = ui.languageCode,
-                        onSelectLanguage = viewModel::selectLanguage,
-                        youTubeAvailable = youTubeAvailable,
-                        netflixAvailable = netflixAvailable,
-                        languageLabel = AppLanguages.find(ui.languageCode).nativeName,
-                        infoAvailable = infoAvailable,
-                        birthday = shown.birthday,
-                        birthdayName = shown.birthdayName,
-                        hotelWelcome = shown.welcome,
-                        checkoutReminder = shown.reminder,
-                        birthdayGreeting = shown.birthdayGreeting,
-                    )
-
-                    Page.Vacant -> VacantScreen(
-                        content = content,
-                        selectedLanguage = ui.languageCode,
-                        onSelectLanguage = viewModel::selectLanguage,
-                        onYouTube = onYouTube,
-                        onNetflix = onNetflix,
-                        onInfo = viewModel::openInfo,
-                        youTubeAvailable = youTubeAvailable,
-                        netflixAvailable = netflixAvailable,
-                        infoAvailable = infoAvailable,
-                        // The standard screen during an outage: a guest may
-                        // still be in the room, so the Wi-Fi stays on it.
-                        wifi = if (room.offline) content.wifi else null,
-                        languageLabel = AppLanguages.find(ui.languageCode).nativeName,
-                    )
-
-                    Page.Info -> InfoScreen(
-                        content = content,
-                        checkOut = room.guest?.checkOut,
-                        onBack = viewModel::goHome,
-                    )
-                }
-            }
-        }
-
-        // Staff warnings (the head dev's checks), on every screen, through
-        // outages and restarts, until the problem is fixed (RoomUi). English:
-        // they are for IT, not the guest.
+        // Staff warnings (the head dev's checks): the whole TV goes black with
+        // the warnings in the middle, through outages and restarts, until the
+        // problem is fixed (RoomUi). English: they are for IT, not the guest.
         val staffWarnings = remember(room.registerProblem, room.noIp, room.ipShared) {
             buildList {
                 if (room.registerProblem) {
-                    add(SETUP_WARNING to "This TV box has no Box ID in the system (not registered).")
+                    add(StaffWarning(SETUP_WARNING, "This TV box has no Box ID in the system (not registered)."))
                 }
                 if (room.noIp) {
-                    add(NETWORK_WARNING to "This TV box has no IP address.")
+                    add(StaffWarning(NETWORK_WARNING, "This TV box has no IP address."))
                 } else if (room.ipShared) {
-                    add(NETWORK_WARNING to "Another TV box uses this IP address" +
-                        (localIpAddress()?.let { " ($it)" } ?: "") + ".")
+                    add(StaffWarning(NETWORK_WARNING, "Another TV box uses this IP address" +
+                        (localIpAddress()?.let { " ($it)" } ?: "") + "."))
                 }
             }
         }
         if (staffWarnings.isNotEmpty()) {
-            Column(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                staffWarnings.forEach { (label, text) ->
-                    Text(
-                        text = buildAnnotatedString {
-                            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(label) }
-                            append(": ")
-                            append(text)
-                        },
-                        style = CitgType.TileDetail,
-                        color = CitgColors.Text,
-                        modifier = Modifier
-                            .clip(CitgShapes.Button)
-                            .background(CitgColors.Red.copy(alpha = 0.92f))
-                            .padding(horizontal = 20.dp, vertical = 8.dp),
-                    )
+            StaffWarningScreen(staffWarnings)
+        } else {
+            val guest = room.guest
+            val page = when {
+                ui.screen == Screen.Info -> Page.Info
+                room.state.isOccupied && guest != null ->
+                    Page.Welcome(guest.name, guest.birthday, guest.birthdayName, guest.welcome, guest.reminder,
+                        guest.birthdayGreeting)
+                else -> Page.Vacant
+            }
+            AnimatedContent(
+                targetState = page,
+                transitionSpec = { pageTransition(initialState, targetState) },
+                // A new guest name or the outage screen redraws the page in place;
+                // only a change of page animates.
+                contentKey = { it::class },
+                label = "page",
+            ) { shown ->
+                // The page on its way out can't take focus, so a quick press of
+                // the remote during the change can't land on it.
+                val leaving = transition.targetState != EnterExitState.Visible
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .focusProperties { if (leaving) enter = { FocusRequester.Cancel } }
+                        .focusGroup(),
+                ) {
+                    when (shown) {
+                        is Page.Welcome -> WelcomeScreen(
+                            content = content,
+                            guestName = shown.guestName,
+                            onYouTube = onYouTube,
+                            onNetflix = onNetflix,
+                            onInfo = viewModel::openInfo,
+                            languages = AppLanguages.offered(content),
+                            currentLanguage = ui.languageCode,
+                            onSelectLanguage = viewModel::selectLanguage,
+                            youTubeAvailable = youTubeAvailable,
+                            netflixAvailable = netflixAvailable,
+                            languageLabel = AppLanguages.find(ui.languageCode).nativeName,
+                            infoAvailable = infoAvailable,
+                            birthday = shown.birthday,
+                            birthdayName = shown.birthdayName,
+                            hotelWelcome = shown.welcome,
+                            checkoutReminder = shown.reminder,
+                            birthdayGreeting = shown.birthdayGreeting,
+                        )
+
+                        Page.Vacant -> VacantScreen(
+                            content = content,
+                            selectedLanguage = ui.languageCode,
+                            onSelectLanguage = viewModel::selectLanguage,
+                            onYouTube = onYouTube,
+                            onNetflix = onNetflix,
+                            onInfo = viewModel::openInfo,
+                            youTubeAvailable = youTubeAvailable,
+                            netflixAvailable = netflixAvailable,
+                            infoAvailable = infoAvailable,
+                            // The standard screen during an outage: a guest may
+                            // still be in the room, so the Wi-Fi stays on it.
+                            wifi = if (room.offline) content.wifi else null,
+                            languageLabel = AppLanguages.find(ui.languageCode).nativeName,
+                        )
+
+                        Page.Info -> InfoScreen(
+                            content = content,
+                            checkOut = room.guest?.checkOut,
+                            onBack = viewModel::goHome,
+                        )
+                    }
                 }
             }
-        }
 
-        notice?.let { shown ->
-            LaunchedEffect(shown) {
-                delay(NOTICE_MS)
-                if (notice === shown) notice = null
+            notice?.let { shown ->
+                LaunchedEffect(shown) {
+                    delay(NOTICE_MS)
+                    if (notice === shown) notice = null
+                }
+                Text(
+                    text = stringResource(R.string.streaming_offline, shown.appName),
+                    style = CitgType.Message,
+                    color = CitgColors.Text,
+                    modifier = Modifier
+                        // Top centre, between the logo and the clock: clear of the
+                        // buttons on every screen.
+                        .align(Alignment.TopCenter)
+                        .padding(top = 48.dp)
+                        .clip(CitgShapes.Button)
+                        .background(CitgColors.Charcoal.copy(alpha = 0.95f))
+                        .border(1.dp, CitgColors.Border, CitgShapes.Button)
+                        .padding(horizontal = 24.dp, vertical = 14.dp),
+                )
             }
-            Text(
-                text = stringResource(R.string.streaming_offline, shown.appName),
-                style = CitgType.Message,
-                color = CitgColors.Text,
-                modifier = Modifier
-                    // Top centre, between the logo and the clock: clear of the
-                    // buttons on every screen.
-                    .align(Alignment.TopCenter)
-                    .padding(top = 48.dp + 46.dp * staffWarnings.size)
-                    .clip(CitgShapes.Button)
-                    .background(CitgColors.Charcoal.copy(alpha = 0.95f))
-                    .border(1.dp, CitgColors.Border, CitgShapes.Button)
-                    .padding(horizontal = 24.dp, vertical = 14.dp),
-            )
         }
     } } }
 }

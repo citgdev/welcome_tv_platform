@@ -255,13 +255,14 @@ private val BandFade = Brush.verticalGradient(
  * The full-screen fade: like the band's over the top 40% of the screen, then
  * dark enough behind the welcome text (from about 53% down) and the buttons
  * for white text, while the rest of the photo still shows through. Lighter
- * since 2026-12-18, so more of the photo shows.
+ * since 2026-12-18, so more of the photo shows; the text and button part a
+ * little darker again the same day (asked).
  */
 private val FullScreenFade = Brush.verticalGradient(
     0.00f to CitgColors.Charcoal.copy(alpha = 0.40f),
     0.13f to CitgColors.Charcoal.copy(alpha = 0.00f),
     0.30f to CitgColors.Charcoal.copy(alpha = 0.10f),
-    0.48f to CitgColors.Charcoal.copy(alpha = 0.55f),
-    0.60f to CitgColors.Charcoal.copy(alpha = 0.68f),
-    1.00f to CitgColors.Charcoal.copy(alpha = 0.78f),
+    0.48f to CitgColors.Charcoal.copy(alpha = 0.62f),
+    0.60f to CitgColors.Charcoal.copy(alpha = 0.75f),
+    1.00f to CitgColors.Charcoal.copy(alpha = 0.85f),
 )

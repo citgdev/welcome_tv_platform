@@ -57,7 +57,7 @@ The Guest TV added columns to three of them.
 | Head dev's table | Columns the head dev made | Columns added for the Guest TV |
 |---|---|---|
 | **`M_TVBox`** | `TVBoxID`, `UUID`, `PMBranchID`, `RoomNo`, `TVBoxName`, `IPAddress`, `MACAddress`, `DeviceToken`, `LastSeenAt`, `ReferenceTableStatusID`, the audit columns | `BoxCode`, `AppVersion`, `LastError`, `StateVersion`, `ClearApps` (SQL 008); `StayKey` (SQL 012); `AppReleaseID` (SQL 013) |
-| **`T_GuestStay`** | `GuestStayID`, `UUID`, `PMBranchID`, `ExternalStayID`, `RoomNo`, `CustomerID`, `GuestFullName`, `CheckInDate`, `CheckOutDate`, `ReferenceStayStatusID`, `LastSyncedAt`, `ReferenceTableStatusID`, the audit columns | `BirthdayOnDate`, `BirthdayName` (SQL 008); `BirthMonthDay`, `BirthdayAuto` (SQL 010) |
+| **`T_GuestStay`** | `GuestStayID`, `UUID`, `PMBranchID`, `ExternalStayID`, `RoomNo`, `CustomerID`, `GuestFullName`, `CheckInDate`, `CheckOutDate`, `ReferenceStayStatusID`, `LastSyncedAt`, `ReferenceTableStatusID`, the audit columns | `BirthdayOnDate`, `BirthdayName` (SQL 008); `BirthMonthDay`, `BirthdayAuto` (SQL 010); `BirthdayWholeStay` (SQL 020); `CheckedOutByHandAt` (SQL 022) |
 | **`M_WelcomeMessage`** | `WelcomeMessageID`, `UUID`, `PMBranchID`, `ReferenceMessageTypeID`, `WelcomeTitle`, `WelcomeMessage`, `ShowHoursAfterCheckIn`, `ReferenceTableStatusID`, the audit columns | `ShowMinutesBeforeCheckOut` (SQL 015) |
 | **`M_Reference`** | The whole code list | No columns. One row: **MTB Birthday** (SQL 011, only if it wasn't there yet) |
 | **`profile_management`**: `M_UserModule`, `M_UserMainGroup`, `M_UserGroup` | The whole menu and access system | No columns. Rows only: the Guest TV menu and pages, and the two Guest TV groups |
@@ -208,6 +208,8 @@ whose time has passed), and by staff on Guest Stays and Rooms.
 | `BirthdayName` | The name for the birthday screen | Staff, on Rooms |
 | `BirthMonthDay` | `MM-DD` from the guest's date of birth (**never the year**). The greeting starts by itself on that day | The API (Hotelogix `dob`) |
 | `BirthdayAuto` | 1 = start the birthday greeting automatically; 0 = staff switched it off | Default 1; staff on Rooms |
+| `BirthdayWholeStay` | 1 = the birthday greeting shows every day of the stay (added by SQL 020) | Staff, on Guest Stays (stays added by hand) |
+| `CheckedOutByHandAt` | When staff checked the stay out by hand. If the API later writes the stay as 32 Checked In again, the server sets it back to 33 before any TV reads it, without wiping the next guest's sign-ins (added by SQL 022) | Staff, on Guest Stays (**Check out**) |
 
 ---
 

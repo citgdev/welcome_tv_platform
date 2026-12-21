@@ -44,7 +44,7 @@ Copy these from the main PC (a shared folder or a USB drive) to the other PC. Ke
 layout, e.g. `D:\welcome_tv_platform\`:
 
 - `tools\setup-box.ps1`
-- `dist\CITG-Welcome-TV-1.0.3.apk` (the live release; use the newest version in `dist\`)
+- `dist\CITG-Welcome-TV-1.1.0.apk` (the live release; use the newest version in `dist\`)
 
 Simplest is to copy the whole `D:\welcome_tv_platform` folder.
 
@@ -146,7 +146,7 @@ cd D:\welcome_tv_platform
 ```
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\tools\setup-box.ps1 -Ip <box-ip> -HotelId 85 -DeviceOwner -Apk dist\CITG-Welcome-TV-1.0.3.apk
+powershell -ExecutionPolicy Bypass -File .\tools\setup-box.ps1 -Ip <box-ip> -HotelId 85 -DeviceOwner -Apk dist\CITG-Welcome-TV-1.1.0.apk
 ```
 
 - `-HotelId 85` = CRHT (use 87 for Makati).
@@ -205,7 +205,7 @@ The box registers to whatever `-HotelId` you give it, not to where it physically
 **Manila/Makati** is set up with **`-HotelId 87`**, even while it sits in Cebu:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\tools\setup-box.ps1 -Ip <box-ip> -HotelId 87 -DeviceOwner -Apk dist\CITG-Welcome-TV-1.0.3.apk
+powershell -ExecutionPolicy Bypass -File .\tools\setup-box.ps1 -Ip <box-ip> -HotelId 87 -DeviceOwner -Apk dist\CITG-Welcome-TV-1.1.0.apk
 ```
 
 Set it to 85 by mistake and it shows up under Cebu — you'd have to redo it.
@@ -400,7 +400,7 @@ adb -s <box-ip>:5555 shell service call alarm 2 i64 ([DateTimeOffset]::Now.ToUni
 | Pair (Android 11 wireless debugging) | `adb pair <box-ip>:<pairing-port>` |
 | Connect | `adb connect <box-ip>:5555` |
 | List devices | `adb devices` |
-| Set up a guest-room box | `powershell -ExecutionPolicy Bypass -File .\tools\setup-box.ps1 -Ip <box-ip> -HotelId 85 -DeviceOwner -Apk dist\CITG-Welcome-TV-1.0.3.apk` |
+| Set up a guest-room box | `powershell -ExecutionPolicy Bypass -File .\tools\setup-box.ps1 -Ip <box-ip> -HotelId 85 -DeviceOwner -Apk dist\CITG-Welcome-TV-1.1.0.apk` |
 | See the box's screen | `scrcpy -s <box-ip>:5555 --max-size 1024 --video-bit-rate 4M --max-fps 30` |
 | Which app version is on the box | `adb -s <box-ip>:5555 shell dumpsys package com.citg.welcome` (look for `versionName`) |
 | List the box's home screens | `adb -s <box-ip>:5555 shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME` |

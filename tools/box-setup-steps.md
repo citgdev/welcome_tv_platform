@@ -10,7 +10,7 @@ and `setup-box.md` (the script's options).
   password to copy, and nothing to re-sync if it moves network.
 - **Hotel IDs:** `85` = CRHT (Cebu), `86` = CRSM, `87` = CRHM (Makati / Manila).
   Use the **destination** hotel's ID even when you set the box up somewhere else.
-- **App:** install the newest release in `dist\` — currently **`CITG-Welcome-TV-1.0.3.apk`**.
+- **App:** install the newest release in `dist\` — currently **`CITG-Welcome-TV-1.1.0.apk`**.
 - **adb on the dev PC:** `C:\Android\Sdk\platform-tools\adb.exe` (or just `adb` if it's on PATH).
 
 Replace `<box-ip>` with the box's IP everywhere below.
@@ -100,11 +100,11 @@ scrcpy -s <box-ip>:5555 --max-size 1024 --video-bit-rate 4M --max-fps 30
 ## Phase D — Run the setup script
 
 ```powershell
-cd D:\welcome_tv_platform; powershell -ExecutionPolicy Bypass -File .\tools\setup-box.ps1 -Ip <box-ip> -HotelId 87 -DeviceOwner -Apk .\dist\CITG-Welcome-TV-1.0.3.apk
+cd D:\welcome_tv_platform; powershell -ExecutionPolicy Bypass -File .\tools\setup-box.ps1 -Ip <box-ip> -HotelId 87 -DeviceOwner -Apk .\dist\CITG-Welcome-TV-1.1.0.apk
 ```
 
 - **`-HotelId 87`** = Makati / Manila (CRHM) — the box's **destination** hotel.
-- **`-Apk .\dist\CITG-Welcome-TV-1.0.3.apk`** — the live release. Don't let it default to the debug APK.
+- **`-Apk .\dist\CITG-Welcome-TV-1.1.0.apk`** — the live release. Don't let it default to the debug APK.
 - When it says **"Look at the TV"**, accept the debugging prompt.
 - The **"Making the app device owner"** line must say **`Success`** (or "Already"). If it says
   *accounts on the device*, a Google account is on the box — factory reset and redo Phase A.
@@ -158,7 +158,7 @@ is not enough. The reboot in Phase F applies it (and is also the power-cut test)
 Test-NetConnection <box-ip> -Port 5555
 C:\Android\Sdk\platform-tools\adb.exe connect <box-ip>:5555
 C:\Android\Sdk\platform-tools\adb.exe -s <box-ip>:5555 shell getprop ro.build.version.sdk
-cd D:\welcome_tv_platform; powershell -ExecutionPolicy Bypass -File .\tools\setup-box.ps1 -Ip <box-ip> -HotelId 87 -DeviceOwner -Apk .\dist\CITG-Welcome-TV-1.0.3.apk
+cd D:\welcome_tv_platform; powershell -ExecutionPolicy Bypass -File .\tools\setup-box.ps1 -Ip <box-ip> -HotelId 87 -DeviceOwner -Apk .\dist\CITG-Welcome-TV-1.1.0.apk
 C:\Android\Sdk\platform-tools\adb.exe -s <box-ip>:5555 reboot
 ```
 
@@ -171,7 +171,7 @@ C:\Android\Sdk\platform-tools\adb.exe -s <box-ip>:5555 reboot
 Two ways, depending on whether the box is **Online**:
 
 - **Online box (the normal way):** live back office → Guest TV → **App Updates** →
-  **Upload New Version** (`dist\CITG-Welcome-TV-1.0.3.apk`) → **Try on one box**, wait for
+  **Upload New Version** (`dist\CITG-Welcome-TV-1.1.0.apk`) → **Try on one box**, wait for
   **Up to date**, then **Send to all boxes**. The box installs it once the remote has been idle
   5 min, then reopens. No adb needed.
 - **Offline / stuck box (can't receive App Updates):** install over adb. The release is signed with
@@ -179,7 +179,7 @@ Two ways, depending on whether the box is **Online**:
 
   ```powershell
   C:\Android\Sdk\platform-tools\adb.exe connect <box-ip>:5555
-  C:\Android\Sdk\platform-tools\adb.exe -s <box-ip>:5555 install -r .\dist\CITG-Welcome-TV-1.0.3.apk
+  C:\Android\Sdk\platform-tools\adb.exe -s <box-ip>:5555 install -r .\dist\CITG-Welcome-TV-1.1.0.apk
   C:\Android\Sdk\platform-tools\adb.exe -s <box-ip>:5555 reboot
   ```
 

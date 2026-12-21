@@ -204,12 +204,14 @@ whose time has passed), and by staff on Guest Stays and Rooms.
 | `CheckInDate` / `CheckOutDate` | Arrival and departure. They control when the messages show. **Never displayed on the TV** | The API, or Guest Stays |
 | `ReferenceStayStatusID` | 31 Reserved / 32 Checked In / 33 Checked Out / 34 Cancelled. Only **32** shows the guest on the TV | The API; the stay watch sets 33; staff on Guest Stays |
 | `LastSyncedAt` | When the API last sent this stay | The API |
-| `BirthdayOnDate` | "Birthday Today": the birthday screen shows on this date | Staff, on Rooms |
-| `BirthdayName` | The name for the birthday screen | Staff, on Rooms |
-| `BirthMonthDay` | `MM-DD` from the guest's date of birth (**never the year**). The greeting starts by itself on that day | The API (Hotelogix `dob`) |
-| `BirthdayAuto` | 1 = start the birthday greeting automatically; 0 = staff switched it off | Default 1; staff on Rooms |
-| `BirthdayWholeStay` | 1 = the birthday greeting shows every day of the stay (added by SQL 020) | Staff, on Guest Stays (stays added by hand) |
+| `BirthdayOnDate` | "Birthday Today": staff turned the greeting on **for that one day**. It shows only on that date | **[Staff – Rooms]** |
+| `BirthdayName` | The name on the birthday screen, e.g. "Rey". Empty = the TV uses the guest's own name (`GuestFullName`) | **[Staff – Rooms]** |
+| `BirthMonthDay` | The guest's birthday as `MM-DD` (**never the year**). The greeting starts **by itself** on that day, if `BirthdayAuto` = 1 | **[Hotelogix]** from the date of birth (`dob`); or **[Staff – Guest Stays]** (birthday date on Add/Edit Stay) |
+| `BirthdayAuto` | The on/off switch for that automatic greeting: 1 = start it on the birthday, 0 = staff switched it off. Default 1. Does nothing while `BirthMonthDay` is empty | **[Default 1]**; **[Staff – Rooms]** sets 0 (birthday Off); **[Staff – Guest Stays]** sets it back to 1 when the birthday is changed |
+| `BirthdayWholeStay` | 1 = the greeting shows **every day of the stay**, not just one day (added by SQL 020) | **[Staff – Guest Stays]** ("Every day of the stay"); **[Staff – Rooms]** clears it when the birthday is switched Off |
 | `CheckedOutByHandAt` | When staff checked the stay out by hand. If the API later writes the stay as 32 Checked In again, the server sets it back to 33 before any TV reads it, without wiping the next guest's sign-ins (added by SQL 022) | Staff, on Guest Stays (**Check out**) |
+
+**Birthday sources:** **[Hotelogix]** = written by the API from the front desk; **[Staff – Rooms]** = the Rooms page (Birthday Today / On-Off / name to greet); **[Staff – Guest Stays]** = the Guest Stays page (Add/Edit Stay). The TV shows the birthday screen only while the guest is checked in (32), when **any** of these is true: `BirthdayOnDate` is today, **or** `BirthdayWholeStay` = 1, **or** `BirthdayAuto` = 1 and today is `BirthMonthDay`.
 
 ---
 

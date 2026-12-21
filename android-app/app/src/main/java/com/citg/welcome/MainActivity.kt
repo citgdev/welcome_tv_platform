@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.lifecycle.ViewModelProvider
 import com.citg.welcome.device.AppUpdater
 import com.citg.welcome.device.BootLaunch
@@ -63,10 +64,13 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             Box(modifier = Modifier.fillMaxSize()) {
-                WelcomeApp(
-                    viewModel = viewModel,
-                    streamingApps = app.streamingApps,
-                )
+                // While the PIN pad is up, no key reaches the screen behind it.
+                Box(modifier = Modifier.fillMaxSize().onPreviewKeyEvent { pinPadOpen }) {
+                    WelcomeApp(
+                        viewModel = viewModel,
+                        streamingApps = app.streamingApps,
+                    )
+                }
                 if (pinPadOpen) {
                     val content = app.repository.room.value.content
                     CitgTheme {

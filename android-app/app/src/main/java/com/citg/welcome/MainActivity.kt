@@ -10,12 +10,20 @@ import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModelProvider
 import com.citg.welcome.device.AppUpdater
 import com.citg.welcome.device.BootLaunch
 import com.citg.welcome.service.StatePollingService
 import com.citg.welcome.ui.TvViewModel
 import com.citg.welcome.ui.WelcomeApp
+import com.citg.welcome.ui.screens.admin.AdminPinPad
+import com.citg.welcome.ui.theme.CitgTheme
 
 /**
  * The only activity. It is the box's home screen, so it opens on power-up and
@@ -34,6 +42,9 @@ class MainActivity : ComponentActivity() {
     /** downTime of the OK hold we have already acted on, so one 5 s hold fires once. */
     private var adminExitFiredFor = Long.MIN_VALUE
 
+    /** The admin PIN pad is up (after a 5 s OK hold): Settings open only with the right PIN. */
+    private var pinPadOpen by mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -51,10 +62,26 @@ class MainActivity : ComponentActivity() {
         StatePollingService.start(this)
 
         setContent {
-            WelcomeApp(
-                viewModel = viewModel,
-                streamingApps = app.streamingApps,
-            )
+            Box(modifier = Modifier.fillMaxSize()) {
+                WelcomeApp(
+                    viewModel = viewModel,
+                    streamingApps = app.streamingApps,
+                )
+                if (pinPadOpen) {
+                    val content = app.repository.room.value.content
+                    CitgTheme {
+                        AdminPinPad(
+                            pinHash = content.adminPinSha256,
+                            hotelId = content.hotelId ?: app.deviceStore.hotelId(),
+                            onRight = {
+                                pinPadOpen = false
+                                openAdminSettings()
+                            },
+                            onClose = { pinPadOpen = false },
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -115,18 +142,19 @@ class MainActivity : ComponentActivity() {
         BootLaunch.guestActive = true
         AppUpdater.lastKeyAt = SystemClock.elapsedRealtime() // an app update waits until nobody is using the TV
 
-        // Admin escape hatch: hold OK for 5 s to leave the kiosk and open
-        // Settings (e.g. to set a static IP). A normal tap still selects; only a
-        // full hold triggers this. The app re-pins itself when the admin returns
-        // to it (onResume), so the kiosk heals on its own.
-        if (isOkKey(event.keyCode)) {
+        // Admin escape hatch: hold OK for 5 s, then type the hotel's admin PIN
+        // (Hotel Content), to leave the kiosk and open Settings (e.g. to set a
+        // static IP). A normal tap still selects; only a full hold brings up the
+        // PIN pad, so a guest can't get in. The app re-pins itself when the
+        // admin returns to it (onResume), so the kiosk heals on its own.
+        if (isOkKey(event.keyCode) && !pinPadOpen) {
             when (event.action) {
                 KeyEvent.ACTION_DOWN ->
                     if (event.downTime != adminExitFiredFor &&
                         event.eventTime - event.downTime >= ADMIN_HOLD_MS
                     ) {
                         adminExitFiredFor = event.downTime
-                        openAdminSettings()
+                        pinPadOpen = true
                         return true // swallow, so the long hold is not also a "select"
                     }
 

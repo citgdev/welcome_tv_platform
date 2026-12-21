@@ -15,6 +15,7 @@
   ],
   "wifi": { "ssid": "CrownRegency-Guest", "password": "CRGuest2026", "security": "WPA", "hidden": false },
   "dining_url": "https://dining.crownregency.online/?hotel=85",
+  "admin_pin_sha256": "ad75a0afaddaa4e747efb74a51636e4c3cc30722307fd4977dc07f9d572ffcef",
   "info_tiles": [
     {
       "role": "dining",

@@ -26,9 +26,21 @@ class WelcomeApplication : Application() {
     }
     val appUpdater: AppUpdater by lazy { AppUpdater(this) }
     val repository: TvRepository by lazy {
-        TvRepository(api, deviceStore, ContentStore(this), GuestStore(this), updateProblem = { appUpdater.problem })
+        TvRepository(api, deviceStore, ContentStore(this), GuestStore(this), updateProblem = {
+            appUpdater.problem ?: setupProblem()
+        })
     }
     val streamingApps: StreamingAppCleaner by lazy { StreamingAppCleaner(this) }
+
+    /**
+     * A box that isn't device owner can't wipe YouTube and Netflix at check-out,
+     * nor stay locked on screen. Reported in the heartbeat (last_error), so TV
+     * Boxes shows it, instead of failing silently. Not in the demo build.
+     */
+    private fun setupProblem(): String? =
+        if (BuildConfig.DEMO || streamingApps.isDeviceOwner()) null
+        else "Not device owner: YouTube and Netflix sign-ins can't be wiped at check-out, and the screen " +
+            "isn't locked. Set the box up again with -DeviceOwner."
 
     override fun onCreate() {
         super.onCreate()

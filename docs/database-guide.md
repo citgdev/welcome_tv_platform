@@ -141,6 +141,7 @@ The branch code and name are copied from `M_Branch`.
 | `WifiPassword` | Wi-Fi password, inside the QR | Hotel Content (emptied when security is "none") |
 | `WifiSecurity` | `WPA`, `WEP` or `nopass` | Hotel Content |
 | `WifiHidden` | 1 = a hidden network | Hotel Content |
+| `AdminPinHash` | SHA-256 of the **TV Settings PIN** (never the PIN itself). The TV asks for this PIN after OK is held for 5 seconds, before Android Settings open. Empty = no PIN: Settings can't be opened from the TV (added by SQL 021) | Hotel Content > **TV Settings PIN** |
 | `AppReleaseID` | The app version every box of this hotel should install (points to `M_TVAppRelease`). Empty = none sent | App Updates > **Send to all boxes** |
 
 ---

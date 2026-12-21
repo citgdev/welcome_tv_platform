@@ -281,11 +281,19 @@ adb -s <box-ip>:5555 shell cmd package set-home-activity com.droidlogic.mboxlaun
 
 **b. Unlock the kiosk.** The app pins itself to the screen, and adb can't unpin it: `am task lock stop`
 and `am force-stop` don't work on a device-owner app. Use the app's admin exit: **hold OK on the remote
-for 5 seconds**, and Settings opens. With nobody at the TV, do the same 6-second hold over adb:
+for 5 seconds**, type the hotel's **TV Settings PIN** (set on the back office: Guest TV > Hotel Content >
+TV Settings PIN) with the remote's number keys or the on-screen pad, then select **OK** on the pad, and
+Settings opens. With no PIN set for the hotel, Settings can't be opened from the TV: set one first. With
+nobody at the TV, do the same over adb: the 6-second hold, the PIN, then down 3 and right 2 to the pad's
+OK (focus starts on 1), and OK:
 
 ```powershell
 adb -s <box-ip>:5555 shell "sendevent /dev/input/event0 1 28 1; sendevent /dev/input/event0 0 0 0; sleep 6; sendevent /dev/input/event0 1 28 0; sendevent /dev/input/event0 0 0 0"
+adb -s <box-ip>:5555 shell input text <PIN>
+adb -s <box-ip>:5555 shell "input keyevent KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_CENTER"
 ```
+
+Five wrong PINs in a row lock the pad for 5 minutes.
 
 (`event0` is the remote, `aml_keypad`, and `28` is its OK key on the current boxes. On another box
 model, find the remote with `adb -s <box-ip>:5555 shell getevent -pl`.)
@@ -397,7 +405,7 @@ adb -s <box-ip>:5555 shell service call alarm 2 i64 ([DateTimeOffset]::Now.ToUni
 | Which app version is on the box | `adb -s <box-ip>:5555 shell dumpsys package com.citg.welcome` (look for `versionName`) |
 | List the box's home screens | `adb -s <box-ip>:5555 shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME` |
 | Home opens the box's launcher | `adb -s <box-ip>:5555 shell cmd package set-home-activity com.droidlogic.mboxlauncher/.Launcher` |
-| Unlock the kiosk (hold OK 6 s) | `adb -s <box-ip>:5555 shell "sendevent /dev/input/event0 1 28 1; sendevent /dev/input/event0 0 0 0; sleep 6; sendevent /dev/input/event0 1 28 0; sendevent /dev/input/event0 0 0 0"` |
+| Unlock the kiosk (hold OK 6 s, then the TV Settings PIN: Part 7, 2b) | `adb -s <box-ip>:5555 shell "sendevent /dev/input/event0 1 28 1; sendevent /dev/input/event0 0 0 0; sleep 6; sendevent /dev/input/event0 1 28 0; sendevent /dev/input/event0 0 0 0"` |
 | Press Home | `adb -s <box-ip>:5555 shell input keyevent KEYCODE_HOME` |
 | Home opens the app again | `adb -s <box-ip>:5555 shell cmd package set-home-activity com.citg.welcome/com.citg.welcome.MainActivity` |
 | Check the box's clock | `adb -s <box-ip>:5555 shell date` (must end in `+08`) |

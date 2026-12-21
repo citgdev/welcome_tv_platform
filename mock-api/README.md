@@ -57,6 +57,7 @@ next 10-second poll. No restart needed.
 | Remove `"role": "dining"` from the first tile in `content.json` | Welcome's Dining QR code shows "Dining" and no hours on the next content refresh |
 | Remove `"dining_url"` from `content.json` | hide the Dining QR code on Welcome |
 | Set `"hotel_id"` in `content.json` to Makati's ID, `87` | show the Makati photo instead of the Cebu one, on the next content refresh |
+| Hold OK on the remote for 5 seconds | the admin PIN pad; the sample PIN is `1234` (`admin_pin_sha256` in `content.json`, hashed for hotel 85). Remove that line to see "No admin PIN is set" |
 | Set `"clear_apps": true` | wipe streaming sign-ins, then POST `/cleared` (watch the log) |
 
 `POST /register` accepts any box with a `hotel_id` and hands back a token, so

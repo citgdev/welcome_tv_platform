@@ -158,6 +158,14 @@ paths:
                     nullable: true
                     description: The branch's online ordering site, shown as an "Order Food" QR code in Hotel Info's Dining tile (the tile with role dining). One per branch; null hides the QR code.
                     example: https://dining.crownregency.online/?hotel=85
+                  admin_pin_sha256:
+                    type: string
+                    description: >
+                      The hotel's TV Settings PIN (Hotel Content), as SHA-256 hex of
+                      "citg-tv-admin:<hotel_id>:<PIN>", never the PIN itself. Holding OK for 5 s
+                      asks for this PIN before Android Settings open. Left out when no PIN is set:
+                      Settings stay closed.
+                    example: ad75a0afaddaa4e747efb74a51636e4c3cc30722307fd4977dc07f9d572ffcef
                   birthday_message:
                     type: string
                     nullable: true

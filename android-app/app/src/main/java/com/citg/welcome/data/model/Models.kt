@@ -74,6 +74,12 @@ data class Content(
      * in every other language: the app's built-in message.
      */
     @SerialName("birthday_message") val birthdayMessage: String? = null,
+    /**
+     * SHA-256 of the hotel's admin PIN (Hotel Content), never the PIN itself:
+     * the hidden Settings open only after it is typed (AdminPin). Null: no
+     * PIN set, so Settings stay closed.
+     */
+    @SerialName("admin_pin_sha256") val adminPinSha256: String? = null,
 )
 
 /** The tile staff marked as Dining (it carries Order Food in Hotel Info), or null when none is. */

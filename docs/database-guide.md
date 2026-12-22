@@ -78,7 +78,7 @@ Other changes made to the head dev's tables:
 | Table | Made by | Later changes |
 |---|---|---|
 | **`M_TVHotelContent`** | SQL 008 | `AppReleaseID` added (SQL 013); `BrandName`, `HotelogixRef`, `HotelNameFromHotelogix` dropped (SQL 017); `BirthdayMessage` dropped (SQL 018) |
-| **`M_TVInfoTile`** | SQL 008 | none |
+| **`M_TVInfoTile`** | SQL 008 | `IsHidden` (SQL 023) |
 | **`T_TVEventLog`** | SQL 008 | none |
 | **`M_TVAppRelease`** | SQL 013 | none |
 
@@ -258,6 +258,7 @@ Dining tile.
 | `TileValue` | The main line, e.g. `6:00 - 10:00 AM` | Staff |
 | `TileDetail` | An optional extra line | Staff |
 | `TileRole` | `dining` = **the Dining tile** with the Order Food QR. Only one per hotel | Staff tick "This is the Dining tile" |
+| `IsHidden` | 1 = **hidden from the TV**, but still listed on Hotel Info Tiles. A hidden Dining tile hides its Order Food QR too | Staff, the eye button on Hotel Info Tiles (SQL 023) |
 | `Translations` | The tile in other languages, e.g. `{"ja": {...}}` | Translated automatically (Azure) on save |
 
 ---
@@ -305,7 +306,7 @@ Event codes by area:
   `box_room_released`, `box_details`, `box_id_filled`, `box_inactive`,
   `box_active`, `cleared`
 - **Content:** `content_saved`, `photo_uploaded`, `photo_removed`,
-  `tile_saved`, `tile_removed`, `tiles_reordered`
+  `tile_saved`, `tile_removed`, `tile_hidden`, `tile_shown`, `tiles_reordered`
 - **App updates:** `app_uploaded`, `app_sent`, `app_send_stopped`, `app_try`,
   `app_try_done`, `app_try_stopped`, `app_deleted`
 
